@@ -6,33 +6,49 @@
     <title>e-Compliance | Self-Assessment</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (file berada di folder induk / root yang sama dengan sidebar.js) -->
+    <script src="../theme.js"></script>
     
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark Theme */
+        /* Custom Scrollbar untuk Dark & Light Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
             background: #0b0f19;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: #cbd5e1;
             border-radius: 10px;
         }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
     </style>
 </head>
-<body class="bg-[#0f1422] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
         
@@ -43,27 +59,38 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
             
             <!-- Top Header / Navbar -->
-            <header class="h-16 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between px-8 shrink-0">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-8 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
                     <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
                     
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
                         <span class="text-slate-500">Self-Assessment</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
                         <span class="text-slate-500">ROC</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <h1 class="font-semibold text-white">Self Assessment</h1>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Self Assessment</h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center space-x-3 shrink-0">
-                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700/60">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2"></span>
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
                         System Ready
                     </span>
                 </div>
@@ -75,8 +102,8 @@
                 <!-- Page Header & Tombol Tambah ROC -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-white tracking-wide">Self-Assessment ROC</h2>
-                        <p class="text-xs text-slate-400 mt-1">Kelola penilaian mandiri (self-assessment), pantau jumlah indikator, progress penyelesaian, nilai kompetensi, serta tanggal pembuatan per unit.</p>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Self-Assessment ROC</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Kelola penilaian mandiri (self-assessment), pantau jumlah indikator, progress penyelesaian, nilai kompetensi, serta tanggal pembuatan per unit.</p>
                     </div>
                     <a
                         href="tambah-ROC.html"
@@ -88,16 +115,16 @@
                 </div>
 
                 <!-- Filter & Pencarian Data -->
-                <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl p-5 shadow-xl">
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                         <!-- Pencarian Data -->
                         <div class="md:col-span-5">
-                            <label for="searchRoc" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                                <i class="fa-solid fa-magnifying-glass text-blue-400 text-[11px]"></i>
+                            <label for="searchRoc" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="fa-solid fa-magnifying-glass text-blue-600 dark:text-blue-400 text-[11px]"></i>
                                 <span>Pencarian Data</span>
                             </label>
                             <div class="relative">
-                                <span class="absolute left-4 top-2.5 text-xs text-slate-500">
+                                <span class="absolute left-4 top-2.5 text-xs text-slate-400 dark:text-slate-500">
                                     <i class="fa-solid fa-magnifying-glass"></i>
                                 </span>
                                 <input
@@ -105,21 +132,21 @@
                                     id="searchRoc"
                                     oninput="renderRocTable()"
                                     placeholder="Cari unit, nilai kompetensi, atau tanggal..."
-                                    class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg pl-10 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                    class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                 >
                             </div>
                         </div>
 
                         <!-- Filter Tahun -->
                         <div class="md:col-span-2">
-                            <label for="filterTahun" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                                <i class="fa-solid fa-calendar text-indigo-400 text-[11px]"></i>
+                            <label for="filterTahun" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="fa-solid fa-calendar text-indigo-600 dark:text-indigo-400 text-[11px]"></i>
                                 <span>Filter Tahun</span>
                             </label>
                             <select
                                 id="filterTahun"
                                 onchange="renderRocTable()"
-                                class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
                             >
                                 <option value="">Semua Tahun</option>
                             </select>
@@ -127,14 +154,14 @@
 
                         <!-- Filter Periode -->
                         <div class="md:col-span-2">
-                            <label for="filterPeriode" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                                <i class="fa-solid fa-clock-rotate-left text-amber-400 text-[11px]"></i>
+                            <label for="filterPeriode" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="fa-solid fa-clock-rotate-left text-amber-600 dark:text-amber-400 text-[11px]"></i>
                                 <span>Filter Periode</span>
                             </label>
                             <select
                                 id="filterPeriode"
                                 onchange="renderRocTable()"
-                                class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
                             >
                                 <option value="">Semua Periode</option>
                             </select>
@@ -142,14 +169,14 @@
 
                         <!-- Filter Unit -->
                         <div class="md:col-span-3">
-                            <label for="filterUnit" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                                <i class="fa-solid fa-building text-emerald-400 text-[11px]"></i>
+                            <label for="filterUnit" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="fa-solid fa-building text-emerald-600 dark:text-emerald-400 text-[11px]"></i>
                                 <span>Filter Unit</span>
                             </label>
                             <select
                                 id="filterUnit"
                                 onchange="renderRocTable()"
-                                class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
                             >
                                 <option value="">Semua Unit</option>
                             </select>
@@ -158,19 +185,19 @@
                 </div>
 
                 <!-- Tabel Self-Assessment -->
-                <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
-                    <div class="bg-[#131a29] px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                         <div class="flex items-center space-x-2">
-                            <i class="fa-solid fa-table-list text-blue-500 text-sm"></i>
-                            <h3 class="text-sm font-semibold text-white tracking-wide">Daftar Self-Assessment ROC</h3>
+                            <i class="fa-solid fa-table-list text-blue-600 dark:text-blue-500 text-sm"></i>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Daftar Self-Assessment ROC</h3>
                         </div>
-                        <span id="totalRocCount" class="text-xs text-slate-400">0 Data</span>
+                        <span id="totalRocCount" class="text-xs text-slate-500 dark:text-slate-400">0 Data</span>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="border-b border-slate-800/90 bg-[#101624] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <tr class="border-b border-slate-200 dark:border-slate-800/90 bg-slate-100/80 dark:bg-[#101624] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     <th class="py-3.5 px-6">Unit</th>
                                     <th class="py-3.5 px-6 text-center">Tahun</th>
                                     <th class="py-3.5 px-6 text-center">Periode</th>
@@ -181,7 +208,7 @@
                                     <th class="py-3.5 px-6 text-center">Action</th>
                                 </tr>
                             </thead>
-                            <tbody id="rocTableBody" class="divide-y divide-slate-800/80 text-xs">
+                            <tbody id="rocTableBody" class="divide-y divide-slate-200/80 dark:divide-slate-800/80 text-xs">
                                 <!-- Di-render otomatis oleh JavaScript -->
                             </tbody>
                         </table>
@@ -194,14 +221,14 @@
     </div>
 
     <!-- Modal Edit ROC -->
-    <div id="rocFormModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
-        <div class="bg-[#0b0f19] border border-slate-800 rounded-xl w-full max-w-md p-6 shadow-2xl space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 id="rocFormModalTitle" class="text-sm font-bold text-white flex items-center space-x-2">
-                    <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+    <div id="rocFormModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/70 backdrop-blur-sm hidden p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-md p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 id="rocFormModalTitle" class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-500 dark:text-amber-400"></i>
                     <span>Edit ROC</span>
                 </h3>
-                <button type="button" onclick="closeRocFormModal()" class="text-slate-400 hover:text-white">
+                <button type="button" onclick="closeRocFormModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -210,31 +237,31 @@
                 <input type="hidden" id="editRocId">
 
                 <div class="space-y-1.5">
-                    <label for="inputUnitRoc" class="block font-semibold text-slate-300">Unit</label>
+                    <label for="inputUnitRoc" class="block font-semibold text-slate-700 dark:text-slate-300">Unit</label>
                     <input
                         type="text"
                         id="inputUnitRoc"
                         required
                         placeholder="Contoh: Satuan Kerja Manajemen Risiko (SKMR)"
-                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                     >
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="inputJumlahIndikator" class="block font-semibold text-slate-300">Jumlah Indikator</label>
+                    <label for="inputJumlahIndikator" class="block font-semibold text-slate-700 dark:text-slate-300">Jumlah Indikator</label>
                     <input
                         type="number"
                         id="inputJumlahIndikator"
                         min="1"
                         required
                         placeholder="Contoh: 12"
-                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                     >
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1.5">
-                        <label for="inputProgressRoc" class="block font-semibold text-slate-300">Progress (%)</label>
+                        <label for="inputProgressRoc" class="block font-semibold text-slate-700 dark:text-slate-300">Progress (%)</label>
                         <input
                             type="number"
                             id="inputProgressRoc"
@@ -242,12 +269,12 @@
                             max="100"
                             required
                             placeholder="0 - 100"
-                            class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                         >
                     </div>
 
                     <div class="space-y-1.5">
-                        <label for="inputNilaiKompetensi" class="block font-semibold text-slate-300">Nilai Kompetensi</label>
+                        <label for="inputNilaiKompetensi" class="block font-semibold text-slate-700 dark:text-slate-300">Nilai Kompetensi</label>
                         <input
                             type="number"
                             id="inputNilaiKompetensi"
@@ -255,24 +282,24 @@
                             max="100"
                             step="1"
                             placeholder="Kosongkan jika On Review"
-                            class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                         >
-                        <p class="text-[10px] text-slate-400">Biarkan kosong apabila belum dinilai / dalam proses review.</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400">Biarkan kosong apabila belum dinilai / dalam proses review.</p>
                     </div>
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="inputTanggalPembuatan" class="block font-semibold text-slate-300">Tanggal Pembuatan</label>
+                    <label for="inputTanggalPembuatan" class="block font-semibold text-slate-700 dark:text-slate-300">Tanggal Pembuatan</label>
                     <input
                         type="date"
                         id="inputTanggalPembuatan"
                         required
-                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
                     >
                 </div>
 
-                <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-800">
-                    <button type="button" onclick="closeRocFormModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-medium transition">
+                <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeRocFormModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-medium transition">
                         Batal
                     </button>
                     <button type="submit" id="btnSubmitRoc" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold transition shadow-lg shadow-blue-600/20">
@@ -284,22 +311,22 @@
     </div>
 
     <!-- Modal View Detail ROC -->
-    <div id="viewRocModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
-        <div class="bg-[#0b0f19] border border-slate-800 rounded-xl w-full max-w-md p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-                    <i class="fa-solid fa-eye text-blue-400"></i>
+    <div id="viewRocModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/70 backdrop-blur-sm hidden p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-eye text-blue-600 dark:text-blue-400"></i>
                     <span>Detail Self-Assessment ROC</span>
                 </h3>
-                <button type="button" onclick="closeViewRocModal()" class="text-slate-400 hover:text-white">
+                <button type="button" onclick="closeViewRocModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="viewRocModalBody" class="space-y-3 text-xs text-slate-300">
+            <div id="viewRocModalBody" class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
                 <!-- Diisi oleh JavaScript -->
             </div>
-            <div class="flex items-center justify-end pt-3 border-t border-slate-800">
-                <button type="button" onclick="closeViewRocModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition">
+            <div class="flex items-center justify-end pt-3 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeViewRocModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-medium transition">
                     Tutup
                 </button>
             </div>
@@ -307,20 +334,20 @@
     </div>
 
     <!-- Modal Konfirmasi Delete ROC -->
-    <div id="deleteRocModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
-        <div class="bg-[#0b0f19] border border-slate-800 rounded-xl w-full max-w-sm p-6 shadow-2xl space-y-4">
-            <div class="flex items-center space-x-3 border-b border-slate-800 pb-3">
-                <div class="w-9 h-9 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+    <div id="deleteRocModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/70 backdrop-blur-sm hidden p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+            <div class="flex items-center space-x-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div class="w-9 h-9 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
                     <i class="fa-solid fa-triangle-exclamation text-sm"></i>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-white">Hapus Data ROC</h3>
-                    <p class="text-[11px] text-slate-400">Tindakan ini akan menghapus data dari daftar.</p>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Hapus Data ROC</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Tindakan ini akan menghapus data dari daftar.</p>
                 </div>
             </div>
-            <p id="deleteRocMessage" class="text-xs text-slate-300 leading-relaxed"></p>
-            <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-800">
-                <button type="button" onclick="closeDeleteRocModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition">
+            <p id="deleteRocMessage" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeDeleteRocModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition">
                     Batal
                 </button>
                 <button type="button" onclick="confirmDeleteRoc()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold transition">
@@ -446,28 +473,28 @@
             if (progress >= 100) return "bg-emerald-500";
             if (progress >= 50) return "bg-blue-500";
             if (progress > 0) return "bg-amber-400";
-            return "bg-slate-600";
+            return "bg-slate-400 dark:bg-slate-600";
         }
 
         function getProgressTextColor(progress) {
-            if (progress >= 100) return "text-emerald-400";
-            if (progress >= 50) return "text-blue-400";
-            if (progress > 0) return "text-amber-400";
-            return "text-slate-400";
+            if (progress >= 100) return "text-emerald-600 dark:text-emerald-400";
+            if (progress >= 50) return "text-blue-600 dark:text-blue-400";
+            if (progress > 0) return "text-amber-600 dark:text-amber-400";
+            return "text-slate-500 dark:text-slate-400";
         }
 
         function renderKompetensiCell(item) {
             if (hasNilaiKompetensi(item)) {
                 const scoreInt = formatBilanganBulat(item.nilaiKompetensi);
                 return `
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                         ${scoreInt}
                     </span>
                 `;
             }
 
             return `
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                     On Review
                 </span>
             `;
@@ -538,28 +565,28 @@
                 const itemPeriode = String(item.periode || "-");
 
                 return `
-                    <tr class="hover:bg-[#131a29]/60 transition">
-                        <td class="py-4 px-6 font-semibold text-white">${item.unit}</td>
-                        <td class="py-4 px-6 text-center text-slate-200 font-medium whitespace-nowrap">${itemTahun}</td>
+                    <tr class="hover:bg-slate-50 dark:hover:bg-[#131a29]/60 transition">
+                        <td class="py-4 px-6 font-semibold text-slate-900 dark:text-white">${item.unit}</td>
+                        <td class="py-4 px-6 text-center text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">${itemTahun}</td>
                         <td class="py-4 px-6 text-center whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                                 ${itemPeriode}
                             </span>
                         </td>
-                        <td class="py-4 px-6 font-semibold text-blue-400">${item.jumlahIndikator}</td>
+                        <td class="py-4 px-6 font-semibold text-blue-600 dark:text-blue-400">${item.jumlahIndikator}</td>
                         <td class="py-4 px-6">
                             <div class="space-y-1.5">
                                 <div class="flex items-center justify-between text-[11px] font-semibold">
-                                    <span class="text-slate-400">Penyelesaian</span>
+                                    <span class="text-slate-500 dark:text-slate-400">Penyelesaian</span>
                                     <span class="${textColor}">${pct}%</span>
                                 </div>
-                                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+                                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-300/70 dark:border-slate-700/60">
                                     <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
                                 </div>
                             </div>
                         </td>
                         <td class="py-4 px-6 text-center">${renderKompetensiCell(item)}</td>
-                        <td class="py-4 px-6 text-slate-300">${item.tanggalPembuatan}</td>
+                        <td class="py-4 px-6 text-slate-700 dark:text-slate-300">${item.tanggalPembuatan}</td>
                         <td class="py-4 px-6 text-center">
                             <div class="relative inline-block text-left" data-action-menu-wrapper>
                                 <button
@@ -567,43 +594,43 @@
                                     onclick="toggleActionMenu('${item.id}', event)"
                                     title="Pilihan Aksi"
                                     aria-label="Pilihan Aksi"
-                                    class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition inline-flex items-center justify-center w-8 h-8"
+                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300/80 dark:border-slate-700/60 transition inline-flex items-center justify-center w-8 h-8"
                                 >
                                     <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
                                 </button>
 
                                 ${isMenuOpen ? `
-                                    <div class="origin-top-right absolute right-0 mt-1.5 w-44 rounded-xl bg-[#131a29] border border-slate-700/80 shadow-2xl z-30 py-1.5 text-xs">
+                                    <div class="origin-top-right absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-[#131a29] border border-slate-200 dark:border-slate-700/80 shadow-2xl z-30 py-1.5 text-xs">
                                         <a
                                             href="${assessmentUrl}"
-                                            class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800/90 hover:text-emerald-400 flex items-center space-x-2.5 transition"
+                                            class="w-full px-3.5 py-2 text-left text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/90 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center space-x-2.5 transition"
                                         >
-                                            <i class="fa-solid fa-clipboard-check text-emerald-400 w-4 text-center"></i>
+                                            <i class="fa-solid fa-clipboard-check text-emerald-600 dark:text-emerald-400 w-4 text-center"></i>
                                             <span>Self-Assessment</span>
                                         </a>
                                         <button
                                             type="button"
                                             onclick="openViewRocModal('${item.id}'); openActionMenuId = null;"
-                                            class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800/90 hover:text-blue-400 flex items-center space-x-2.5 transition"
+                                            class="w-full px-3.5 py-2 text-left text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/90 hover:text-blue-600 dark:hover:text-blue-400 flex items-center space-x-2.5 transition"
                                         >
-                                            <i class="fa-solid fa-eye text-blue-400 w-4 text-center"></i>
+                                            <i class="fa-solid fa-eye text-blue-600 dark:text-blue-400 w-4 text-center"></i>
                                             <span>View</span>
                                         </button>
                                         <button
                                             type="button"
                                             onclick="openEditRocModal('${item.id}'); openActionMenuId = null;"
-                                            class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800/90 hover:text-amber-400 flex items-center space-x-2.5 transition"
+                                            class="w-full px-3.5 py-2 text-left text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/90 hover:text-amber-600 dark:hover:text-amber-400 flex items-center space-x-2.5 transition"
                                         >
-                                            <i class="fa-solid fa-pen-to-square text-amber-400 w-4 text-center"></i>
+                                            <i class="fa-solid fa-pen-to-square text-amber-600 dark:text-amber-400 w-4 text-center"></i>
                                             <span>Edit</span>
                                         </button>
-                                        <div class="my-1 border-t border-slate-800"></div>
+                                        <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
                                         <button
                                             type="button"
                                             onclick="openDeleteRocModal('${item.id}'); openActionMenuId = null;"
-                                            class="w-full px-3.5 py-2 text-left text-rose-400 hover:bg-rose-500/15 flex items-center space-x-2.5 transition"
+                                            class="w-full px-3.5 py-2 text-left text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 flex items-center space-x-2.5 transition"
                                         >
-                                            <i class="fa-solid fa-trash-can text-rose-400 w-4 text-center"></i>
+                                            <i class="fa-solid fa-trash-can text-rose-600 dark:text-rose-400 w-4 text-center"></i>
                                             <span>Delete</span>
                                         </button>
                                     </div>
@@ -629,7 +656,7 @@
             document.getElementById("inputTanggalPembuatan").value = item.tanggalIso || new Date().toISOString().split("T")[0];
 
             document.getElementById("rocFormModalTitle").innerHTML = `
-                <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+                <i class="fa-solid fa-pen-to-square text-amber-500 dark:text-amber-400"></i>
                 <span>Edit ROC</span>
             `;
             document.getElementById("btnSubmitRoc").textContent = "Update ROC";
@@ -684,24 +711,24 @@
             const barColor = getProgressBarColor(pct);
             const textColor = getProgressTextColor(pct);
             const kompetensiHtml = hasNilaiKompetensi(item)
-                ? `<strong class="text-emerald-400">${formatBilanganBulat(item.nilaiKompetensi)}</strong>`
-                : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">On Review</span>`;
+                ? `<strong class="text-emerald-600 dark:text-emerald-400">${formatBilanganBulat(item.nilaiKompetensi)}</strong>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">On Review</span>`;
 
             document.getElementById("viewRocModalBody").innerHTML = `
-                <p><span class="text-slate-400">ID:</span> <strong class="text-blue-400">${item.id}</strong></p>
-                <p><span class="text-slate-400">Unit:</span> <strong class="text-white">${item.unit}</strong></p>
-                <p><span class="text-slate-400">Jumlah Indikator:</span> <strong class="text-blue-400">${item.jumlahIndikator}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">ID:</span> <strong class="text-blue-600 dark:text-blue-400">${item.id}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Unit:</span> <strong class="text-slate-900 dark:text-white">${item.unit}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Jumlah Indikator:</span> <strong class="text-blue-600 dark:text-blue-400">${item.jumlahIndikator}</strong></p>
                 <div class="space-y-1.5 pt-1">
                     <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-slate-400">Progress:</span>
+                        <span class="text-slate-500 dark:text-slate-400">Progress:</span>
                         <strong class="${textColor}">${pct}%</strong>
                     </div>
-                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-300/70 dark:border-slate-700/60">
                         <div class="${barColor} h-full rounded-full" style="width: ${pct}%"></div>
                     </div>
                 </div>
-                <p class="pt-1"><span class="text-slate-400">Nilai Kompetensi:</span> ${kompetensiHtml}</p>
-                <p class="pt-1"><span class="text-slate-400">Tanggal Pembuatan:</span> <strong class="text-slate-200">${item.tanggalPembuatan}</strong></p>
+                <p class="pt-1"><span class="text-slate-500 dark:text-slate-400">Nilai Kompetensi:</span> ${kompetensiHtml}</p>
+                <p class="pt-1"><span class="text-slate-500 dark:text-slate-400">Tanggal Pembuatan:</span> <strong class="text-slate-800 dark:text-slate-200">${item.tanggalPembuatan}</strong></p>
             `;
             document.getElementById("viewRocModal").classList.remove("hidden");
         }
@@ -714,7 +741,7 @@
             const item = rocDataset.find(row => row.id === id);
             if (!item) return;
             pendingDeleteId = id;
-            document.getElementById("deleteRocMessage").innerHTML = `Apakah Anda yakin ingin menghapus data ROC untuk unit <strong class="text-white">${item.unit}</strong>?`;
+            document.getElementById("deleteRocMessage").innerHTML = `Apakah Anda yakin ingin menghapus data ROC untuk unit <strong class="text-slate-900 dark:text-white">${item.unit}</strong>?`;
             document.getElementById("deleteRocModal").classList.remove("hidden");
         }
 

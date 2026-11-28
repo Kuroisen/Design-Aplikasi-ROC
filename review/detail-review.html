@@ -6,33 +6,113 @@
     <title>e-Compliance | Detail Review</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager -->
+    <script src="../theme.js"></script>
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark Theme */
+        /* Custom Scrollbar untuk Light & Dark Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
             background: #0b0f19;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: #cbd5e1;
             border-radius: 10px;
         }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
     </style>
 </head>
-<body class="bg-[#0f1422] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
 
@@ -43,26 +123,37 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
             <!-- Top Header / Navbar -->
-            <header class="h-16 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between px-8 shrink-0">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-8 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
                     <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
 
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
                         <span class="text-slate-500">e-Compliance</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <a href="../review.html" class="text-slate-400 hover:text-white transition">Review</a>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <h1 class="font-semibold text-white">Detail Review</h1>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <a href="../review.html" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Review</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Detail Review</h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center space-x-3 shrink-0">
-                    <span id="statusBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span id="statusBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                         Perlu Review
                     </span>
                 </div>
@@ -72,17 +163,17 @@
             <main class="flex-1 flex flex-col min-h-0 overflow-hidden p-8 gap-6">
 
                 <!-- Container Detail Review Kepatuhan (Tetap / Tidak Ikut Ke-scroll) -->
-                <div id="detailReviewHeaderCard" class="shrink-0 bg-[#0b0f19] border border-slate-800/90 rounded-xl p-6 shadow-xl space-y-4">
+                <div id="detailReviewHeaderCard" class="shrink-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md dark:shadow-xl space-y-4">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                         <div class="space-y-1.5">
                             <div class="flex items-center gap-2">
-                                <a href="../review.html" class="inline-flex items-center text-xs text-slate-400 hover:text-white transition">
+                                <a href="../review.html" class="inline-flex items-center text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
                                     <i class="fa-solid fa-arrow-left mr-1.5"></i> Kembali ke Review
                                 </a>
                             </div>
-                            <div id="metaPeriodeUnit" class="text-sm font-mono font-semibold text-blue-300 tracking-wide">2026-Q1 • DKTK</div>
-                            <h2 class="text-2xl font-bold text-white tracking-wide">Detail Review Kepatuhan</h2>
-                            <p class="text-sm text-slate-400">
+                            <div id="metaPeriodeUnit" class="text-sm font-mono font-semibold text-blue-600 dark:text-blue-300 tracking-wide">2026-Q1 • DKTK</div>
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-wide">Detail Review Kepatuhan</h2>
+                            <p class="text-sm text-slate-600 dark:text-slate-400">
                                 Periksa kelengkapan dokumen sub indikator pada tab Compliance dan evaluasi temuan serta pengisian nilai pada tab Finding.
                             </p>
                         </div>
@@ -92,14 +183,14 @@
                             <button
                                 type="button"
                                 onclick="openDecisionForm('reject')"
-                                class="inline-flex items-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25 transition cursor-pointer"
+                                class="inline-flex items-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/40 hover:bg-rose-500/25 transition cursor-pointer"
                             >
                                 <i class="fa-solid fa-xmark mr-2"></i> Reject
                             </button>
                             <button
                                 type="button"
                                 onclick="openDecisionForm('approve')"
-                                class="inline-flex items-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition cursor-pointer"
+                                class="inline-flex items-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition cursor-pointer"
                             >
                                 <i class="fa-solid fa-check mr-2"></i> Approve
                             </button>
@@ -107,12 +198,12 @@
                     </div>
 
                     <!-- Form Catatan Inline di Bawah Tombol Reject / Approve (Tanpa Popup) -->
-                    <div id="decisionNotePanel" class="hidden pt-4 border-t border-slate-800/80 space-y-3">
+                    <div id="decisionNotePanel" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
                         <div class="flex items-center justify-between">
-                            <label id="decisionNoteLabel" for="decisionNoteInput" class="text-xs font-semibold text-white">
+                            <label id="decisionNoteLabel" for="decisionNoteInput" class="text-xs font-semibold text-slate-900 dark:text-white">
                                 Catatan Review
                             </label>
-                            <span id="decisionRequiredHint" class="text-[11px] font-medium text-rose-400 hidden">
+                            <span id="decisionRequiredHint" class="text-[11px] font-medium text-rose-600 dark:text-rose-400 hidden">
                                 * Wajib diisi untuk Reject
                             </span>
                         </div>
@@ -120,16 +211,16 @@
                             id="decisionNoteInput"
                             rows="3"
                             placeholder="Tuliskan catatan review..."
-                            class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                            class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
                         ></textarea>
-                        <p id="decisionErrorText" class="text-[11px] text-rose-400 hidden">
+                        <p id="decisionErrorText" class="text-[11px] text-rose-600 dark:text-rose-400 hidden">
                             Catatan wajib diisi apabila memilih Reject.
                         </p>
                         <div class="flex items-center justify-end gap-2">
                             <button
                                 type="button"
                                 onclick="closeDecisionForm()"
-                                class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer"
+                                class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
                             >
                                 Batal
                             </button>
@@ -145,26 +236,26 @@
                     </div>
 
                     <!-- Ringkasan Keputusan Terakhir -->
-                    <div id="decisionSummaryBanner" class="hidden pt-3 border-t border-slate-800/80 text-xs">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-[#131a29] border border-slate-800 rounded-lg px-4 py-3">
+                    <div id="decisionSummaryBanner" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800/80 text-xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-3">
                             <div>
-                                <span class="text-slate-400">Keputusan Review: </span>
-                                <strong id="summaryDecisionText" class="text-white">-</strong>
-                                <p id="summaryNoteText" class="text-[11px] text-slate-400 mt-1">-</p>
+                                <span class="text-slate-500 dark:text-slate-400">Keputusan Review: </span>
+                                <strong id="summaryDecisionText" class="text-slate-900 dark:text-white">-</strong>
+                                <p id="summaryNoteText" class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">-</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Container Penilaian: Bar Tabbing Tetap & Bagian Isi Saja yang Di-scroll -->
-                <div id="penilaianContainer" class="flex-1 flex flex-col min-h-0 bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
+                <div id="penilaianContainer" class="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
                     <!-- Bar Tabbing Tetap (Tidak Ikut Ke-scroll) -->
-                    <div class="shrink-0 bg-[#131a29] px-6 border-b border-slate-800 flex items-center space-x-2">
+                    <div class="shrink-0 bg-slate-50 dark:bg-[#131a29] px-6 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2">
                         <button
                             type="button"
                             id="tabBtnCompliance"
                             onclick="switchTab('compliance')"
-                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-blue-500 text-blue-400 transition cursor-pointer"
+                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 transition cursor-pointer"
                         >
                             <i class="fa-solid fa-clipboard-check mr-2"></i>Compliance
                         </button>
@@ -172,10 +263,10 @@
                             type="button"
                             id="tabBtnFinding"
                             onclick="switchTab('finding')"
-                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition cursor-pointer"
+                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                         >
                             <i class="fa-solid fa-triangle-exclamation mr-2"></i>Finding
-                            <span id="findingCountBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/15 text-rose-300 border border-rose-500/30">0</span>
+                            <span id="findingCountBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">0</span>
                         </button>
                     </div>
 
@@ -183,29 +274,29 @@
                     <div id="tabContentCompliance" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6">
                         <!-- Informasi Regulasi & Indikator -->
                         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 text-xs">
-                            <div class="bg-[#131a29]/80 border border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kode Regulasi</span>
-                                <strong id="kodeRegulasi" class="text-sm font-mono font-bold text-blue-300 block">-</strong>
+                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kode Regulasi</span>
+                                <strong id="kodeRegulasi" class="text-sm font-mono font-bold text-blue-600 dark:text-blue-300 block">-</strong>
                             </div>
-                            <div class="bg-[#131a29]/80 border border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Nama Regulasi</span>
-                                <strong id="namaRegulasi" class="text-sm font-semibold text-white block">-</strong>
+                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nama Regulasi</span>
+                                <strong id="namaRegulasi" class="text-sm font-semibold text-slate-900 dark:text-white block">-</strong>
                             </div>
-                            <div class="bg-[#131a29]/80 border border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kode Indikator</span>
-                                <strong id="kodeIndikator" class="text-sm font-mono font-bold text-indigo-300 block">-</strong>
+                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kode Indikator</span>
+                                <strong id="kodeIndikator" class="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-300 block">-</strong>
                             </div>
-                            <div class="bg-[#131a29]/80 border border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Nama Indikator</span>
-                                <strong id="namaIndikator" class="text-sm font-semibold text-white block">-</strong>
+                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nama Indikator</span>
+                                <strong id="namaIndikator" class="text-sm font-semibold text-slate-900 dark:text-white block">-</strong>
                             </div>
                         </div>
 
                         <!-- List Sub Indikator (1 Baris 1 Card) -->
                         <div class="space-y-4">
                             <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-semibold text-white">Daftar Sub Indikator</h3>
-                                <span id="subIndikatorCount" class="text-xs text-slate-400">0 Sub Indikator</span>
+                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Daftar Sub Indikator</h3>
+                                <span id="subIndikatorCount" class="text-xs text-slate-500 dark:text-slate-400">0 Sub Indikator</span>
                             </div>
                             <div id="subIndikatorList" class="space-y-4">
                                 <!-- Di-render oleh JavaScript -->
@@ -215,9 +306,9 @@
 
                     <!-- TAB 2: FINDING (Bagian Isi Saja yang Di-scroll) -->
                     <div id="tabContentFinding" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-5 hidden">
-                        <div class="pb-3 border-b border-slate-800/80">
-                            <h3 class="text-sm font-semibold text-white">Daftar Finding</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">
+                        <div class="pb-3 border-b border-slate-200 dark:border-slate-800/80">
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Daftar Finding</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                                 Menampilkan dokumen yang telah diupload pada setiap finding serta pengisian nilai finding.
                             </p>
                         </div>
@@ -235,6 +326,21 @@
 
     <!-- Panggil Script Sidebar Eksternal -->
     <script src="../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncDetailReviewTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncDetailReviewTheme);
+            window.addEventListener('focus', syncDetailReviewTheme);
+            document.addEventListener('DOMContentLoaded', syncDetailReviewTheme);
+        })();
+    </script>
 
     <!-- Script Detail Review -->
     <script>
@@ -330,8 +436,8 @@
             const contentCompliance = document.getElementById("tabContentCompliance");
             const contentFinding = document.getElementById("tabContentFinding");
 
-            const activeClasses = ["border-blue-500", "text-blue-400"];
-            const inactiveClasses = ["border-transparent", "text-slate-400", "hover:text-white"];
+            const activeClasses = ["border-blue-500", "text-blue-600", "dark:text-blue-400"];
+            const inactiveClasses = ["border-transparent", "text-slate-600", "dark:text-slate-400", "hover:text-slate-900", "dark:hover:text-white"];
 
             if (tabName === "compliance") {
                 btnCompliance.classList.remove(...inactiveClasses);
@@ -416,15 +522,15 @@
             if (activeDecisionType === "reject") {
                 reviewDetailData.status = "Ditolak (Reject)";
                 badge.textContent = "Ditolak (Reject)";
-                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30";
                 summaryDecisionText.textContent = "Ditolak (Reject)";
-                summaryDecisionText.className = "font-bold text-rose-300";
+                summaryDecisionText.className = "font-bold text-rose-600 dark:text-rose-300";
             } else {
                 reviewDetailData.status = "Disetujui (Approve)";
                 badge.textContent = "Disetujui (Approve)";
-                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30";
                 summaryDecisionText.textContent = "Disetujui (Approve)";
-                summaryDecisionText.className = "font-bold text-emerald-300";
+                summaryDecisionText.className = "font-bold text-emerald-600 dark:text-emerald-300";
             }
 
             summaryNoteText.textContent = note ? `Catatan: ${note}` : "Catatan: Tidak ada catatan tambahan.";
@@ -443,7 +549,7 @@
                 item.nilai = null;
                 if (badge) {
                     badge.textContent = "Belum Dinilai";
-                    badge.className = "text-[11px] font-medium text-slate-400";
+                    badge.className = "text-[11px] font-medium text-slate-500 dark:text-slate-400";
                 }
                 return;
             }
@@ -453,7 +559,7 @@
                 item.nilai = null;
                 if (badge) {
                     badge.textContent = "Belum Dinilai";
-                    badge.className = "text-[11px] font-medium text-slate-400";
+                    badge.className = "text-[11px] font-medium text-slate-500 dark:text-slate-400";
                 }
                 return;
             }
@@ -463,7 +569,7 @@
 
             if (badge) {
                 badge.textContent = `${clamped.toFixed(0)} / 100`;
-                badge.className = "text-[11px] font-mono font-semibold text-blue-300";
+                badge.className = "text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-300";
             }
         }
 
@@ -485,12 +591,12 @@
         function getSeverityBadgeClass(severity) {
             const s = (severity || "").toLowerCase();
             if (s === "high" || s === "critical") {
-                return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+                return "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30";
             }
             if (s === "medium") {
-                return "bg-amber-500/15 text-amber-300 border-amber-500/30";
+                return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30";
             }
-            return "bg-blue-500/15 text-blue-300 border-blue-500/30";
+            return "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30";
         }
 
         function renderSubIndikatorCards() {
@@ -506,17 +612,17 @@
             container.innerHTML = list.map(sub => {
                 const doc = sub.dokumen;
                 const docHTML = doc ? `
-                    <div class="flex items-center justify-between gap-3 bg-[#0b0f19] border border-slate-800 rounded-lg px-3.5 py-2.5">
+                    <div class="flex items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
                         <div class="flex items-center space-x-3 min-w-0">
-                            <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
                                 <i class="fa-solid fa-file-lines text-xs"></i>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-xs font-medium text-white truncate">${doc.nama}</p>
+                                <p class="text-xs font-medium text-slate-900 dark:text-white truncate">${doc.nama}</p>
                                 <p class="text-[11px] text-slate-500">${doc.ukuran} • Diupload ${doc.tanggalUpload}</p>
                             </div>
                         </div>
-                        <span class="text-[11px] font-medium text-emerald-400 shrink-0">
+                        <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
                             <i class="fa-solid fa-circle-check mr-1"></i>Terupload
                         </span>
                     </div>
@@ -526,25 +632,25 @@
                 const inputVal = hasNilai ? Number(sub.nilai) : "";
                 const badgeText = hasNilai ? `${Number(sub.nilai).toFixed(0)} / 100` : "Belum Dinilai";
                 const badgeClass = hasNilai
-                    ? "text-[11px] font-mono font-semibold text-blue-300"
-                    : "text-[11px] font-medium text-slate-400";
+                    ? "text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-300"
+                    : "text-[11px] font-medium text-slate-500 dark:text-slate-400";
 
                 return `
-                    <div class="bg-[#131a29]/75 border border-slate-800 rounded-xl p-5 space-y-4">
+                    <div class="bg-slate-50 dark:bg-[#131a29]/75 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
                         <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                                         ${sub.kode}
                                     </span>
-                                    <h4 class="text-sm font-semibold text-white">${sub.nama}</h4>
+                                    <h4 class="text-sm font-semibold text-slate-900 dark:text-white">${sub.nama}</h4>
                                 </div>
-                                <p class="text-xs text-slate-400 leading-relaxed">${sub.deskripsi}</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${sub.deskripsi}</p>
                             </div>
 
                             <!-- Pengisian Nilai Sub Indikator -->
-                            <div class="flex items-center gap-2.5 shrink-0 bg-[#0b0f19] border border-slate-800 rounded-lg px-3 py-2">
-                                <label for="nilai-${sub.id}" class="text-[11px] font-medium text-slate-400">Nilai:</label>
+                            <div class="flex items-center gap-2.5 shrink-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2">
+                                <label for="nilai-${sub.id}" class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Nilai:</label>
                                 <input
                                     type="number"
                                     id="nilai-${sub.id}"
@@ -553,14 +659,14 @@
                                     placeholder="-"
                                     value="${inputVal}"
                                     oninput="updateSubIndikatorNilai('${sub.id}', this.value)"
-                                    class="w-16 rounded bg-[#131a29] border border-slate-700 px-2 py-1 text-xs font-mono text-white text-right placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                    class="w-16 rounded bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs font-mono text-slate-900 dark:text-white text-right placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
                                 />
                                 <span id="nilaiBadge-${sub.id}" class="${badgeClass}">${badgeText}</span>
                             </div>
                         </div>
 
                         <div class="space-y-1.5">
-                            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dokumen Terupload</span>
+                            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dokumen Terupload</span>
                             ${docHTML}
                         </div>
                     </div>
@@ -588,22 +694,22 @@
                 const doc = fnd.dokumen;
 
                 const docSectionHTML = doc ? `
-                    <div class="flex items-center justify-between gap-3 bg-[#0b0f19] border border-slate-800 rounded-lg px-3.5 py-2.5">
+                    <div class="flex items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
                         <div class="flex items-center space-x-3 min-w-0">
-                            <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                                 <i class="fa-solid fa-file-shield text-xs"></i>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-xs font-medium text-white truncate">${doc.nama}</p>
+                                <p class="text-xs font-medium text-slate-900 dark:text-white truncate">${doc.nama}</p>
                                 <p class="text-[11px] text-slate-500">${doc.ukuran} • Diupload ${doc.tanggalUpload}</p>
                             </div>
                         </div>
-                        <span class="text-[11px] font-medium text-emerald-400 shrink-0">
+                        <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
                             <i class="fa-solid fa-circle-check mr-1"></i>Terupload
                         </span>
                     </div>
                 ` : `
-                    <div class="bg-[#0b0f19] border border-dashed border-slate-800 rounded-lg px-3.5 py-2.5 text-xs text-slate-500 italic">
+                    <div class="bg-white dark:bg-[#0b0f19] border border-dashed border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2.5 text-xs text-slate-500 italic">
                         Belum ada dokumen finding yang diupload.
                     </div>
                 `;
@@ -612,49 +718,49 @@
                 const options = ["Very High", "High", "Medium", "Low", "Very Low"];
                 const optionsHTML = options.map(opt => {
                     const isSelected = selectedNilai === opt ? "selected" : "";
-                    return `<option value="${opt}" ${isSelected} class="bg-[#0b0f19] text-white">${opt}</option>`;
+                    return `<option value="${opt}" ${isSelected} class="bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-white">${opt}</option>`;
                 }).join("");
 
                 return `
-                    <div class="bg-[#131a29]/80 border border-slate-800 rounded-xl p-5 space-y-4">
+                    <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
                         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                             <div class="space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-800 text-slate-200 border border-slate-700">
+                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
                                         ${fnd.id}
                                     </span>
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${sevClass}">
                                         ${fnd.severity}
                                     </span>
                                 </div>
-                                <h4 class="text-sm font-semibold text-white">${fnd.judul}</h4>
+                                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">${fnd.judul}</h4>
                             </div>
 
                             <!-- Pengisian Nilai Finding (Dropdown) -->
-                            <div class="flex items-center gap-2.5 bg-[#0b0f19] border border-slate-800 rounded-lg px-3.5 py-2 shrink-0">
-                                <label for="findingNilai-${fnd.id}" class="text-xs font-medium text-slate-300 whitespace-nowrap">
+                            <div class="flex items-center gap-2.5 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2 shrink-0">
+                                <label for="findingNilai-${fnd.id}" class="text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
                                     Pengisian Nilai Finding:
                                 </label>
                                 <select
                                     id="findingNilai-${fnd.id}"
                                     onchange="updateFindingNilai('${fnd.id}', this.value)"
-                                    class="rounded-md bg-[#131a29] border border-slate-700 px-2.5 py-1 text-xs font-medium text-white focus:outline-none focus:border-amber-400 cursor-pointer"
+                                    class="rounded-md bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 cursor-pointer"
                                 >
-                                    <option value="" ${selectedNilai === "" ? "selected" : ""} class="bg-[#0b0f19] text-slate-400">Pilih Nilai</option>
+                                    <option value="" ${selectedNilai === "" ? "selected" : ""} class="bg-white dark:bg-[#0b0f19] text-slate-500 dark:text-slate-400">Pilih Nilai</option>
                                     ${optionsHTML}
                                 </select>
                             </div>
                         </div>
 
                         <!-- Catatan / Rencana Tindak Lanjut -->
-                        <div class="bg-[#0b0f19]/80 border border-slate-800/80 rounded-lg p-3.5 space-y-1">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Catatan / Rencana Tindak Lanjut</span>
-                            <p class="text-xs text-slate-300 leading-relaxed">${fnd.catatanTindakLanjut}</p>
+                        <div class="bg-white dark:bg-[#0b0f19]/80 border border-slate-200 dark:border-slate-800/80 rounded-lg p-3.5 space-y-1">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Catatan / Rencana Tindak Lanjut</span>
+                            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${fnd.catatanTindakLanjut}</p>
                         </div>
 
                         <!-- Dokumen Finding yang Sudah Diupload -->
                         <div class="space-y-1.5">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Dokumen Finding Terupload</span>
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dokumen Finding Terupload</span>
                             ${docSectionHTML}
                         </div>
                     </div>

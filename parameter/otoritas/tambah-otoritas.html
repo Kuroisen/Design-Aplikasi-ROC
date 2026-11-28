@@ -6,64 +6,155 @@
     <title>e-Compliance | Tambah Otoritas</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+    <!-- Global Theme Manager (2 level dari root folder) -->
+    <script src="../../theme.js"></script>
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark Theme */
+        /* Custom Scrollbar untuk Light & Dark Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
             background: #0b0f19;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: #cbd5e1;
             border-radius: 10px;
         }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
     </style>
 </head>
-<body class="bg-[#0f1422] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
-        
+
         <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
         <div id="sidebar-container"></div>
 
         <!-- AREA KONTEN UTAMA -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            
+
             <!-- Top Header / Navbar -->
-            <header class="h-16 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between px-6 shrink-0">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
                     <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
-                    
+
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
                         <span class="text-slate-500">Parameter</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <a href="otoritas.html" class="text-slate-500 hover:text-slate-300 transition">Otoritas</a>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <h1 class="font-semibold text-white">Tambah Otoritas</h1>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <a href="otoritas.html" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Otoritas</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Tambah Otoritas</h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center space-x-3 shrink-0">
-                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700/60">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2"></span>
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
                         System Ready
                     </span>
                 </div>
@@ -71,55 +162,55 @@
 
             <!-- Main Workspace -->
             <main class="flex-1 overflow-y-auto p-6 custom-scrollbar space-y-6">
-                
+
                 <!-- Back Button & Header Title -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-white tracking-tight">Tambah Otoritas</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Tambahkan data lembaga atau instansi otoritas pengawas baru beserta status keaktifannya.</p>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Tambah Otoritas</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Tambahkan data lembaga atau instansi otoritas pengawas baru beserta status keaktifannya.</p>
                     </div>
-                    <a href="otoritas.html" class="px-4 py-2 bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 rounded-lg text-xs font-medium transition flex items-center space-x-2 w-fit shrink-0">
+                    <a href="otoritas.html" class="px-4 py-2 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition flex items-center space-x-2 w-fit shrink-0">
                         <i class="fa-solid fa-arrow-left text-[11px]"></i>
                         <span>Kembali ke Otoritas</span>
                     </a>
                 </div>
 
                 <!-- Form Card -->
-                <form onsubmit="handleFormSubmit(event)" class="bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
-                    <div class="bg-[#131a29] px-6 py-4 border-b border-slate-800 flex items-center space-x-2">
-                        <i class="fa-solid fa-building-columns text-indigo-400 text-sm"></i>
-                        <h3 class="text-sm font-semibold text-white tracking-wide">Formulir Otoritas</h3>
+                <form onsubmit="handleFormSubmit(event)" class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2">
+                        <i class="fa-solid fa-building-columns text-indigo-600 dark:text-indigo-400 text-sm"></i>
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Formulir Otoritas</h3>
                     </div>
 
                     <div class="p-6 flex flex-col space-y-5 text-xs">
-                        
+
                         <!-- 1. Nama Otoritas -->
                         <div class="space-y-2">
-                            <label for="inputNamaOtoritas" class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            <label for="inputNamaOtoritas" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                 Nama Otoritas <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" id="inputNamaOtoritas" required placeholder="Contoh: Otoritas Jasa Keuangan (OJK)" class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                            <input type="text" id="inputNamaOtoritas" required placeholder="Contoh: Otoritas Jasa Keuangan (OJK)" class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-4 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
                         </div>
 
                         <!-- 2. Active Checkbox -->
                         <div class="space-y-2">
-                            <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                 Active
                             </span>
                             <label for="checkboxActiveOtoritas" class="inline-flex items-center space-x-2.5 cursor-pointer select-none pt-0.5">
-                                <input type="checkbox" id="checkboxActiveOtoritas" checked onchange="updateActiveLabel()" class="w-4 h-4 rounded border-slate-600 bg-[#131a29] text-blue-600 focus:ring-2 focus:ring-blue-500/40 cursor-pointer accent-blue-600">
-                                <span id="labelActiveOtoritas" class="text-xs font-semibold text-emerald-400 transition">Aktif</span>
+                                <input type="checkbox" id="checkboxActiveOtoritas" checked onchange="updateActiveLabel()" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#131a29] text-blue-600 focus:ring-2 focus:ring-blue-500/40 cursor-pointer accent-blue-600">
+                                <span id="labelActiveOtoritas" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition">Aktif</span>
                             </label>
                         </div>
 
                     </div>
 
                     <!-- Footer Tombol Aksi -->
-                    <div class="px-6 py-4 bg-[#131a29]/70 border-t border-slate-800 flex items-center justify-end space-x-3">
-                        <a href="otoritas.html" class="px-5 py-2.5 bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 rounded-lg text-xs font-medium transition">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-[#131a29]/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end space-x-3">
+                        <a href="otoritas.html" class="px-5 py-2.5 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition">
                             Batal
                         </a>
-                        <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center space-x-2">
+                        <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center space-x-2 cursor-pointer">
                             <i class="fa-solid fa-floppy-disk"></i>
                             <span>Simpan Otoritas</span>
                         </button>
@@ -131,8 +222,23 @@
         </div>
     </div>
 
-    <!-- Panggil Script Sidebar Eksternal -->
+    <!-- Panggil Script Sidebar Eksternal (2 level dari root folder) -->
     <script src="../../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncTambahOtoritasTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncTambahOtoritasTheme);
+            window.addEventListener('focus', syncTambahOtoritasTheme);
+            document.addEventListener('DOMContentLoaded', syncTambahOtoritasTheme);
+        })();
+    </script>
 
     <!-- Script Active Checkbox & Submit Form -->
     <script>
@@ -144,10 +250,10 @@
 
             if (checkbox.checked) {
                 label.textContent = "Aktif";
-                label.className = "text-xs font-semibold text-emerald-400 transition";
+                label.className = "text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition";
             } else {
                 label.textContent = "Tidak Aktif";
-                label.className = "text-xs font-semibold text-slate-400 transition";
+                label.className = "text-xs font-semibold text-slate-500 dark:text-slate-400 transition";
             }
         }
 
@@ -192,3 +298,4 @@
     </script>
 </body>
 </html>
+```[cite: 12]

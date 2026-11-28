@@ -6,33 +6,113 @@
     <title>e-Compliance | Penilaian Audit</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (2 level dari root folder) -->
+    <script src="../../theme.js"></script>
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark Theme */
+        /* Custom Scrollbar untuk Light & Dark Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
             background: #0b0f19;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: #cbd5e1;
             border-radius: 10px;
         }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
     </style>
 </head>
-<body class="bg-[#0f1422] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
 
@@ -43,27 +123,38 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
             <!-- Top Header / Navbar -->
-            <header class="h-16 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between px-8 shrink-0">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-8 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
                     <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
 
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
                         <span class="text-slate-500">e-Compliance</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <span class="text-slate-400">Parameter</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <h1 class="font-semibold text-white">Penilaian Audit</h1>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <span class="text-slate-600 dark:text-slate-400">Parameter</span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Penilaian Audit</h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center space-x-3 shrink-0">
-                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700/60">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2"></span>
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
                         Parameter Audit
                     </span>
                 </div>
@@ -75,8 +166,8 @@
                 <!-- Page Header & Tombol Tambah Penilaian Audit -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-white tracking-wide">Penilaian Audit</h2>
-                        <p class="text-xs text-slate-400 mt-1">
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Penilaian Audit</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
                             Kelola daftar parameter penilaian audit per tahun, nilai, dan status aktif/nonaktif.
                         </p>
                     </div>
@@ -90,55 +181,55 @@
                 </div>
 
                 <!-- Filter Section -->
-                <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl p-5 shadow-xl">
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                         <!-- Pencarian Nama -->
                         <div class="space-y-1.5">
-                            <label for="filterNama" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            <label for="filterNama" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                 Nama Penilaian
                             </label>
                             <div class="relative">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-xs"></i>
                                 <input
                                     type="text"
                                     id="filterNama"
                                     oninput="renderTable()"
                                     placeholder="Cari nama penilaian audit..."
-                                    class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                    class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                 />
                             </div>
                         </div>
 
                         <!-- Filter Tahun -->
                         <div class="space-y-1.5">
-                            <label for="filterTahun" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            <label for="filterTahun" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                 Tahun
                             </label>
                             <select
                                 id="filterTahun"
                                 onchange="renderTable()"
-                                class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                                class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer transition"
                             >
-                                <option value="ALL" class="bg-[#0b0f19]">Semua Tahun</option>
-                                <option value="2026" class="bg-[#0b0f19]">2026</option>
-                                <option value="2025" class="bg-[#0b0f19]">2025</option>
-                                <option value="2024" class="bg-[#0b0f19]">2024</option>
+                                <option value="ALL" class="bg-white dark:bg-[#0b0f19]">Semua Tahun</option>
+                                <option value="2026" class="bg-white dark:bg-[#0b0f19]">2026</option>
+                                <option value="2025" class="bg-white dark:bg-[#0b0f19]">2025</option>
+                                <option value="2024" class="bg-white dark:bg-[#0b0f19]">2024</option>
                             </select>
                         </div>
 
                         <!-- Filter Status -->
                         <div class="space-y-1.5">
-                            <label for="filterStatus" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            <label for="filterStatus" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                 Status
                             </label>
                             <select
                                 id="filterStatus"
                                 onchange="renderTable()"
-                                class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                                class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer transition"
                             >
-                                <option value="ALL" class="bg-[#0b0f19]">Semua Status</option>
-                                <option value="Active" class="bg-[#0b0f19]">Active</option>
-                                <option value="Inactive" class="bg-[#0b0f19]">Inactive</option>
+                                <option value="ALL" class="bg-white dark:bg-[#0b0f19]">Semua Status</option>
+                                <option value="Active" class="bg-white dark:bg-[#0b0f19]">Active</option>
+                                <option value="Inactive" class="bg-white dark:bg-[#0b0f19]">Inactive</option>
                             </select>
                         </div>
 
@@ -147,28 +238,28 @@
                             <button
                                 type="button"
                                 onclick="resetFilters()"
-                                class="w-full inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition cursor-pointer"
+                                class="w-full inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
                             >
-                                <i class="fa-solid fa-rotate-left mr-2 text-slate-400"></i> Reset Filter
+                                <i class="fa-solid fa-rotate-left mr-2 text-slate-500 dark:text-slate-400"></i> Reset Filter
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Tabel Penilaian Audit -->
-                <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
-                    <div class="bg-[#131a29] px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
                         <div class="flex items-center space-x-2">
-                            <i class="fa-solid fa-table-list text-blue-400 text-sm"></i>
-                            <h3 class="text-sm font-semibold text-white">Daftar Penilaian Audit</h3>
+                            <i class="fa-solid fa-table-list text-blue-600 dark:text-blue-400 text-sm"></i>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Daftar Penilaian Audit</h3>
                         </div>
-                        <span id="totalDataBadge" class="text-xs font-mono text-slate-400">0 Data</span>
+                        <span id="totalDataBadge" class="text-xs font-mono text-slate-600 dark:text-slate-400">0 Data</span>
                     </div>
 
                     <div class="overflow-x-auto custom-scrollbar">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="border-b border-slate-800 bg-[#0d121f] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d121f] text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                     <th class="py-3.5 px-6">Tahun</th>
                                     <th class="py-3.5 px-6">Nama</th>
                                     <th class="py-3.5 px-6">Nilai</th>
@@ -176,7 +267,7 @@
                                     <th class="py-3.5 pl-2 pr-4 text-center w-16">Action</th>
                                 </tr>
                             </thead>
-                            <tbody id="penilaianAuditTableBody" class="divide-y divide-slate-800/70">
+                            <tbody id="penilaianAuditTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/70">
                                 <!-- Di-render oleh JavaScript -->
                             </tbody>
                         </table>
@@ -189,11 +280,11 @@
     </div>
 
     <!-- Modal Tambah / Edit Penilaian Audit -->
-    <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-[#0b0f19] border border-slate-800 rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div class="bg-[#131a29] px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h3 id="formModalTitle" class="text-sm font-semibold text-white">Tambah Penilaian Audit</h3>
-                <button type="button" onclick="closeFormModal()" class="text-slate-400 hover:text-white cursor-pointer">
+    <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="formModalTitle" class="text-sm font-semibold text-slate-900 dark:text-white">Tambah Penilaian Audit</h3>
+                <button type="button" onclick="closeFormModal()" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -202,7 +293,7 @@
                 <input type="hidden" id="editItemId" />
 
                 <div class="space-y-1.5">
-                    <label for="inputTahun" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tahun</label>
+                    <label for="inputTahun" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Tahun</label>
                     <input
                         type="number"
                         id="inputTahun"
@@ -210,23 +301,23 @@
                         max="2100"
                         required
                         placeholder="Contoh: 2026"
-                        class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                        class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
                     />
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="inputNama" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nama</label>
+                    <label for="inputNama" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama</label>
                     <input
                         type="text"
                         id="inputNama"
                         required
                         placeholder="Masukkan nama penilaian audit..."
-                        class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                        class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
                     />
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="inputNilai" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nilai</label>
+                    <label for="inputNilai" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nilai</label>
                     <input
                         type="number"
                         id="inputNilai"
@@ -235,28 +326,28 @@
                         step="0.01"
                         required
                         placeholder="Contoh: 90.00"
-                        class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                        class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
                     />
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="inputStatus" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Status</label>
+                    <label for="inputStatus" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Status</label>
                     <select
                         id="inputStatus"
-                        class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                        class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
                     >
-                        <option value="Active" class="bg-[#0b0f19]">Active</option>
-                        <option value="Inactive" class="bg-[#0b0f19]">Inactive</option>
+                        <option value="Active" class="bg-white dark:bg-[#0b0f19]">Active</option>
+                        <option value="Inactive" class="bg-white dark:bg-[#0b0f19]">Inactive</option>
                     </select>
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="inputKeterangan" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Keterangan</label>
+                    <label for="inputKeterangan" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Keterangan</label>
                     <textarea
                         id="inputKeterangan"
                         rows="3"
                         placeholder="Catatan atau kriteria penilaian audit..."
-                        class="w-full rounded-lg bg-[#131a29] border border-slate-700/80 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                        class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
                     ></textarea>
                 </div>
 
@@ -264,7 +355,7 @@
                     <button
                         type="button"
                         onclick="closeFormModal()"
-                        class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+                        class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer"
                     >
                         Batal
                     </button>
@@ -280,47 +371,47 @@
     </div>
 
     <!-- Modal Detail Penilaian Audit -->
-    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-[#0b0f19] border border-slate-800 rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div class="bg-[#131a29] px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="text-sm font-semibold text-white">Detail Penilaian Audit</h3>
-                <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-white cursor-pointer">
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Detail Penilaian Audit</h3>
+                <button type="button" onclick="closeDetailModal()" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <div class="p-6 space-y-4 text-xs">
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-[#131a29]/80 border border-slate-800 rounded-lg p-3">
-                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tahun</span>
-                        <strong id="detailTahun" class="text-sm font-mono font-bold text-white mt-0.5 block">-</strong>
+                    <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tahun</span>
+                        <strong id="detailTahun" class="text-sm font-mono font-bold text-slate-900 dark:text-white mt-0.5 block">-</strong>
                     </div>
-                    <div class="bg-[#131a29]/80 border border-slate-800 rounded-lg p-3">
-                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Nilai</span>
-                        <strong id="detailNilai" class="text-sm font-mono font-bold text-blue-300 mt-0.5 block">-</strong>
+                    <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nilai</span>
+                        <strong id="detailNilai" class="text-sm font-mono font-bold text-blue-600 dark:text-blue-300 mt-0.5 block">-</strong>
                     </div>
                 </div>
 
-                <div class="bg-[#131a29]/80 border border-slate-800 rounded-lg p-3 space-y-1">
-                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Nama</span>
-                    <strong id="detailNama" class="text-sm font-semibold text-white block">-</strong>
+                <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-1">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nama</span>
+                    <strong id="detailNama" class="text-sm font-semibold text-slate-900 dark:text-white block">-</strong>
                 </div>
 
-                <div class="bg-[#131a29]/80 border border-slate-800 rounded-lg p-3 space-y-1">
-                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status</span>
+                <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-1">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</span>
                     <span id="detailStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border">-</span>
                 </div>
 
-                <div class="bg-[#131a29]/80 border border-slate-800 rounded-lg p-3 space-y-1">
-                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Keterangan</span>
-                    <p id="detailKeterangan" class="text-xs text-slate-300 leading-relaxed">-</p>
+                <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-1">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Keterangan</span>
+                    <p id="detailKeterangan" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">-</p>
                 </div>
 
                 <div class="pt-2 flex justify-end">
                     <button
                         type="button"
                         onclick="closeDetailModal()"
-                        class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer"
+                        class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white transition cursor-pointer"
                     >
                         Tutup
                     </button>
@@ -329,8 +420,23 @@
         </div>
     </div>
 
-    <!-- Panggil Script Sidebar Eksternal -->
+    <!-- Panggil Script Sidebar Eksternal (2 level dari root folder) -->
     <script src="../../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncPenilaianAuditTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncPenilaianAuditTheme);
+            window.addEventListener('focus', syncPenilaianAuditTheme);
+            document.addEventListener('DOMContentLoaded', syncPenilaianAuditTheme);
+        })();
+    </script>
 
     <script>
         const STORAGE_KEY = "ecompliance_penilaian_audit_data";
@@ -446,9 +552,9 @@
 
         function getStatusBadge(status) {
             if (status === "Active") {
-                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Active</span>`;
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Active</span>`;
             }
-            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/50 text-slate-400 border border-slate-600/50">Inactive</span>`;
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-600/50">Inactive</span>`;
         }
 
         function renderTable() {
@@ -474,20 +580,20 @@
 
             tbody.innerHTML = filtered.map(item => {
                 const toggleLabel = item.status === "Active" ? "Inactive" : "Active";
-                const toggleIcon = item.status === "Active" ? "fa-toggle-off text-amber-400" : "fa-toggle-on text-emerald-400";
+                const toggleIcon = item.status === "Active" ? "fa-toggle-off text-amber-500 dark:text-amber-400" : "fa-toggle-on text-emerald-600 dark:text-emerald-400";
 
                 return `
-                    <tr class="hover:bg-slate-800/35 transition">
-                        <td class="py-3.5 px-6 font-mono font-semibold text-blue-300 whitespace-nowrap">${item.tahun}</td>
-                        <td class="py-3.5 px-6 font-medium text-white">${item.nama}</td>
-                        <td class="py-3.5 px-6 font-mono font-semibold text-slate-200 whitespace-nowrap">${Number(item.nilai).toFixed(2)}</td>
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/35 transition">
+                        <td class="py-3.5 px-6 font-mono font-semibold text-blue-600 dark:text-blue-300 whitespace-nowrap">${item.tahun}</td>
+                        <td class="py-3.5 px-6 font-medium text-slate-900 dark:text-white">${item.nama}</td>
+                        <td class="py-3.5 px-6 font-mono font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${Number(item.nilai).toFixed(2)}</td>
                         <td class="py-3.5 px-6 whitespace-nowrap">${getStatusBadge(item.status)}</td>
                         <td class="py-3.5 pl-2 pr-4 text-center whitespace-nowrap w-16 relative">
                             <button
                                 type="button"
                                 onclick="toggleActionMenu('${item.id}', event)"
                                 title="Aksi"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                             >
                                 <i class="fa-solid fa-ellipsis-vertical"></i>
                             </button>
@@ -495,36 +601,36 @@
                             <div
                                 id="action-menu-${item.id}"
                                 onclick="event.stopPropagation()"
-                                class="hidden right-4 mt-1 w-40 rounded-xl bg-[#131a29] border border-slate-700/90 shadow-2xl py-1.5 z-30 text-left absolute"
+                                class="hidden right-4 mt-1 w-40 rounded-xl bg-white dark:bg-[#131a29] border border-slate-200 dark:border-slate-700/90 shadow-2xl py-1.5 z-30 text-left absolute"
                             >
                                 <button
                                     type="button"
                                     onclick="openDetailModal('${item.id}')"
-                                    class="w-full flex items-center px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+                                    class="w-full flex items-center px-3.5 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                                 >
-                                    <i class="fa-solid fa-eye w-4 mr-2 text-blue-400"></i> Detail
+                                    <i class="fa-solid fa-eye w-4 mr-2 text-blue-600 dark:text-blue-400"></i> Detail
                                 </button>
                                 <button
                                     type="button"
                                     onclick="openFormModal('edit', '${item.id}')"
-                                    class="w-full flex items-center px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+                                    class="w-full flex items-center px-3.5 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                                 >
-                                    <i class="fa-solid fa-pen-to-square w-4 mr-2 text-indigo-400"></i> Edit
+                                    <i class="fa-solid fa-pen-to-square w-4 mr-2 text-indigo-600 dark:text-indigo-400"></i> Edit
                                 </button>
                                 <button
                                     type="button"
                                     onclick="toggleStatus('${item.id}')"
-                                    class="w-full flex items-center px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+                                    class="w-full flex items-center px-3.5 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                                 >
                                     <i class="fa-solid ${toggleIcon} w-4 mr-2"></i> ${toggleLabel}
                                 </button>
-                                <div class="my-1 border-t border-slate-800"></div>
+                                <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
                                 <button
                                     type="button"
                                     onclick="deleteItem('${item.id}')"
-                                    class="w-full flex items-center px-3.5 py-2 text-xs text-rose-300 hover:bg-rose-500/15 transition cursor-pointer"
+                                    class="w-full flex items-center px-3.5 py-2 text-xs text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 dark:hover:bg-rose-500/15 transition cursor-pointer"
                                 >
-                                    <i class="fa-solid fa-trash w-4 mr-2 text-rose-400"></i> Delete
+                                    <i class="fa-solid fa-trash w-4 mr-2 text-rose-600 dark:text-rose-400"></i> Delete
                                 </button>
                             </div>
                         </td>
@@ -658,8 +764,8 @@
             const badge = document.getElementById("detailStatusBadge");
             badge.textContent = item.status;
             badge.className = item.status === "Active"
-                ? "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                : "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/50 text-slate-400 border border-slate-600/50";
+                ? "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                : "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-600/50";
 
             const modal = document.getElementById("detailModal");
             modal.classList.remove("hidden");

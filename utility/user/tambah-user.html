@@ -6,33 +6,113 @@
     <title>e-Compliance | Tambah User</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (2 level dari root folder) -->
+    <script src="../../theme.js"></script>
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark Theme */
+        /* Custom Scrollbar untuk Light & Dark Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
             background: #0b0f19;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: #cbd5e1;
             border-radius: 10px;
         }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
     </style>
 </head>
-<body class="bg-[#0f1422] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
 
@@ -43,29 +123,40 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
             <!-- Top Header / Navbar -->
-            <header class="h-16 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between px-8 shrink-0">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-8 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
                     <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
 
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
-                        <a href="../../index.html" class="text-slate-500 hover:text-slate-300 transition">e-Compliance</a>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                        <a href="../../index.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">e-Compliance</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
                         <span class="text-slate-500">Utility</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <a href="user.html" class="text-slate-500 hover:text-slate-300 transition">User</a>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <h1 class="font-semibold text-white">Tambah User</h1>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <a href="user.html" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">User</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Tambah User</h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center space-x-3 shrink-0">
-                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700/60">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2"></span>
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
                         System Ready
                     </span>
                 </div>
@@ -80,13 +171,13 @@
                         <a
                             href="user.html"
                             title="Kembali ke Daftar User"
-                            class="mt-0.5 p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition shrink-0"
+                            class="mt-0.5 p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700/60 transition shrink-0"
                         >
                             <i class="fa-solid fa-arrow-left text-xs"></i>
                         </a>
                         <div>
-                            <h2 class="text-xl font-bold text-white tracking-wide">Tambah User</h2>
-                            <p class="text-xs text-slate-400 mt-1">
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Tambah User</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
                                 Lengkapi informasi profil pegawai, penempatan organisasi, serta kredensial autentikasi pengguna baru.
                             </p>
                         </div>
@@ -100,26 +191,26 @@
                 <form id="formTambahUser" onsubmit="handleTambahUserSubmit(event)" class="space-y-6">
 
                     <!-- Bagian 1: Informasi Pegawai & Foto Profil -->
-                    <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
-                        <div class="bg-[#131a29] px-6 py-4 border-b border-slate-800 flex items-center space-x-2">
-                            <i class="fa-solid fa-id-card text-blue-500 text-sm"></i>
-                            <h3 class="text-sm font-semibold text-white tracking-wide">Informasi Pegawai</h3>
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                        <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-id-card text-blue-600 dark:text-blue-500 text-sm"></i>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Informasi Pegawai</h3>
                         </div>
 
                         <div class="p-6 space-y-6 text-xs">
                             <!-- Photo Profil -->
-                            <div class="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-slate-800/80">
-                                <div id="photoPreviewBox" class="w-20 h-20 rounded-full bg-[#131a29] border-2 border-slate-700/80 flex items-center justify-center text-slate-400 overflow-hidden shrink-0">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-slate-200 dark:border-slate-800/80">
+                                <div id="photoPreviewBox" class="w-20 h-20 rounded-full bg-slate-100 dark:bg-[#131a29] border-2 border-slate-300 dark:border-slate-700/80 flex items-center justify-center text-slate-500 dark:text-slate-400 overflow-hidden shrink-0">
                                     <i id="photoPlaceholderIcon" class="fa-solid fa-user text-2xl"></i>
                                     <img id="photoPreviewImg" src="" alt="Preview Photo Profil" class="w-full h-full object-cover hidden">
                                 </div>
                                 <div class="space-y-2 flex-1">
-                                    <label for="inputPhotoProfil" class="block font-semibold text-slate-300">
+                                    <label for="inputPhotoProfil" class="block font-semibold text-slate-700 dark:text-slate-300">
                                         Photo Profil
                                     </label>
                                     <div class="flex flex-wrap items-center gap-2.5">
-                                        <label for="inputPhotoProfil" class="cursor-pointer px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 rounded-lg font-medium transition inline-flex items-center space-x-2">
-                                            <i class="fa-solid fa-camera text-blue-400 text-xs"></i>
+                                        <label for="inputPhotoProfil" class="cursor-pointer px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 rounded-lg font-medium transition inline-flex items-center space-x-2">
+                                            <i class="fa-solid fa-camera text-blue-600 dark:text-blue-400 text-xs"></i>
                                             <span>Pilih Photo Profil</span>
                                         </label>
                                         <input
@@ -133,7 +224,7 @@
                                             type="button"
                                             id="btnResetPhoto"
                                             onclick="resetPhotoPreview()"
-                                            class="hidden px-3 py-2 bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700/60 rounded-lg font-medium transition"
+                                            class="hidden px-3 py-2 bg-slate-100 dark:bg-slate-800/60 hover:bg-rose-500/20 text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-300 border border-slate-300 dark:border-slate-700/60 rounded-lg font-medium transition cursor-pointer"
                                         >
                                             Hapus Photo
                                         </button>
@@ -145,28 +236,28 @@
                             <!-- ID Pegawai & Nama Pegawai -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div class="space-y-1.5">
-                                    <label for="inputIdPegawai" class="block font-semibold text-slate-300">
-                                        ID Pegawai <span class="text-rose-400">*</span>
+                                    <label for="inputIdPegawai" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        ID Pegawai <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <input
                                         type="text"
                                         id="inputIdPegawai"
                                         required
                                         placeholder="Contoh: PEG-2026-001"
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 font-mono placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 font-mono placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                     >
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <label for="inputNamaPegawai" class="block font-semibold text-slate-300">
-                                        Nama Pegawai <span class="text-rose-400">*</span>
+                                    <label for="inputNamaPegawai" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Nama Pegawai <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <input
                                         type="text"
                                         id="inputNamaPegawai"
                                         required
                                         placeholder="Masukkan nama lengkap pegawai"
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                     >
                                 </div>
                             </div>
@@ -174,13 +265,13 @@
                             <!-- Company, Divisi, Unit -->
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                                 <div class="space-y-1.5">
-                                    <label for="inputCompany" class="block font-semibold text-slate-300">
-                                        Company <span class="text-rose-400">*</span>
+                                    <label for="inputCompany" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Company <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <select
                                         id="inputCompany"
                                         required
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
                                     >
                                         <option value="">Pilih Company</option>
                                         <option value="PT Bank Nusantara Sejahtera Tbk">PT Bank Nusantara Sejahtera Tbk</option>
@@ -190,13 +281,13 @@
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <label for="inputDivisi" class="block font-semibold text-slate-300">
-                                        Divisi <span class="text-rose-400">*</span>
+                                    <label for="inputDivisi" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Divisi <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <select
                                         id="inputDivisi"
                                         required
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
                                     >
                                         <option value="">Pilih Divisi</option>
                                         <option value="Direktorat Manajemen Risiko">Direktorat Manajemen Risiko</option>
@@ -207,13 +298,13 @@
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <label for="inputUnit" class="block font-semibold text-slate-300">
-                                        Unit <span class="text-rose-400">*</span>
+                                    <label for="inputUnit" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Unit <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <select
                                         id="inputUnit"
                                         required
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
                                     >
                                         <option value="">Pilih Unit</option>
                                         <option value="Satuan Kerja Manajemen Risiko (SKMR)">Satuan Kerja Manajemen Risiko (SKMR)</option>
@@ -227,39 +318,39 @@
                             <!-- Email, Nomor, Gender -->
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                                 <div class="space-y-1.5">
-                                    <label for="inputEmail" class="block font-semibold text-slate-300">
-                                        Email <span class="text-rose-400">*</span>
+                                    <label for="inputEmail" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Email <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <input
                                         type="email"
                                         id="inputEmail"
                                         required
                                         placeholder="nama@perusahaan.co.id"
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                     >
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <label for="inputNomor" class="block font-semibold text-slate-300">
-                                        Nomor <span class="text-rose-400">*</span>
+                                    <label for="inputNomor" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Nomor <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <input
                                         type="tel"
                                         id="inputNomor"
                                         required
                                         placeholder="Contoh: 081234567890"
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                     >
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <label for="inputGender" class="block font-semibold text-slate-300">
-                                        Gender <span class="text-rose-400">*</span>
+                                    <label for="inputGender" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Gender <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <select
                                         id="inputGender"
                                         required
-                                        class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
                                     >
                                         <option value="">Pilih Gender</option>
                                         <option value="Laki-laki">Laki-laki</option>
@@ -271,34 +362,34 @@
                     </div>
 
                     <!-- Bagian 2: Label Authentication -->
-                    <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
-                        <div class="bg-[#131a29] px-6 py-4 border-b border-slate-800 flex items-center space-x-2">
-                            <i class="fa-solid fa-shield-halved text-indigo-400 text-sm"></i>
-                            <h3 class="text-sm font-semibold text-white tracking-wide">Authentication</h3>
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                        <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2">
+                            <i class="fa-solid fa-shield-halved text-indigo-600 dark:text-indigo-400 text-sm"></i>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Authentication</h3>
                         </div>
 
                         <div class="p-6 space-y-6 text-xs">
                             <!-- Username -->
                             <div class="space-y-1.5">
-                                <label for="inputUsername" class="block font-semibold text-slate-300">
-                                    Username <span class="text-rose-400">*</span>
+                                <label for="inputUsername" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                    Username <span class="text-rose-500 dark:text-rose-400">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     id="inputUsername"
                                     required
                                     placeholder="Masukkan username login"
-                                    class="w-full md:w-1/2 bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                    class="w-full md:w-1/2 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                 >
                             </div>
 
                             <!-- Role dengan Checkbox (admin, pegawai, reviewer) -->
                             <div class="space-y-2">
-                                <span class="block font-semibold text-slate-300">
-                                    Role <span class="text-rose-400">*</span>
+                                <span class="block font-semibold text-slate-700 dark:text-slate-300">
+                                    Role <span class="text-rose-500 dark:text-rose-400">*</span>
                                 </span>
                                 <div class="flex flex-wrap items-center gap-4 pt-1">
-                                    <label class="inline-flex items-center space-x-2.5 bg-[#131a29] border border-slate-700/70 hover:border-blue-500/50 rounded-lg px-4 py-2.5 cursor-pointer transition select-none">
+                                    <label class="inline-flex items-center space-x-2.5 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 hover:border-blue-500/50 rounded-lg px-4 py-2.5 cursor-pointer transition select-none">
                                         <input
                                             type="checkbox"
                                             name="roleCheckbox"
@@ -306,10 +397,10 @@
                                             onchange="clearRoleValidationError()"
                                             class="w-4 h-4 rounded accent-blue-600 cursor-pointer"
                                         >
-                                        <span class="text-slate-200 font-medium">admin</span>
+                                        <span class="text-slate-800 dark:text-slate-200 font-medium">admin</span>
                                     </label>
 
-                                    <label class="inline-flex items-center space-x-2.5 bg-[#131a29] border border-slate-700/70 hover:border-blue-500/50 rounded-lg px-4 py-2.5 cursor-pointer transition select-none">
+                                    <label class="inline-flex items-center space-x-2.5 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 hover:border-blue-500/50 rounded-lg px-4 py-2.5 cursor-pointer transition select-none">
                                         <input
                                             type="checkbox"
                                             name="roleCheckbox"
@@ -317,10 +408,10 @@
                                             onchange="clearRoleValidationError()"
                                             class="w-4 h-4 rounded accent-blue-600 cursor-pointer"
                                         >
-                                        <span class="text-slate-200 font-medium">pegawai</span>
+                                        <span class="text-slate-800 dark:text-slate-200 font-medium">pegawai</span>
                                     </label>
 
-                                    <label class="inline-flex items-center space-x-2.5 bg-[#131a29] border border-slate-700/70 hover:border-blue-500/50 rounded-lg px-4 py-2.5 cursor-pointer transition select-none">
+                                    <label class="inline-flex items-center space-x-2.5 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 hover:border-blue-500/50 rounded-lg px-4 py-2.5 cursor-pointer transition select-none">
                                         <input
                                             type="checkbox"
                                             name="roleCheckbox"
@@ -328,10 +419,10 @@
                                             onchange="clearRoleValidationError()"
                                             class="w-4 h-4 rounded accent-blue-600 cursor-pointer"
                                         >
-                                        <span class="text-slate-200 font-medium">reviewer</span>
+                                        <span class="text-slate-800 dark:text-slate-200 font-medium">reviewer</span>
                                     </label>
                                 </div>
-                                <p id="roleErrorMsg" class="text-[11px] text-rose-400 font-medium hidden">
+                                <p id="roleErrorMsg" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium hidden">
                                     Pilih minimal satu role (admin, pegawai, atau reviewer).
                                 </p>
                             </div>
@@ -339,8 +430,8 @@
                             <!-- Password & Confirm Password -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div class="space-y-1.5">
-                                    <label for="inputPassword" class="block font-semibold text-slate-300">
-                                        Password <span class="text-rose-400">*</span>
+                                    <label for="inputPassword" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Password <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <div class="relative">
                                         <input
@@ -350,12 +441,12 @@
                                             minlength="6"
                                             oninput="clearPasswordValidationError()"
                                             placeholder="Minimal 6 karakter"
-                                            class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg pl-3.5 pr-10 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-3.5 pr-10 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                         >
                                         <button
                                             type="button"
                                             onclick="togglePasswordVisibility('inputPassword', 'eyePassword')"
-                                            class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-200 transition"
+                                            class="absolute right-3 top-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition cursor-pointer"
                                             title="Tampilkan / Sembunyikan Password"
                                         >
                                             <i id="eyePassword" class="fa-solid fa-eye text-xs"></i>
@@ -364,8 +455,8 @@
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <label for="inputConfirmPassword" class="block font-semibold text-slate-300">
-                                        Confirm Password <span class="text-rose-400">*</span>
+                                    <label for="inputConfirmPassword" class="block font-semibold text-slate-700 dark:text-slate-300">
+                                        Confirm Password <span class="text-rose-500 dark:text-rose-400">*</span>
                                     </label>
                                     <div class="relative">
                                         <input
@@ -375,18 +466,18 @@
                                             minlength="6"
                                             oninput="clearPasswordValidationError()"
                                             placeholder="Ulangi password"
-                                            class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg pl-3.5 pr-10 py-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-3.5 pr-10 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                         >
                                         <button
                                             type="button"
                                             onclick="togglePasswordVisibility('inputConfirmPassword', 'eyeConfirmPassword')"
-                                            class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-200 transition"
+                                            class="absolute right-3 top-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition cursor-pointer"
                                             title="Tampilkan / Sembunyikan Confirm Password"
                                         >
                                             <i id="eyeConfirmPassword" class="fa-solid fa-eye text-xs"></i>
                                         </button>
                                     </div>
-                                    <p id="passwordErrorMsg" class="text-[11px] text-rose-400 font-medium hidden">
+                                    <p id="passwordErrorMsg" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium hidden">
                                         Confirm Password tidak sama dengan Password.
                                     </p>
                                 </div>
@@ -398,13 +489,13 @@
                     <div class="flex items-center justify-end space-x-3">
                         <a
                             href="user.html"
-                            class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition"
+                            class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-semibold transition"
                         >
                             Batal
                         </a>
                         <button
                             type="submit"
-                            class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-blue-600/20 inline-flex items-center space-x-2"
+                            class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-blue-600/20 inline-flex items-center space-x-2 cursor-pointer"
                         >
                             <i class="fa-solid fa-floppy-disk text-xs"></i>
                             <span>Simpan User</span>
@@ -418,8 +509,23 @@
         </div>
     </div>
 
-    <!-- Panggil Script Sidebar Eksternal -->
+    <!-- Panggil Script Sidebar Eksternal (2 level dari root folder) -->
     <script src="../../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncTambahUserTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncTambahUserTheme);
+            window.addEventListener('focus', syncTambahUserTheme);
+            document.addEventListener('DOMContentLoaded', syncTambahUserTheme);
+        })();
+    </script>
 
     <!-- Script Tambah User -->
     <script>
@@ -481,8 +587,8 @@
             const banner = document.getElementById("formAlertBanner");
             banner.textContent = message;
             banner.className = isError
-                ? "rounded-xl px-5 py-3.5 text-xs border bg-rose-500/10 border-rose-500/30 text-rose-300"
-                : "rounded-xl px-5 py-3.5 text-xs border bg-emerald-500/10 border-emerald-500/30 text-emerald-300";
+                ? "rounded-xl px-5 py-3.5 text-xs border bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"
+                : "rounded-xl px-5 py-3.5 text-xs border bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300";
             banner.classList.remove("hidden");
             banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
@@ -538,3 +644,4 @@
     </script>
 </body>
 </html>
+```[cite: 16]

@@ -6,28 +6,108 @@
     <title>e-Compliance | Struktur Organisasi</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+    <!-- Global Theme Manager (3 level dari root folder) -->
+    <script src="../../../theme.js"></script>
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark Theme */
+        /* Custom Scrollbar untuk Light & Dark Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
             background: #0b0f19;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: #cbd5e1;
             border-radius: 10px;
         }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
 
@@ -47,6 +127,9 @@
             transform: translateX(-50%);
             width: 1px;
             height: 1.75rem;
+            background-color: #cbd5e1;
+        }
+        html.dark .org-children::before {
             background-color: #334155;
         }
         .org-branch {
@@ -62,7 +145,11 @@
             top: -1.75rem;
             width: 50%;
             height: 1.75rem;
-            border-top: 1px solid #334155;
+            border-top: 1px solid #cbd5e1;
+        }
+        html.dark .org-branch::before,
+        html.dark .org-branch::after {
+            border-top-color: #334155;
         }
         .org-branch::before {
             left: 0;
@@ -89,6 +176,9 @@
             transform: translateX(-50%);
             width: 1px;
             height: 1.75rem;
+            background-color: #cbd5e1;
+        }
+        html.dark .org-branch > .org-node-wrapper::before {
             background-color: #334155;
         }
         .org-root > .org-node-wrapper::before {
@@ -96,38 +186,49 @@
         }
     </style>
 </head>
-<body class="bg-[#0f1422] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
-        
+
         <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
         <div id="sidebar-container"></div>
 
         <!-- AREA KONTEN UTAMA -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            
+
             <!-- Top Header / Navbar -->
-            <header class="h-16 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between px-6 shrink-0">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
                     <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
-                    
+
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
                         <span class="text-slate-500">Parameter</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
                         <span class="text-slate-500">Unit Organisasi</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <h1 class="font-semibold text-white">Struktur Organisasi</h1>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Struktur Organisasi</h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center space-x-3 shrink-0">
-                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700/60">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2"></span>
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
                         System Ready
                     </span>
                 </div>
@@ -135,16 +236,16 @@
 
             <!-- Main Workspace -->
             <main class="flex-1 overflow-y-auto p-6 custom-scrollbar space-y-5">
-                
+
                 <!-- Page Header & Action Buttons (Sync & + Add Unit) -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-white tracking-tight">Organization Structure</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Manage company organization structure</p>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Organization Structure</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Manage company organization structure</p>
                     </div>
                     <div class="flex items-center space-x-2.5 shrink-0">
-                        <button type="button" onclick="handleSync()" class="px-3.5 py-2 bg-[#0b0f19] hover:bg-slate-800 text-slate-200 border border-slate-700/80 rounded-lg text-xs font-medium transition flex items-center space-x-2 shadow-sm">
-                            <i id="syncIcon" class="fa-solid fa-rotate text-[11px] text-slate-400"></i>
+                        <button type="button" onclick="handleSync()" class="px-3.5 py-2 bg-white dark:bg-[#0b0f19] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/80 rounded-lg text-xs font-medium transition flex items-center space-x-2 shadow-sm cursor-pointer">
+                            <i id="syncIcon" class="fa-solid fa-rotate text-[11px] text-slate-500 dark:text-slate-400"></i>
                             <span>Sync</span>
                         </button>
                         <a href="tambah-unit.html" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center space-x-1.5">
@@ -156,74 +257,74 @@
 
                 <!-- Split Layout: Kiri (Tree Struktur Unit) & Kanan (Bagan Organisasi / Empty State) -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[560px]">
-                    
+
                     <!-- PANEL KIRI: Pohon Struktur Unit -->
-                    <div class="lg:col-span-4 xl:col-span-4 bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl flex flex-col justify-between overflow-hidden">
+                    <div class="lg:col-span-4 xl:col-span-4 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl flex flex-col justify-between overflow-hidden">
                         <div class="p-4 space-y-3 flex-1 overflow-y-auto custom-scrollbar">
-                            
+
                             <!-- Search & Toolbar -->
                             <div class="flex items-center space-x-2">
                                 <div class="relative flex-1">
-                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
-                                    <input type="text" id="searchUnitInput" onkeyup="filterTree()" placeholder="Search by code or name..." class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 dark:text-slate-500 text-xs"></i>
+                                    <input type="text" id="searchUnitInput" onkeyup="filterTree()" placeholder="Search by code or name..." class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
                                 </div>
-                                <button type="button" onclick="expandAllNodes()" title="Expand All" class="w-8 h-8 rounded-lg bg-[#131a29] hover:bg-slate-800 border border-slate-700/70 text-slate-400 hover:text-slate-200 flex items-center justify-center text-xs transition">
+                                <button type="button" onclick="expandAllNodes()" title="Expand All" class="w-8 h-8 rounded-lg bg-slate-50 dark:bg-[#131a29] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center justify-center text-xs transition cursor-pointer">
                                     <i class="fa-solid fa-sitemap"></i>
                                 </button>
-                                <button type="button" onclick="collapseAllNodes()" title="Collapse All" class="w-8 h-8 rounded-lg bg-[#131a29] hover:bg-slate-800 border border-slate-700/70 text-slate-400 hover:text-slate-200 flex items-center justify-center text-xs transition">
+                                <button type="button" onclick="collapseAllNodes()" title="Collapse All" class="w-8 h-8 rounded-lg bg-slate-50 dark:bg-[#131a29] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center justify-center text-xs transition cursor-pointer">
                                     <i class="fa-solid fa-bars"></i>
                                 </button>
                             </div>
 
                             <!-- Tree Container -->
                             <div id="orgTreeContainer" class="space-y-1 pt-1 text-xs">
-                                
+
                                 <!-- LEVEL 1: Bank Kalsel -->
                                 <div class="tree-node" data-search="100 bank kalsel">
-                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('bankKalselChildren', 'bankKalselChevron')">
-                                        <i id="bankKalselChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 w-3 text-center transition-transform"></i>
-                                        <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
-                                        <span data-unit-code="100" onclick="event.stopPropagation(); selectUnit('100')" class="unit-label font-semibold text-slate-200 hover:text-indigo-400 transition">
+                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('bankKalselChildren', 'bankKalselChevron')">
+                                        <i id="bankKalselChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 dark:text-slate-500 w-3 text-center transition-transform"></i>
+                                        <i class="fa-solid fa-folder text-amber-500 dark:text-amber-400 text-xs"></i>
+                                        <span data-unit-code="100" onclick="event.stopPropagation(); selectUnit('100')" class="unit-label px-1.5 py-0.5 font-semibold text-slate-900 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                                             100 - Bank Kalsel
                                         </span>
                                     </div>
 
                                     <!-- LEVEL 2: Direktur Utama -->
-                                    <div id="bankKalselChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-800/80 ml-3.5">
-                                        
+                                    <div id="bankKalselChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-200 dark:border-slate-800/80 ml-3.5">
+
                                         <div class="tree-node" data-search="1001 direktur utama">
-                                            <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirutChildren', 'dirutChevron')">
-                                                <i id="dirutChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 w-3 text-center transition-transform"></i>
-                                                <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
-                                                <span data-unit-code="1001" onclick="event.stopPropagation(); selectUnit('1001')" class="unit-label font-medium text-slate-200 hover:text-indigo-400 transition">
+                                            <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirutChildren', 'dirutChevron')">
+                                                <i id="dirutChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 dark:text-slate-500 w-3 text-center transition-transform"></i>
+                                                <i class="fa-solid fa-folder text-amber-500 dark:text-amber-400 text-xs"></i>
+                                                <span data-unit-code="1001" onclick="event.stopPropagation(); selectUnit('1001')" class="unit-label px-1.5 py-0.5 font-medium text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                                                     1001 - Direktur Utama
                                                 </span>
                                             </div>
 
                                             <!-- LEVEL 3: Jajaran Direktur (Bisnis, Kepatuhan, Operasional) -->
-                                            <div id="dirutChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-800/80 ml-3.5">
-                                                
+                                            <div id="dirutChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-200 dark:border-slate-800/80 ml-3.5">
+
                                                 <!-- 3A. Direktur Bisnis -->
                                                 <div class="tree-node" data-search="10011 direktur bisnis">
-                                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirBisnisChildren', 'dirBisnisChevron')">
-                                                        <i id="dirBisnisChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 w-3 text-center transition-transform"></i>
-                                                        <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
-                                                        <span data-unit-code="10011" onclick="event.stopPropagation(); selectUnit('10011')" class="unit-label text-slate-300 hover:text-indigo-400 transition">
+                                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirBisnisChildren', 'dirBisnisChevron')">
+                                                        <i id="dirBisnisChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 dark:text-slate-500 w-3 text-center transition-transform"></i>
+                                                        <i class="fa-solid fa-folder text-amber-500 dark:text-amber-400 text-xs"></i>
+                                                        <span data-unit-code="10011" onclick="event.stopPropagation(); selectUnit('10011')" class="unit-label px-1.5 py-0.5 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                                                             10011 - Direktur Bisnis
                                                         </span>
                                                     </div>
 
                                                     <!-- LEVEL 4: Divisi di bawah Direktur Bisnis -->
-                                                    <div id="dirBisnisChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-800/80 ml-3.5">
+                                                    <div id="dirBisnisChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-200 dark:border-slate-800/80 ml-3.5">
                                                         <div class="tree-node" data-search="1001101 divisi dana & digital banking">
-                                                            <div data-unit-code="1001101" onclick="selectUnit('1001101')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer text-slate-400 hover:text-slate-200 transition">
-                                                                <i class="fa-regular fa-file-lines text-slate-500 text-xs"></i>
+                                                            <div data-unit-code="1001101" onclick="selectUnit('1001101')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+                                                                <i class="fa-regular fa-file-lines text-slate-400 dark:text-slate-500 text-xs"></i>
                                                                 <span>1001101 - Divisi Dana & Digital Banking</span>
                                                             </div>
                                                         </div>
                                                         <div class="tree-node" data-search="1001102 divisi jaringan & pelayanan cabang">
-                                                            <div data-unit-code="1001102" onclick="selectUnit('1001102')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer text-slate-400 hover:text-slate-200 transition">
-                                                                <i class="fa-regular fa-file-lines text-slate-500 text-xs"></i>
+                                                            <div data-unit-code="1001102" onclick="selectUnit('1001102')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+                                                                <i class="fa-regular fa-file-lines text-slate-400 dark:text-slate-500 text-xs"></i>
                                                                 <span>1001102 - Divisi Jaringan & Pelayanan Cabang</span>
                                                             </div>
                                                         </div>
@@ -232,25 +333,25 @@
 
                                                 <!-- 3B. Direktur Kepatuhan -->
                                                 <div class="tree-node" data-search="10012 direktur kepatuhan">
-                                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirKepatuhanChildren', 'dirKepatuhanChevron')">
-                                                        <i id="dirKepatuhanChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 w-3 text-center transition-transform"></i>
-                                                        <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
-                                                        <span data-unit-code="10012" onclick="event.stopPropagation(); selectUnit('10012')" class="unit-label text-slate-300 hover:text-indigo-400 transition">
+                                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirKepatuhanChildren', 'dirKepatuhanChevron')">
+                                                        <i id="dirKepatuhanChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 dark:text-slate-500 w-3 text-center transition-transform"></i>
+                                                        <i class="fa-solid fa-folder text-amber-500 dark:text-amber-400 text-xs"></i>
+                                                        <span data-unit-code="10012" onclick="event.stopPropagation(); selectUnit('10012')" class="unit-label px-1.5 py-0.5 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                                                             10012 - Direktur Kepatuhan
                                                         </span>
                                                     </div>
 
                                                     <!-- LEVEL 4: Divisi di bawah Direktur Kepatuhan -->
-                                                    <div id="dirKepatuhanChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-800/80 ml-3.5">
+                                                    <div id="dirKepatuhanChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-200 dark:border-slate-800/80 ml-3.5">
                                                         <div class="tree-node" data-search="1001201 divisi human capital">
-                                                            <div data-unit-code="1001201" onclick="selectUnit('1001201')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer text-slate-400 hover:text-slate-200 transition">
-                                                                <i class="fa-regular fa-file-lines text-slate-500 text-xs"></i>
+                                                            <div data-unit-code="1001201" onclick="selectUnit('1001201')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+                                                                <i class="fa-regular fa-file-lines text-slate-400 dark:text-slate-500 text-xs"></i>
                                                                 <span>1001201 - Divisi Human Capital</span>
                                                             </div>
                                                         </div>
                                                         <div class="tree-node" data-search="1001202 divisi manajemen risiko & anti fraud">
-                                                            <div data-unit-code="1001202" onclick="selectUnit('1001202')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer text-slate-400 hover:text-slate-200 transition">
-                                                                <i class="fa-regular fa-file-lines text-slate-500 text-xs"></i>
+                                                            <div data-unit-code="1001202" onclick="selectUnit('1001202')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+                                                                <i class="fa-regular fa-file-lines text-slate-400 dark:text-slate-500 text-xs"></i>
                                                                 <span>1001202 - Divisi Manajemen Risiko & Anti Fraud</span>
                                                             </div>
                                                         </div>
@@ -259,25 +360,25 @@
 
                                                 <!-- 3C. Direktur Operasional -->
                                                 <div class="tree-node" data-search="10013 direktur operasional">
-                                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirOperasionalChildren', 'dirOperasionalChevron')">
-                                                        <i id="dirOperasionalChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 w-3 text-center transition-transform"></i>
-                                                        <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
-                                                        <span data-unit-code="10013" onclick="event.stopPropagation(); selectUnit('10013')" class="unit-label text-slate-300 hover:text-indigo-400 transition">
+                                                    <div class="flex items-center space-x-1.5 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer select-none" onclick="toggleNodeChildren('dirOperasionalChildren', 'dirOperasionalChevron')">
+                                                        <i id="dirOperasionalChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 dark:text-slate-500 w-3 text-center transition-transform"></i>
+                                                        <i class="fa-solid fa-folder text-amber-500 dark:text-amber-400 text-xs"></i>
+                                                        <span data-unit-code="10013" onclick="event.stopPropagation(); selectUnit('10013')" class="unit-label px-1.5 py-0.5 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                                                             10013 - Direktur Operasional
                                                         </span>
                                                     </div>
 
                                                     <!-- LEVEL 4: Divisi di bawah Direktur Operasional -->
-                                                    <div id="dirOperasionalChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-800/80 ml-3.5">
+                                                    <div id="dirOperasionalChildren" class="pl-4 space-y-1 mt-0.5 border-l border-slate-200 dark:border-slate-800/80 ml-3.5">
                                                         <div class="tree-node" data-search="1001301 divisi pemulihan aset">
-                                                            <div data-unit-code="1001301" onclick="selectUnit('1001301')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer text-slate-400 hover:text-slate-200 transition">
-                                                                <i class="fa-regular fa-file-lines text-slate-500 text-xs"></i>
+                                                            <div data-unit-code="1001301" onclick="selectUnit('1001301')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+                                                                <i class="fa-regular fa-file-lines text-slate-400 dark:text-slate-500 text-xs"></i>
                                                                 <span>1001301 - Divisi Pemulihan Aset</span>
                                                             </div>
                                                         </div>
                                                         <div class="tree-node" data-search="1001302 divisi umum">
-                                                            <div data-unit-code="1001302" onclick="selectUnit('1001302')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 cursor-pointer text-slate-400 hover:text-slate-200 transition">
-                                                                <i class="fa-regular fa-file-lines text-slate-500 text-xs"></i>
+                                                            <div data-unit-code="1001302" onclick="selectUnit('1001302')" class="unit-label flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+                                                                <i class="fa-regular fa-file-lines text-slate-400 dark:text-slate-500 text-xs"></i>
                                                                 <span>1001302 - Divisi Umum</span>
                                                             </div>
                                                         </div>
@@ -295,33 +396,33 @@
                         </div>
 
                         <!-- Footer Counter Tree -->
-                        <div class="px-4 py-2.5 bg-[#131a29]/70 border-t border-slate-800/80 text-[11px] text-slate-500 flex items-center justify-between">
+                        <div class="px-4 py-2.5 bg-slate-50 dark:bg-[#131a29]/70 border-t border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-600 dark:text-slate-500 flex items-center justify-between">
                             <span id="totalUnitsLabel">11 total units</span>
                         </div>
                     </div>
 
                     <!-- PANEL KANAN: Bagan Tree Organisasi / Empty State -->
-                    <div id="rightChartPanel" class="lg:col-span-8 xl:col-span-8 bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl flex flex-col overflow-hidden relative">
-                        
+                    <div id="rightChartPanel" class="lg:col-span-8 xl:col-span-8 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl flex flex-col overflow-hidden relative">
+
                         <!-- Toolbar Zoom & Kontrol Bagan (Muncul ketika unit dipilih) -->
-                        <div id="chartToolbar" class="hidden items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-[#0d1220] shrink-0 z-10">
+                        <div id="chartToolbar" class="hidden items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#0d1220] shrink-0 z-10">
                             <div class="flex items-center space-x-2 min-w-0">
-                                <span id="chartUnitBadge" class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-mono text-[11px] font-semibold shrink-0"></span>
-                                <span id="chartUnitTitle" class="text-xs font-semibold text-white truncate"></span>
+                                <span id="chartUnitBadge" class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-500/25 font-mono text-[11px] font-semibold shrink-0"></span>
+                                <span id="chartUnitTitle" class="text-xs font-semibold text-slate-900 dark:text-white truncate"></span>
                             </div>
-                            <div class="flex items-center space-x-1 bg-[#131a29] border border-slate-700/70 rounded-lg px-2 py-1 text-xs text-slate-400 shrink-0">
-                                <button type="button" onclick="zoomOut()" title="Zoom Out" class="px-1.5 py-0.5 hover:text-white transition">
+                            <div class="flex items-center space-x-1 bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-2 py-1 text-xs text-slate-600 dark:text-slate-400 shrink-0">
+                                <button type="button" onclick="zoomOut()" title="Zoom Out" class="px-1.5 py-0.5 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
                                     <i class="fa-solid fa-magnifying-glass-minus text-[11px]"></i>
                                 </button>
-                                <span id="zoomPercentLabel" class="px-1.5 font-mono text-[11px] text-slate-300 select-none">90%</span>
-                                <button type="button" onclick="zoomIn()" title="Zoom In" class="px-1.5 py-0.5 hover:text-white transition">
+                                <span id="zoomPercentLabel" class="px-1.5 font-mono text-[11px] text-slate-800 dark:text-slate-300 select-none">90%</span>
+                                <button type="button" onclick="zoomIn()" title="Zoom In" class="px-1.5 py-0.5 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
                                     <i class="fa-solid fa-magnifying-glass-plus text-[11px]"></i>
                                 </button>
-                                <span class="h-3.5 w-[1px] bg-slate-700/80 mx-1"></span>
-                                <button type="button" onclick="resetZoom()" title="Reset View" class="px-1.5 py-0.5 hover:text-white transition">
+                                <span class="h-3.5 w-[1px] bg-slate-300 dark:bg-slate-700/80 mx-1"></span>
+                                <button type="button" onclick="resetZoom()" title="Reset View" class="px-1.5 py-0.5 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
                                     <i class="fa-solid fa-maximize text-[11px]"></i>
                                 </button>
-                                <button type="button" onclick="toggleChartFullscreen()" title="Fullscreen" class="px-1.5 py-0.5 hover:text-white transition">
+                                <button type="button" onclick="toggleChartFullscreen()" title="Fullscreen" class="px-1.5 py-0.5 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
                                     <i class="fa-solid fa-expand text-[11px]"></i>
                                 </button>
                             </div>
@@ -329,15 +430,15 @@
 
                         <!-- Empty State Default -->
                         <div id="emptyUnitState" class="flex-1 flex flex-col justify-center items-center p-8 text-center space-y-2">
-                            <div class="w-12 h-12 rounded-full bg-slate-800/70 border border-slate-700/60 flex items-center justify-center mx-auto text-slate-500 text-lg mb-1">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 flex items-center justify-center mx-auto text-slate-500 text-lg mb-1">
                                 <i class="fa-solid fa-user-group"></i>
                             </div>
-                            <h3 class="text-sm font-semibold text-slate-200">Select a Unit</h3>
+                            <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Select a Unit</h3>
                             <p class="text-xs text-slate-500 max-w-xs">Click on a unit in the tree to view its organization chart and employees</p>
                         </div>
 
                         <!-- Kanvas Bagan Tree Organisasi -->
-                        <div id="orgChartCanvasWrapper" class="hidden flex-1 overflow-auto custom-scrollbar p-8 bg-[#090d17]">
+                        <div id="orgChartCanvasWrapper" class="hidden flex-1 overflow-auto custom-scrollbar p-8 bg-slate-50/80 dark:bg-[#090d17]">
                             <div id="orgChartScaleBox" class="min-w-max flex justify-center items-start origin-top transition-transform duration-150" style="transform: scale(0.9);">
                                 <div id="orgChartTree" class="flex flex-col items-center"></div>
                             </div>
@@ -352,8 +453,23 @@
         </div>
     </div>
 
-    <!-- Panggil Script Sidebar Eksternal -->
+    <!-- Panggil Script Sidebar Eksternal (3 level dari root folder) -->
     <script src="../../../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncStrukturOrganisasiTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncStrukturOrganisasiTheme);
+            window.addEventListener('focus', syncStrukturOrganisasiTheme);
+            document.addEventListener('DOMContentLoaded', syncStrukturOrganisasiTheme);
+        })();
+    </script>
 
     <!-- Script Interaktif Tree, Bagan Organisasi & Zoom -->
     <script>
@@ -488,11 +604,11 @@
                 ? `<div class="p-3 space-y-2.5 text-left">
                     ${unit.employees.map(emp => `
                         <div class="flex items-start space-x-2.5">
-                            <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700/80 flex items-center justify-center text-[10px] font-semibold text-slate-300 shrink-0 mt-0.5">
+                            <div class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700/80 flex items-center justify-center text-[10px] font-semibold text-slate-700 dark:text-slate-300 shrink-0 mt-0.5">
                                 ${getInitials(emp.name)}
                             </div>
                             <div class="min-w-0">
-                                <p class="text-xs font-semibold text-slate-200 truncate">${emp.name}</p>
+                                <p class="text-xs font-semibold text-slate-900 dark:text-slate-200 truncate">${emp.name}</p>
                                 <p class="text-[9px] uppercase tracking-wider text-slate-500 truncate">${emp.role}</p>
                             </div>
                         </div>
@@ -502,12 +618,12 @@
 
             const cardHtml = `
                 <div class="org-node-wrapper flex flex-col items-center">
-                    <div onclick="selectUnit('${unit.code}')" class="w-56 bg-[#111726] hover:bg-[#151d30] border border-slate-800 hover:border-indigo-500/50 rounded-xl shadow-lg overflow-hidden cursor-pointer transition">
-                        <div class="px-3.5 py-2.5 bg-[#151d30] border-b border-slate-800/90 text-center">
-                            <p class="text-[11px] font-bold uppercase tracking-wide text-white leading-snug">${unit.name}</p>
+                    <div onclick="selectUnit('${unit.code}')" class="w-56 bg-white dark:bg-[#111726] hover:bg-slate-50 dark:hover:bg-[#151d30] border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500/50 rounded-xl shadow-md dark:shadow-lg overflow-hidden cursor-pointer transition">
+                        <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-[#151d30] border-b border-slate-200 dark:border-slate-800/90 text-center">
+                            <p class="text-[11px] font-bold uppercase tracking-wide text-slate-900 dark:text-white leading-snug">${unit.name}</p>
                         </div>
                         ${employeesHtml}
-                        <div class="px-3 py-1.5 bg-[#0e1320] border-t border-slate-800/80 text-center">
+                        <div class="px-3 py-1.5 bg-slate-50 dark:bg-[#0e1320] border-t border-slate-200 dark:border-slate-800/80 text-center">
                             <span class="text-[10px] text-slate-500">${empLabel}</span>
                         </div>
                     </div>
@@ -528,20 +644,22 @@
             `;
         }
 
+        function updateActiveTreeHighlight() {
+            document.querySelectorAll('.unit-label').forEach(el => {
+                if (selectedCode && el.getAttribute('data-unit-code') === selectedCode) {
+                    el.classList.add('text-indigo-700', 'dark:text-indigo-400', 'bg-indigo-50', 'dark:bg-indigo-500/10', 'rounded');
+                } else {
+                    el.classList.remove('text-indigo-700', 'dark:text-indigo-400', 'bg-indigo-50', 'dark:bg-indigo-500/10', 'rounded');
+                }
+            });
+        }
+
         function selectUnit(code) {
             const unit = unitDataMap[code];
             if (!unit) return;
 
             selectedCode = code;
-
-            // Highlight label aktif pada tree kiri
-            document.querySelectorAll('.unit-label').forEach(el => {
-                if (el.getAttribute('data-unit-code') === code) {
-                    el.classList.add('text-indigo-400', 'bg-indigo-500/10', 'rounded');
-                } else {
-                    el.classList.remove('text-indigo-400', 'bg-indigo-500/10', 'rounded');
-                }
-            });
+            updateActiveTreeHighlight();
 
             document.getElementById('emptyUnitState').classList.add('hidden');
             document.getElementById('chartToolbar').classList.remove('hidden');
@@ -654,3 +772,4 @@
     </script>
 </body>
 </html>
+```[cite: 16]

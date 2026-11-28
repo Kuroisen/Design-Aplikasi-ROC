@@ -6,62 +6,153 @@
     <title>e-Compliance | Indicator</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+    <!-- Global Theme Manager (2 level dari root folder) -->
+    <script src="../../theme.js"></script>
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark Theme */
+        /* Custom Scrollbar untuk Light & Dark Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
             background: #0b0f19;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: #cbd5e1;
             border-radius: 10px;
         }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
     </style>
 </head>
-<body class="bg-[#0f1422] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
-        
+
         <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
         <div id="sidebar-container"></div>
 
         <!-- AREA KONTEN UTAMA -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            
+
             <!-- Top Header / Navbar -->
-            <header class="h-16 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between px-6 shrink-0">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
                     <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white focus:outline-none">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
-                    
+
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
                         <span class="text-slate-500">Library</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
-                        <h1 class="font-semibold text-white">Indicator</h1>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Indicator</h1>
                     </div>
                 </div>
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center space-x-3 shrink-0">
-                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700/60">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2"></span>
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
                         System Ready
                     </span>
                 </div>
@@ -69,12 +160,12 @@
 
             <!-- Main Workspace -->
             <main class="flex-1 overflow-y-auto p-6 custom-scrollbar space-y-6">
-                
+
                 <!-- Header Title & Tombol Tambah Indicator -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-white tracking-tight">Daftar Indicator</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Kelola indikator kepatuhan, bobot penilaian, dan status aktif.</p>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Daftar Indicator</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Kelola indikator kepatuhan, bobot penilaian, dan status aktif.</p>
                     </div>
                     <a href="tambah-indicator.html" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium transition shadow-lg shadow-blue-600/20 flex items-center space-x-2 w-fit shrink-0">
                         <i class="fa-solid fa-plus text-[11px]"></i>
@@ -83,23 +174,23 @@
                 </div>
 
                 <!-- Container Filter di Atas List Data -->
-                <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl p-5">
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl p-5">
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
                         <div class="space-y-1.5">
-                            <label for="filterSearch" class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            <label for="filterSearch" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                 Cari Kode / Nama
                             </label>
                             <div class="relative">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                                <input type="text" id="filterSearch" oninput="renderTable()" placeholder="Cari kode atau indikator..." class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-xs"></i>
+                                <input type="text" id="filterSearch" oninput="renderTable()" placeholder="Cari kode atau indikator..." class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
                             </div>
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="filterTahun" class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            <label for="filterTahun" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                 Tahun
                             </label>
-                            <select id="filterTahun" onchange="renderTable()" class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer">
+                            <select id="filterTahun" onchange="renderTable()" class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer">
                                 <option value="">Semua Tahun</option>
                                 <option value="2025">2025</option>
                                 <option value="2026">2026</option>
@@ -108,10 +199,10 @@
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="filterRegulasi" class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            <label for="filterRegulasi" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                 Regulasi
                             </label>
-                            <select id="filterRegulasi" onchange="renderTable()" class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer">
+                            <select id="filterRegulasi" onchange="renderTable()" class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer">
                                 <option value="">Semua Regulasi</option>
                                 <option value="Penerapan Manajemen Risiko">Penerapan Manajemen Risiko</option>
                                 <option value="Ketentuan Pelaporan Devisa">Ketentuan Pelaporan Devisa</option>
@@ -120,10 +211,10 @@
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="filterActive" class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            <label for="filterActive" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                 Active
                             </label>
-                            <select id="filterActive" onchange="renderTable()" class="w-full bg-[#131a29] border border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer">
+                            <select id="filterActive" onchange="renderTable()" class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer">
                                 <option value="">Semua Status</option>
                                 <option value="Active">Active</option>
                                 <option value="Inactive">Inactive</option>
@@ -133,11 +224,11 @@
                 </div>
 
                 <!-- Container List Data Tabel -->
-                <div class="bg-[#0b0f19] border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="bg-[#131a29] border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                                <tr class="bg-slate-50 dark:bg-[#131a29] border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                     <th class="py-3.5 px-4">Tahun</th>
                                     <th class="py-3.5 px-4">Kode Indicator</th>
                                     <th class="py-3.5 px-4">Nama Indicator</th>
@@ -148,7 +239,7 @@
                                     <th class="py-3.5 px-4 text-right">Action</th>
                                 </tr>
                             </thead>
-                            <tbody id="tableBodyIndicator" class="divide-y divide-slate-800/70">
+                            <tbody id="tableBodyIndicator" class="divide-y divide-slate-200 dark:divide-slate-800/70">
                                 <!-- Di-render otomatis oleh JavaScript -->
                             </tbody>
                         </table>
@@ -162,6 +253,21 @@
 
     <!-- Panggil Script Sidebar Eksternal (2 level dari root folder) -->
     <script src="../../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncIndicatorTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncIndicatorTheme);
+            window.addEventListener('focus', syncIndicatorTheme);
+            document.addEventListener('DOMContentLoaded', syncIndicatorTheme);
+        })();
+    </script>
 
     <!-- Script Render Tabel & Toggle Active / Inactive -->
     <script>
@@ -242,9 +348,9 @@
 
         function renderActiveBadge(status) {
             if (status === "Active") {
-                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>`;
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">Active</span>`;
             }
-            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/40 text-slate-400 border border-slate-600/40">Inactive</span>`;
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-700/40 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-600/40">Inactive</span>`;
         }
 
         function renderTable() {
@@ -279,19 +385,19 @@
             tbody.innerHTML = data.map(item => {
                 const isActive = item.status === "Active";
                 const toggleBtnClass = isActive
-                    ? "bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30"
-                    : "bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/30";
+                    ? "bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                    : "bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
                 const toggleIcon = isActive ? "fa-ban" : "fa-circle-check";
                 const toggleTooltip = isActive ? "Inactive" : "Active";
 
                 return `
-                    <tr class="hover:bg-slate-800/30 transition">
-                        <td class="py-3.5 px-4 text-slate-300 whitespace-nowrap">${item.tahun || "-"}</td>
-                        <td class="py-3.5 px-4 font-semibold text-white whitespace-nowrap">${item.kode}</td>
-                        <td class="py-3.5 px-4 text-slate-200">${item.nama}</td>
-                        <td class="py-3.5 px-4 text-slate-300 whitespace-nowrap">${item.regulasi || "-"}</td>
-                        <td class="py-3.5 px-4 text-slate-300 whitespace-nowrap">${item.nomorRegulasi || "-"}</td>
-                        <td class="py-3.5 px-4 text-emerald-400 font-semibold whitespace-nowrap">${item.bobot ?? 0}%</td>
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition">
+                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${item.tahun || "-"}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${item.kode}</td>
+                        <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200">${item.nama}</td>
+                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${item.regulasi || "-"}</td>
+                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${item.nomorRegulasi || "-"}</td>
+                        <td class="py-3.5 px-4 text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">${item.bobot ?? 0}%</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">${renderActiveBadge(item.status)}</td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <div class="inline-flex items-center justify-end space-x-1.5">
@@ -299,15 +405,15 @@
                                     <i class="fa-solid ${toggleIcon} text-xs"></i>
                                     <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded bg-slate-900 text-white text-[10px] font-medium border border-slate-700 shadow-lg whitespace-nowrap z-20">${toggleTooltip}</span>
                                 </button>
-                                <a href="detail-indicator.html?id=${item.id}" class="group relative w-7 h-7 inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 rounded-md transition" title="View" aria-label="View">
+                                <a href="detail-indicator.html?id=${item.id}" class="group relative w-7 h-7 inline-flex items-center justify-center bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 rounded-md transition" title="View" aria-label="View">
                                     <i class="fa-solid fa-eye text-xs"></i>
                                     <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded bg-slate-900 text-white text-[10px] font-medium border border-slate-700 shadow-lg whitespace-nowrap z-20">View</span>
                                 </a>
-                                <a href="edit-indicator.html?id=${item.id}" class="group relative w-7 h-7 inline-flex items-center justify-center bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-md transition" title="Edit" aria-label="Edit">
+                                <a href="edit-indicator.html?id=${item.id}" class="group relative w-7 h-7 inline-flex items-center justify-center bg-blue-600/15 dark:bg-blue-600/20 hover:bg-blue-600/25 dark:hover:bg-blue-600/30 text-blue-700 dark:text-blue-300 border border-blue-500/30 rounded-md transition" title="Edit" aria-label="Edit">
                                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                                     <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded bg-slate-900 text-white text-[10px] font-medium border border-slate-700 shadow-lg whitespace-nowrap z-20">Edit</span>
                                 </a>
-                                <button type="button" onclick="deleteIndicator(${item.id})" class="group relative w-7 h-7 inline-flex items-center justify-center bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 rounded-md transition" title="Delete" aria-label="Delete">
+                                <button type="button" onclick="deleteIndicator(${item.id})" class="group relative w-7 h-7 inline-flex items-center justify-center bg-rose-600/15 dark:bg-rose-600/20 hover:bg-rose-600/25 dark:hover:bg-rose-600/30 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-md transition" title="Delete" aria-label="Delete">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                     <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded bg-slate-900 text-white text-[10px] font-medium border border-slate-700 shadow-lg whitespace-nowrap z-20">Delete</span>
                                 </button>
