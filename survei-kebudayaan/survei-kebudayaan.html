@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Survei Budaya Kepatuhan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (1 level dari root folder) -->
+    <script src="../theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar untuk Light & Dark Theme */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
+        <div id="sidebar-container" class="shrink-0"></div>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Top Header / Navbar -->
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 md:px-8 shrink-0 transition-colors duration-200">
+                <div class="flex items-center space-x-4">
+                    <!-- Tombol Hamburger untuk Layar Mobile -->
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none cursor-pointer">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+
+                    <!-- Breadcrumb / Judul Halaman -->
+                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
+                        <a href="../index.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">e-Compliance</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Survei Budaya Kepatuhan</h1>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center space-x-3 shrink-0">
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
+                        System Ready
+                    </span>
+                </div>
+            </header>
+
+            <!-- Main Workspace -->
+            <main class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar space-y-6">
+
+                <!-- Page Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Survei Budaya Kepatuhan</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                            Pengukuran kesadaran risiko, integritas, dan budaya kepatuhan pegawai per periode serta unit kerja.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="openNewSurveyModal()"
+                        class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-blue-600/20 inline-flex items-center space-x-2 w-fit shrink-0 cursor-pointer"
+                    >
+                        <i class="fa-solid fa-plus text-[11px]"></i>
+                        <span>Buat Survei</span>
+                    </button>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Survei</span>
+                            <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                <i class="fa-solid fa-clipboard-list text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiTotalSurvey" class="text-2xl font-bold text-slate-900 dark:text-white mt-2">0</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Program budaya kepatuhan</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rata-rata Skor</span>
+                            <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                <i class="fa-solid fa-star text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiAvgScore" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-2">0.0</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Skala 1.0 - 5.0</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Partisipasi Responden</span>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-users text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiParticipation" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">0%</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Rata-rata tingkat pengisian</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Survei Aktif</span>
+                            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-bolt text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiActiveSurvey" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-2">0</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sedang berjalan</p>
+                    </div>
+                </div>
+
+                <!-- Filter & Pencarian -->
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end text-xs">
+                        <div class="md:col-span-4">
+                            <label for="searchSurvey" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                                Pencarian
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 dark:text-slate-500 text-xs"></i>
+                                <input
+                                    type="text"
+                                    id="searchSurvey"
+                                    oninput="renderSurveyTable()"
+                                    placeholder="Cari kode, judul survei, atau unit..."
+                                    class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-9 pr-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label for="filterPeriodSurvey" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                                Periode
+                            </label>
+                            <select
+                                id="filterPeriodSurvey"
+                                onchange="renderSurveyTable()"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                            >
+                                <option value="">Semua Periode</option>
+                                <option value="Q4 2026">Q4 2026</option>
+                                <option value="Q3 2026">Q3 2026</option>
+                                <option value="Q2 2026">Q2 2026</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label for="filterStatusSurvey" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                                Status
+                            </label>
+                            <select
+                                id="filterStatusSurvey"
+                                onchange="renderSurveyTable()"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="Aktif">Aktif</option>
+                                <option value="Draf">Draf</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <button
+                                type="button"
+                                onclick="resetSurveyFilters()"
+                                class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition inline-flex items-center justify-center space-x-1.5 cursor-pointer"
+                            >
+                                <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Survei budaya kepatuhan -->
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-people-group text-blue-600 dark:text-blue-400 text-sm"></i>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Daftar Survei Budaya Kepatuhan</h3>
+                        </div>
+                        <span id="surveyCountLabel" class="text-xs text-slate-600 dark:text-slate-400">0 Data</span>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="min-w-[980px] w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-[#101624] border-b border-slate-200 dark:border-slate-800/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    <th class="py-3.5 px-6 whitespace-nowrap">Kode</th>
+                                    <th class="py-3.5 px-6">Judul Survei</th>
+                                    <th class="py-3.5 px-6 whitespace-nowrap">Periode</th>
+                                    <th class="py-3.5 px-6 whitespace-nowrap">Partisipasi</th>
+                                    <th class="py-3.5 px-6 text-center whitespace-nowrap">Skor</th>
+                                    <th class="py-3.5 px-6 text-center whitespace-nowrap">Status</th>
+                                    <th class="py-3.5 px-6 text-right whitespace-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="surveyTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Modal Detail Survei -->
+    <div id="surveyDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="bg-slate-50 dark:bg-[#131a29] px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-square-poll-vertical text-blue-600 dark:text-blue-400 text-xs"></i>
+                    <h3 id="modalSurveyTitle" class="text-sm font-semibold text-slate-900 dark:text-white">Detail Survei</h3>
+                </div>
+                <button type="button" onclick="closeSurveyModal()" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-3.5">
+                    <div>
+                        <span class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Kode Survei</span>
+                        <span id="modalSurveyCode" class="font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block">-</span>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Periode</span>
+                        <span id="modalSurveyPeriod" class="font-medium text-slate-800 dark:text-slate-200 mt-0.5 block">-</span>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Partisipasi</span>
+                        <span id="modalSurveyParticipation" class="font-medium text-slate-800 dark:text-slate-200 mt-0.5 block">-</span>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Skor Rata-rata</span>
+                        <span id="modalSurveyScore" class="font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5 block">-</span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Fokus & Catatan</span>
+                    <p id="modalSurveyNotes" class="text-slate-600 dark:text-slate-400 leading-relaxed">-</p>
+                </div>
+
+                <div>
+                    <label for="modalSurveyStatusSelect" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Status Survei
+                    </label>
+                    <select
+                        id="modalSurveyStatusSelect"
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                    >
+                        <option value="Aktif">Aktif</option>
+                        <option value="Draf">Draf</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end space-x-2.5">
+                    <button type="button" onclick="closeSurveyModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition cursor-pointer">
+                        Tutup
+                    </button>
+                    <button type="button" onclick="saveSurveyModalStatus()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                        Simpan Status
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Buat Survei Baru -->
+    <div id="newSurveyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-slate-50 dark:bg-[#131a29] px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-plus-circle text-blue-600 dark:text-blue-400 text-xs"></i>
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Buat Survei Budaya Kepatuhan</h3>
+                </div>
+                <button type="button" onclick="closeNewSurveyModal()" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleNewSurveySubmit(event)" class="p-5 space-y-4 text-xs">
+                <div class="space-y-1.5">
+                    <label for="newSurveyTitle" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                        Judul Survei <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="newSurveyTitle"
+                        required
+                        placeholder="Contoh: Survei Integritas & Speak-Up Pegawai"
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                    >
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="newSurveyPeriod" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                        Periode
+                    </label>
+                    <select
+                        id="newSurveyPeriod"
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                    >
+                        <option value="Q4 2026">Q4 2026</option>
+                        <option value="Q3 2026">Q3 2026</option>
+                        <option value="Q2 2026">Q2 2026</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="newSurveyNotes" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                        Fokus & Catatan
+                    </label>
+                    <textarea
+                        id="newSurveyNotes"
+                        rows="3"
+                        placeholder="Tuliskan fokus pengukuran budaya kepatuhan..."
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                    ></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end space-x-2.5">
+                    <button type="button" onclick="closeNewSurveyModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Panggil Script Sidebar Eksternal (1 level dari root folder) -->
+    <script src="../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncSurveyPageTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncSurveyPageTheme);
+            window.addEventListener('focus', syncSurveyPageTheme);
+            document.addEventListener('DOMContentLoaded', syncSurveyPageTheme);
+        })();
+    </script>
+
+    <!-- Script Halaman Survei budaya kepatuhan -->
+    <script>
+        let surveyList = [
+            {
+                id: 'SRV-2026-01',
+                title: 'Indeks Budaya Kepatuhan & Etika Kerja',
+                period: 'Q4 2026',
+                scope: 'Seluruh Direktorat & Kantor Cabang',
+                participationRate: 86,
+                responded: 412,
+                totalTarget: 480,
+                score: 4.3,
+                status: 'Aktif',
+                notes: 'Mengukur kepatuhan terhadap kode etik, pelaporan konflik kepentingan, dan keterbukaan pelaporan.'
+            },
+            {
+                id: 'SRV-2026-02',
+                title: 'Kesadaran Risiko Operasional & Keamanan Informasi',
+                period: 'Q3 2026',
+                scope: 'Unit Bisnis & Teknologi Informasi',
+                participationRate: 94,
+                responded: 282,
+                totalTarget: 300,
+                score: 4.5,
+                status: 'Selesai',
+                notes: 'Evaluasi pemahaman pegawai atas prosedur keamanan data, akses sistem, dan pelaporan insiden.'
+            },
+            {
+                id: 'SRV-2026-03',
+                title: 'Kesiapan Penerapan Tata Kelola & Anti-Fraud',
+                period: 'Q4 2026',
+                scope: 'Kantor Cabang & Operasional',
+                participationRate: 45,
+                responded: 90,
+                totalTarget: 200,
+                score: 4.1,
+                status: 'Draf',
+                notes: 'Persiapan kuesioner triwulanan untuk memetakan kerentanan proses bisnis di unit operasional.'
+            }
+        ];
+
+        let activeModalSurveyId = null;
+
+        function getSurveyStatusBadge(status) {
+            if (status === 'Aktif') {
+                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">Aktif</span>';
+            }
+            if (status === 'Selesai') {
+                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30">Selesai</span>';
+            }
+            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600/60">Draf</span>';
+        }
+
+        function updateSurveySummary() {
+            document.getElementById('kpiTotalSurvey').textContent = surveyList.length;
+
+            const avgScore = surveyList.length
+                ? (surveyList.reduce((acc, item) => acc + Number(item.score || 0), 0) / surveyList.length).toFixed(1)
+                : '0.0';
+            document.getElementById('kpiAvgScore').textContent = avgScore;
+
+            const avgPart = surveyList.length
+                ? Math.round(surveyList.reduce((acc, item) => acc + Number(item.participationRate || 0), 0) / surveyList.length)
+                : 0;
+            document.getElementById('kpiParticipation').textContent = `${avgPart}%`;
+
+            document.getElementById('kpiActiveSurvey').textContent = surveyList.filter(item => item.status === 'Aktif').length;
+        }
+
+        function renderSurveyTable() {
+            updateSurveySummary();
+
+            const keyword = (document.getElementById('searchSurvey')?.value || '').trim().toLowerCase();
+            const periodFilter = document.getElementById('filterPeriodSurvey')?.value || '';
+            const statusFilter = document.getElementById('filterStatusSurvey')?.value || '';
+
+            const filtered = surveyList.filter(item => {
+                const matchKeyword = !keyword ||
+                    item.id.toLowerCase().includes(keyword) ||
+                    item.title.toLowerCase().includes(keyword) ||
+                    item.scope.toLowerCase().includes(keyword);
+                const matchPeriod = !periodFilter || item.period === periodFilter;
+                const matchStatus = !statusFilter || item.status === statusFilter;
+                return matchKeyword && matchPeriod && matchStatus;
+            });
+
+            const tbody = document.getElementById('surveyTableBody');
+            const countLabel = document.getElementById('surveyCountLabel');
+            countLabel.textContent = `${filtered.length} Data`;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 px-6 text-center text-slate-500 dark:text-slate-400">
+                            Tidak ada data survei budaya kepatuhan yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-[#131a29]/60 transition">
+                    <td class="py-4 px-6 font-mono font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">${item.id}</td>
+                    <td class="py-4 px-6">
+                        <div class="font-semibold text-slate-900 dark:text-white">${item.title}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${item.scope}</div>
+                    </td>
+                    <td class="py-4 px-6 text-slate-700 dark:text-slate-300 whitespace-nowrap">${item.period}</td>
+                    <td class="py-4 px-6 whitespace-nowrap">
+                        <div class="font-semibold text-slate-800 dark:text-slate-200">${item.participationRate}%</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${item.responded}/${item.totalTarget} responden</div>
+                    </td>
+                    <td class="py-4 px-6 text-center font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${Number(item.score).toFixed(1)}</td>
+                    <td class="py-4 px-6 text-center whitespace-nowrap">${getSurveyStatusBadge(item.status)}</td>
+                    <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <button
+                            type="button"
+                            onclick="openSurveyModal('${item.id}')"
+                            class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 text-xs font-medium transition cursor-pointer"
+                        >
+                            Detail
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openSurveyModal(id) {
+            const target = surveyList.find(s => s.id === id);
+            if (!target) return;
+
+            activeModalSurveyId = id;
+            document.getElementById('modalSurveyTitle').textContent = target.title;
+            document.getElementById('modalSurveyCode').textContent = target.id;
+            document.getElementById('modalSurveyPeriod').textContent = target.period;
+            document.getElementById('modalSurveyParticipation').textContent = `${target.participationRate}% (${target.responded}/${target.totalTarget})`;
+            document.getElementById('modalSurveyScore').textContent = `${Number(target.score).toFixed(1)} / 5.0`;
+            document.getElementById('modalSurveyNotes').textContent = target.notes;
+            document.getElementById('modalSurveyStatusSelect').value = target.status;
+
+            document.getElementById('surveyDetailModal').classList.remove('hidden');
+        }
+
+        function closeSurveyModal() {
+            activeModalSurveyId = null;
+            document.getElementById('surveyDetailModal').classList.add('hidden');
+        }
+
+        function saveSurveyModalStatus() {
+            if (!activeModalSurveyId) return;
+            const nextStatus = document.getElementById('modalSurveyStatusSelect').value;
+            const target = surveyList.find(s => s.id === activeModalSurveyId);
+            if (target) {
+                target.status = nextStatus;
+                renderSurveyTable();
+            }
+            closeSurveyModal();
+        }
+
+        function openNewSurveyModal() {
+            document.getElementById('newSurveyTitle').value = '';
+            document.getElementById('newSurveyPeriod').value = 'Q4 2026';
+            document.getElementById('newSurveyNotes').value = '';
+            document.getElementById('newSurveyModal').classList.remove('hidden');
+            document.getElementById('newSurveyTitle').focus();
+        }
+
+        function closeNewSurveyModal() {
+            document.getElementById('newSurveyModal').classList.add('hidden');
+        }
+
+        function handleNewSurveySubmit(event) {
+            event.preventDefault();
+            const title = document.getElementById('newSurveyTitle').value.trim();
+            const period = document.getElementById('newSurveyPeriod').value;
+            const notes = document.getElementById('newSurveyNotes').value.trim() || 'Survei Budaya Kepatuhan periode berjalan.';
+
+            if (!title) return;
+
+            const nextIndex = String(surveyList.length + 1).padStart(2, '0');
+            surveyList.unshift({
+                id: `SRV-2026-${nextIndex}`,
+                title,
+                period,
+                scope: 'Seluruh Unit Kerja',
+                participationRate: 0,
+                responded: 0,
+                totalTarget: 250,
+                score: 4.0,
+                status: 'Draf',
+                notes
+            });
+
+            renderSurveyTable();
+            closeNewSurveyModal();
+        }
+
+        function resetSurveyFilters() {
+            document.getElementById('searchSurvey').value = '';
+            document.getElementById('filterPeriodSurvey').value = '';
+            document.getElementById('filterStatusSurvey').value = '';
+            renderSurveyTable();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderSurveyTable);
+    </script>
+</body>
+</html>
+```[cite: 11]

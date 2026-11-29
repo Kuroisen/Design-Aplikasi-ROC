@@ -75,7 +75,9 @@ function getRootPrefix() {
         cleanPath.includes('/utility/') ||
         cleanPath.includes('/self-assessment/') ||
         cleanPath.includes('/self-asssment/') ||
-        cleanPath.includes('/review/')
+        cleanPath.includes('/review/') ||
+        cleanPath.includes('/early-warning-system/') ||
+        cleanPath.includes('/survei-kebudayaan/')
     ) {
         return '../';
     }
@@ -93,6 +95,8 @@ function renderSidebar() {
         index: `${prefix}index.html`,
         selfAssessment: `${prefix}self-asssment/self-assessment.html`,
         review: `${prefix}review/review.html`,
+        earlyWarningSystem: `${prefix}early-warning-system/early-warning-system.html`,
+        surveiKebudayaan: `${prefix}survei-kebudayaan/survei-kebudayaan.html`,
         report: `${prefix}report.html`,
 
         // Library
@@ -152,6 +156,16 @@ function renderSidebar() {
                     <a href="${links.review}" id="menu-review" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
                         <i class="fa-solid fa-magnifying-glass-chart w-5 mr-3 text-slate-400"></i>
                         <span>Review</span>
+                    </a>
+
+                    <a href="${links.earlyWarningSystem}" id="menu-early-warning-system" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
+                        <i class="fa-solid fa-triangle-exclamation w-5 mr-3 text-slate-400"></i>
+                        <span>Early Warning System</span>
+                    </a>
+
+                    <a href="${links.surveiKebudayaan}" id="menu-survei-kebudayaan" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
+                        <i class="fa-solid fa-people-group w-5 mr-3 text-slate-400"></i>
+                        <span>Survei budaya kepatuhan</span>
                     </a>
 
                     <a href="${links.report}" id="menu-report" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
@@ -310,6 +324,8 @@ function setActiveNavigation() {
         { file: 'index.html', id: 'menu-dashboard' },
         { file: 'self-assessment.html', id: 'menu-self-assessment' },
         { file: 'review.html', id: 'menu-review' },
+        { file: 'early-warning-system.html', id: 'menu-early-warning-system' },
+        { file: 'survei-kebudayaan.html', id: 'menu-survei-kebudayaan' },
         { file: 'report.html', id: 'menu-report' },
 
         { file: 'regulasi.html', id: 'menu-regulasi', parent: ['menuLibrary', 'arrowLibrary', 'btn-library'] },

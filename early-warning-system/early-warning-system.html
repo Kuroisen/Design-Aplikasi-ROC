@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Early Warning System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (1 level dari root folder) -->
+    <script src="../theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar untuk Light & Dark Theme */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
+        <div id="sidebar-container" class="shrink-0"></div>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Top Header / Navbar -->
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 md:px-8 shrink-0 transition-colors duration-200">
+                <div class="flex items-center space-x-4">
+                    <!-- Tombol Hamburger untuk Layar Mobile -->
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none cursor-pointer">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+
+                    <!-- Breadcrumb / Judul Halaman -->
+                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
+                        <a href="../index.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">e-Compliance</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Early Warning System</h1>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center space-x-3 shrink-0">
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
+                        System Ready
+                    </span>
+                </div>
+            </header>
+
+            <!-- Main Workspace -->
+            <main class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar space-y-6">
+
+                <!-- Page Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Early Warning System (EWS)</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                            Daftar peringatan dini untuk indikator dengan nilai di bawah threshold yang memerlukan perhatian atau tindak lanjut.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="refreshEwsData()"
+                        class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-blue-600/20 inline-flex items-center space-x-2 w-fit shrink-0 cursor-pointer"
+                    >
+                        <i class="fa-solid fa-rotate text-xs"></i>
+                        <span>Sinkronkan Sinyal</span>
+                    </button>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Alert</span>
+                            <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                <i class="fa-solid fa-bell text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiTotalAlert" class="text-2xl font-bold text-slate-900 dark:text-white mt-2">0</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Nilai di bawah threshold</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Risiko Kritis & Tinggi</span>
+                            <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                                <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiHighRisk" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-2">0</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Memerlukan eskalasi cepat</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dalam Investigasi</span>
+                            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiInvestigating" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-2">0</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sedang ditelaah unit terkait</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Terselesaikan</span>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-circle-check text-xs"></i>
+                            </span>
+                        </div>
+                        <p id="kpiResolved" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">0</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Mitigasi terverifikasi</p>
+                    </div>
+                </div>
+
+                <!-- Filter & Pencarian -->
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end text-xs">
+                        <div class="md:col-span-5">
+                            <label for="searchEws" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                                Pencarian
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 dark:text-slate-500 text-xs"></i>
+                                <input
+                                    type="text"
+                                    id="searchEws"
+                                    oninput="renderEwsTable()"
+                                    placeholder="Cari kode, indikator, atau unit kerja..."
+                                    class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-9 pr-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label for="filterLevel" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                                Level Risiko
+                            </label>
+                            <select
+                                id="filterLevel"
+                                onchange="renderEwsTable()"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                            >
+                                <option value="">Semua Level</option>
+                                <option value="Kritis">Kritis</option>
+                                <option value="Tinggi">Tinggi</option>
+                                <option value="Sedang">Sedang</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="filterStatus" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                                Status
+                            </label>
+                            <select
+                                id="filterStatus"
+                                onchange="renderEwsTable()"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="Terbuka">Terbuka</option>
+                                <option value="Dalam Investigasi">Dalam Investigasi</option>
+                                <option value="Terselesaikan">Terselesaikan</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <button
+                                type="button"
+                                onclick="resetEwsFilters()"
+                                class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition inline-flex items-center justify-center space-x-1.5 cursor-pointer"
+                            >
+                                <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Alert EWS -->
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-radar text-blue-600 dark:text-blue-400 text-sm"></i>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Daftar Peringatan Dini</h3>
+                        </div>
+                        <span id="ewsCountLabel" class="text-xs text-slate-600 dark:text-slate-400">0 Data</span>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="min-w-[920px] w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-[#101624] border-b border-slate-200 dark:border-slate-800/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    <th class="py-3.5 px-6 whitespace-nowrap">Kode</th>
+                                    <th class="py-3.5 px-6">Indikator</th>
+                                    <th class="py-3.5 px-6 whitespace-nowrap">Unit Kerja</th>
+                                    <th class="py-3.5 px-6 whitespace-nowrap">Nilai / Treshold</th>
+                                    <th class="py-3.5 px-6 text-center whitespace-nowrap">Level</th>
+                                    <th class="py-3.5 px-6 text-right whitespace-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ewsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Popup Modal Detail Indikator & Sub Indikator -->
+    <div id="ewsDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <!-- Header Modal -->
+            <div class="bg-slate-50 dark:bg-[#131a29] px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-2 min-w-0">
+                    <i class="fa-solid fa-layer-group text-blue-600 dark:text-blue-400 text-xs shrink-0"></i>
+                    <div class="truncate">
+                        <span id="modalEwsCode" class="font-mono text-[11px] font-semibold text-blue-600 dark:text-blue-400 mr-2">-</span>
+                        <h3 id="modalEwsTitle" class="text-sm font-semibold text-slate-900 dark:text-white inline">Detail Indikator</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeEwsModal()" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer ml-3">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal -->
+            <div class="p-5 overflow-y-auto custom-scrollbar space-y-5 text-xs flex-1">
+                <!-- Ringkasan Total Nilai, Treshold Nilai, dan Status -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-3.5">
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Nilai</span>
+                        <span id="modalEwsTotalNilai" class="font-mono text-lg font-bold text-slate-900 dark:text-white mt-1 block">0</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-3.5">
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Treshold Nilai</span>
+                        <span id="modalEwsTresholdNilai" class="font-mono text-lg font-bold text-indigo-600 dark:text-indigo-400 mt-1 block">0</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-3.5">
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</span>
+                        <div id="modalEwsStatusBadge" class="mt-1.5">-</div>
+                    </div>
+                </div>
+
+                <!-- Informasi Unit Kerja & Keterangan -->
+                <div class="bg-slate-50 dark:bg-[#131a29]/70 border border-slate-200 dark:border-slate-800/80 rounded-lg p-3.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Unit Kerja</span>
+                            <span id="modalEwsUnit" class="font-medium text-slate-800 dark:text-slate-200">-</span>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Terdeteksi</span>
+                            <span id="modalEwsDate" class="font-medium text-slate-700 dark:text-slate-300">-</span>
+                        </div>
+                    </div>
+                    <p id="modalEwsDesc" class="text-slate-600 dark:text-slate-400 leading-relaxed pt-1 border-t border-slate-200/80 dark:border-slate-800">-</p>
+                </div>
+
+                <!-- List Sub Indikator dalam Bentuk Card -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Sub Indikator
+                        </h4>
+                        <span id="modalSubIndicatorCount" class="text-[11px] text-slate-500 dark:text-slate-400">0 Sub Indikator</span>
+                    </div>
+
+                    <div id="modalSubIndicatorList" class="space-y-3"></div>
+                </div>
+
+                <!-- Update Status Tindak Lanjut -->
+                <div class="pt-2">
+                    <label for="modalEwsStatusSelect" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Update Status
+                    </label>
+                    <select
+                        id="modalEwsStatusSelect"
+                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                    >
+                        <option value="Terbuka">Terbuka</option>
+                        <option value="Dalam Investigasi">Dalam Investigasi</option>
+                        <option value="Terselesaikan">Terselesaikan</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="bg-slate-50 dark:bg-[#131a29] px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end space-x-2.5 shrink-0">
+                <button type="button" onclick="closeEwsModal()" class="px-4 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition cursor-pointer">
+                    Tutup
+                </button>
+                <button type="button" onclick="saveEwsModalStatus()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                    Simpan Status
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panggil Script Sidebar Eksternal (1 level dari root folder) -->
+    <script src="../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+    <script>
+        (function () {
+            function syncEwsPageTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+            }
+
+            window.addEventListener('pageshow', syncEwsPageTheme);
+            window.addEventListener('focus', syncEwsPageTheme);
+            document.addEventListener('DOMContentLoaded', syncEwsPageTheme);
+        })();
+    </script>
+
+    <!-- Script Halaman Early Warning System -->
+    <script>
+        let ewsAlerts = [
+            {
+                id: 'EWS-2026-01',
+                indicator: 'Ketercapaian Pelaporan Regulasi Berkala',
+                description: 'Akumulasi capaian pelaporan berkala yang berada di bawah batas ambang (threshold) yang ditetapkan.',
+                unit: 'Divisi Kepatuhan & Tata Kelola (DKTK)',
+                nilai: 64,
+                treshold: 80,
+                level: 'Kritis',
+                status: 'Terbuka',
+                detectedAt: '29 Nov 2026, 09:15 WIB',
+                subIndicators: [
+                    {
+                        code: 'SUB-EWS-01A',
+                        name: 'Pelaporan Otoritas Bulanan',
+                        description: 'Jumlah indikator laporan bulanan yang telah diserahkan sesuai jadwal regulator.',
+                        value: 34
+                    },
+                    {
+                        code: 'SUB-EWS-01B',
+                        name: 'Validasi Dokumen Kepatuhan',
+                        description: 'Jumlah berkas kepatuhan yang telah diverifikasi dan dinyatakan lengkap.',
+                        value: 30
+                    }
+                ]
+            },
+            {
+                id: 'EWS-2026-02',
+                indicator: 'Kelengkapan Dokumen Pendukung Self-Assessment',
+                description: 'Akumulasi poin kelengkapan dokumen pendukung yang masih di bawah target threshold.',
+                unit: 'Satuan Kerja Manajemen Risiko (SKMR)',
+                nilai: 72,
+                treshold: 85,
+                level: 'Tinggi',
+                status: 'Dalam Investigasi',
+                detectedAt: '28 Nov 2026, 14:20 WIB',
+                subIndicators: [
+                    {
+                        code: 'SUB-EWS-02A',
+                        name: 'Bukti Dukung Kebijakan & SOP',
+                        description: 'Jumlah dokumen prosedur standar yang telah diunggah dan dilampirkan.',
+                        value: 40
+                    },
+                    {
+                        code: 'SUB-EWS-02B',
+                        name: 'Berita Acara Evaluasi Unit',
+                        description: 'Jumlah catatan evaluasi unit yang telah disahkan oleh penanggung jawab.',
+                        value: 32
+                    }
+                ]
+            },
+            {
+                id: 'EWS-2026-03',
+                indicator: 'Kepatuhan Jadwal Tindak Lanjut Temuan',
+                description: 'Capaian penyelesaian tindak lanjut tepat waktu yang berada di bawah threshold.',
+                unit: 'Satuan Audit Internal (SAI)',
+                nilai: 58,
+                treshold: 75,
+                level: 'Sedang',
+                status: 'Terbuka',
+                detectedAt: '27 Nov 2026, 16:05 WIB',
+                subIndicators: [
+                    {
+                        code: 'SUB-EWS-03A',
+                        name: 'Rencana Aksi Korektif (CAP)',
+                        description: 'Jumlah rencana perbaikan yang telah diimplementasikan sesuai target waktu.',
+                        value: 33
+                    },
+                    {
+                        code: 'SUB-EWS-03B',
+                        name: 'Verifikasi Efektivitas Kontrol',
+                        description: 'Jumlah kontrol internal yang telah dinyatakan efektif setelah pengujian ulang.',
+                        value: 25
+                    }
+                ]
+            },
+            {
+                id: 'EWS-2026-04',
+                indicator: 'Cakupan Sertifikasi Kepatuhan Pegawai',
+                description: 'Jumlah pegawai yang lulus sertifikasi kepatuhan telah melampaui threshold.',
+                unit: 'Divisi Sumber Daya Manusia (DSDM)',
+                nilai: 96,
+                treshold: 85,
+                level: 'Sedang',
+                status: 'Terselesaikan',
+                detectedAt: '25 Nov 2026, 10:30 WIB',
+                subIndicators: [
+                    {
+                        code: 'SUB-EWS-04A',
+                        name: 'Sertifikasi Dasar Kepatuhan',
+                        description: 'Jumlah peserta yang telah menyelesaikan ujian sertifikasi dasar.',
+                        value: 52
+                    },
+                    {
+                        code: 'SUB-EWS-04B',
+                        name: 'Sertifikasi Lanjutan Tata Kelola',
+                        description: 'Jumlah peserta yang telah menyelesaikan pelatihan lanjutan tata kelola.',
+                        value: 44
+                    }
+                ]
+            }
+        ];
+
+        let activeModalAlertId = null;
+
+        function isBelowThreshold(item) {
+            return Number(item.nilai) < Number(item.treshold);
+        }
+
+        function getBelowThresholdAlerts() {
+            return ewsAlerts.filter(isBelowThreshold);
+        }
+
+        function formatNilaiTreshold(item) {
+            return `${Number(item.nilai)} / ${Number(item.treshold)}`;
+        }
+
+        function getLevelBadge(level) {
+            if (level === 'Kritis') {
+                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">Kritis</span>';
+            }
+            if (level === 'Tinggi') {
+                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">Tinggi</span>';
+            }
+            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30">Sedang</span>';
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Terselesaikan') {
+                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">Terselesaikan</span>';
+            }
+            if (status === 'Dalam Investigasi') {
+                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">Dalam Investigasi</span>';
+            }
+            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600/60">Terbuka</span>';
+        }
+
+        function updateSummaryCards() {
+            const belowList = getBelowThresholdAlerts();
+            document.getElementById('kpiTotalAlert').textContent = belowList.length;
+            document.getElementById('kpiHighRisk').textContent = belowList.filter(a => a.level === 'Kritis' || a.level === 'Tinggi').length;
+            document.getElementById('kpiInvestigating').textContent = belowList.filter(a => a.status === 'Dalam Investigasi').length;
+            document.getElementById('kpiResolved').textContent = belowList.filter(a => a.status === 'Terselesaikan').length;
+        }
+
+        function renderEwsTable() {
+            updateSummaryCards();
+
+            const keyword = (document.getElementById('searchEws')?.value || '').trim().toLowerCase();
+            const levelFilter = document.getElementById('filterLevel')?.value || '';
+            const statusFilter = document.getElementById('filterStatus')?.value || '';
+
+            const filtered = getBelowThresholdAlerts().filter(item => {
+                const matchKeyword = !keyword ||
+                    item.id.toLowerCase().includes(keyword) ||
+                    item.indicator.toLowerCase().includes(keyword) ||
+                    item.unit.toLowerCase().includes(keyword) ||
+                    formatNilaiTreshold(item).toLowerCase().includes(keyword);
+                const matchLevel = !levelFilter || item.level === levelFilter;
+                const matchStatus = !statusFilter || item.status === statusFilter;
+                return matchKeyword && matchLevel && matchStatus;
+            });
+
+            const tbody = document.getElementById('ewsTableBody');
+            const countLabel = document.getElementById('ewsCountLabel');
+            countLabel.textContent = `${filtered.length} Data`;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 px-6 text-center text-slate-500 dark:text-slate-400">
+                            Tidak ada indikator dengan nilai di bawah threshold yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-[#131a29]/60 transition">
+                    <td class="py-4 px-6 font-mono font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">${item.id}</td>
+                    <td class="py-4 px-6 font-semibold text-slate-900 dark:text-white">${item.indicator}</td>
+                    <td class="py-4 px-6 text-slate-700 dark:text-slate-300 whitespace-nowrap">${item.unit}</td>
+                    <td class="py-4 px-6 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${formatNilaiTreshold(item)}</td>
+                    <td class="py-4 px-6 text-center whitespace-nowrap">${getLevelBadge(item.level)}</td>
+                    <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <button
+                            type="button"
+                            onclick="openEwsModal('${item.id}')"
+                            class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 text-xs font-medium transition cursor-pointer"
+                        >
+                            Detail
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderSubIndicatorCards(subIndicators) {
+            const listContainer = document.getElementById('modalSubIndicatorList');
+            const countEl = document.getElementById('modalSubIndicatorCount');
+            const items = Array.isArray(subIndicators) ? subIndicators : [];
+
+            countEl.textContent = `${items.length} Sub Indikator`;
+
+            if (!items.length) {
+                listContainer.innerHTML = `
+                    <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-4 text-center text-slate-500 dark:text-slate-400">
+                        Belum ada data sub indikator.
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = items.map(sub => `
+                <div class="bg-white dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex items-start justify-between gap-4">
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                                ${sub.code}
+                            </span>
+                            <h5 class="font-semibold text-slate-900 dark:text-white text-xs">
+                                ${sub.name}
+                            </h5>
+                        </div>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                            ${sub.description}
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0 pl-2">
+                        <span class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Nilai</span>
+                        <span class="font-mono text-sm font-bold text-slate-900 dark:text-white">${Number(sub.value)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openEwsModal(id) {
+            const target = ewsAlerts.find(a => a.id === id);
+            if (!target) return;
+
+            activeModalAlertId = id;
+            document.getElementById('modalEwsTitle').textContent = target.indicator;
+            document.getElementById('modalEwsCode').textContent = target.id;
+            document.getElementById('modalEwsTotalNilai').textContent = Number(target.nilai);
+            document.getElementById('modalEwsTresholdNilai').textContent = Number(target.treshold);
+            document.getElementById('modalEwsStatusBadge').innerHTML = getStatusBadge(target.status);
+            document.getElementById('modalEwsUnit').textContent = target.unit;
+            document.getElementById('modalEwsDate').textContent = target.detectedAt;
+            document.getElementById('modalEwsDesc').textContent = target.description;
+            document.getElementById('modalEwsStatusSelect').value = target.status;
+
+            renderSubIndicatorCards(target.subIndicators);
+
+            document.getElementById('ewsDetailModal').classList.remove('hidden');
+        }
+
+        function closeEwsModal() {
+            activeModalAlertId = null;
+            document.getElementById('ewsDetailModal').classList.add('hidden');
+        }
+
+        function saveEwsModalStatus() {
+            if (!activeModalAlertId) return;
+            const nextStatus = document.getElementById('modalEwsStatusSelect').value;
+            const target = ewsAlerts.find(a => a.id === activeModalAlertId);
+            if (target) {
+                target.status = nextStatus;
+                document.getElementById('modalEwsStatusBadge').innerHTML = getStatusBadge(target.status);
+                renderEwsTable();
+            }
+            closeEwsModal();
+        }
+
+        function resetEwsFilters() {
+            document.getElementById('searchEws').value = '';
+            document.getElementById('filterLevel').value = '';
+            document.getElementById('filterStatus').value = '';
+            renderEwsTable();
+        }
+
+        function refreshEwsData() {
+            renderEwsTable();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderEwsTable);
+    </script>
+</body>
+</html>
