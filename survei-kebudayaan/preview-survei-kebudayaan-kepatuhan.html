@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Preview Survei Budaya Kepatuhan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (1 level dari root folder) -->
+    <script src="../theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- WADAH SIDEBAR OTOMATIS -->
+        <div id="sidebar-container" class="shrink-0"></div>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Top Header / Navbar -->
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 md:px-8 shrink-0 transition-colors duration-200">
+                <div class="flex items-center space-x-4">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none cursor-pointer">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+
+                    <!-- Breadcrumb -->
+                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
+                        <a href="../index.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">e-Compliance</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <a href="survei-kebudayaan.html" id="breadcrumbSurvei" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">Survei Budaya Kepatuhan</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <a href="tambah-survei-budaya.html" id="breadcrumbTambah" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">Tambah Survei Budaya</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Preview Responden</h1>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center space-x-3 shrink-0">
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                        <i class="fa-solid fa-eye mr-1.5 text-[11px]"></i>
+                        Mode Preview User
+                    </span>
+                </div>
+            </header>
+
+            <!-- Main Workspace -->
+            <main class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar space-y-6">
+
+                <!-- Page Header & Actions -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 mb-2">
+                            <i class="fa-solid fa-user-check text-[10px]"></i>
+                            <span>Tampilan Sisi Responden / User</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Preview Survei Budaya Kepatuhan</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                            Pratinjau tampilan pengisian survei sebagaimana dilihat oleh responden sebelum dipublikasikan.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center space-x-2.5 shrink-0">
+                        <a
+                            href="tambah-survei-budaya.html"
+                            id="btnKembaliEdit"
+                            class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition inline-flex items-center space-x-2 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                            <span>Kembali ke Form</span>
+                        </a>
+                        <button
+                            type="button"
+                            onclick="resetPreviewSelections()"
+                            class="px-3.5 py-2 bg-white dark:bg-[#131a29] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition inline-flex items-center space-x-1.5 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                            <span>Reset Simulasi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Pemberitahuan Preview -->
+                <div class="rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-xs text-blue-800 dark:text-blue-200 flex items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center space-x-2.5">
+                        <i class="fa-solid fa-circle-info text-blue-600 dark:text-blue-400 text-sm mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span>
+                            Anda sedang melihat <strong>simulasi tampilan responden</strong>. Pilihan skala di bawah ini dapat dicoba untuk menguji pengalaman pengisian kuesioner (tidak disimpan sebagai data survei final).
+                        </span>
+                    </div>
+                    <span id="previewProgressText" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/80 dark:bg-[#0b0f19]/80 text-blue-700 dark:text-blue-300 border border-blue-500/25 shrink-0">
+                        0 / 0 Terjawab
+                    </span>
+                </div>
+
+                <!-- Alert Simulasi -->
+                <div id="previewAlert" class="hidden rounded-xl border px-4 py-3 text-xs flex items-center justify-between gap-3">
+                    <div class="flex items-center space-x-2.5">
+                        <i id="previewAlertIcon" class="fa-solid fa-circle-check text-sm"></i>
+                        <span id="previewAlertText"></span>
+                    </div>
+                    <button type="button" onclick="hidePreviewAlert()" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Kartu Informasi Utama Survei (Sisi User) -->
+                <section class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-5 border-b border-slate-200 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+                                <i class="fa-solid fa-shield-halved text-[10px]"></i>
+                                <span>Kuesioner Budaya Kepatuhan</span>
+                            </span>
+                            <span id="previewYearBadge" class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                <i class="fa-regular fa-calendar text-[10px]"></i>
+                                <span id="previewYearText">Tahun 2026</span>
+                            </span>
+                        </div>
+                        <h3 id="previewSurveyTitle" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                            Survei Budaya Kepatuhan
+                        </h3>
+                    </div>
+
+                    <div class="p-6 space-y-5 text-xs">
+                        <!-- Metadata Jadwal & Tahun -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 space-y-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    Tahun Survei
+                                </span>
+                                <div class="flex items-center space-x-2 text-slate-900 dark:text-slate-100 font-semibold">
+                                    <i class="fa-solid fa-calendar-day text-blue-600 dark:text-blue-400"></i>
+                                    <span id="previewMetaYear">-</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 space-y-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    Mulai Pengisian Survei
+                                </span>
+                                <div class="flex items-center space-x-2 text-slate-900 dark:text-slate-100 font-semibold">
+                                    <i class="fa-regular fa-clock text-emerald-600 dark:text-emerald-400"></i>
+                                    <span id="previewStartAt">-</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 space-y-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    Terakhir Pengisian Survei
+                                </span>
+                                <div class="flex items-center space-x-2 text-slate-900 dark:text-slate-100 font-semibold">
+                                    <i class="fa-regular fa-calendar-check text-amber-600 dark:text-amber-400"></i>
+                                    <span id="previewEndAt">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fokus & Catatan User -->
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#131a29]/70 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                            <div class="flex items-center space-x-2 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                <i class="fa-solid fa-bullseye text-indigo-600 dark:text-indigo-400"></i>
+                                <span>Fokus & Catatan Survei</span>
+                            </div>
+                            <p id="previewSurveyNotes" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                                -
+                            </p>
+                        </div>
+
+                        <!-- Panduan Skala Penilaian -->
+                        <div class="p-3.5 rounded-xl bg-indigo-500/5 dark:bg-indigo-500/10 border border-indigo-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span class="font-semibold text-indigo-800 dark:text-indigo-200">
+                                <i class="fa-solid fa-sliders mr-1.5"></i>
+                                Panduan Skala Penilaian Responden:
+                            </span>
+                            <div class="flex flex-wrap items-center gap-2 text-slate-700 dark:text-slate-300">
+                                <span><strong>1</strong> = Sangat Tidak Setuju</span>
+                                <span class="text-slate-400">•</span>
+                                <span><strong>2</strong> = Tidak Setuju</span>
+                                <span class="text-slate-400">•</span>
+                                <span><strong>3</strong> = Netral</span>
+                                <span class="text-slate-400">•</span>
+                                <span><strong>4</strong> = Setuju</span>
+                                <span class="text-slate-400">•</span>
+                                <span><strong>5</strong> = Sangat Setuju</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Daftar Pertanyaan & Pilihan Skala -->
+                <section class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center space-x-2.5">
+                            <i class="fa-solid fa-clipboard-question text-indigo-600 dark:text-indigo-400 text-sm"></i>
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Daftar Pertanyaan Survei</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    Pilih salah satu tingkat kesesuaian pada skala 1 hingga 5 untuk setiap butir pernyataan.
+                                </p>
+                            </div>
+                        </div>
+                        <span id="previewQuestionCount" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30">
+                            0 Pertanyaan
+                        </span>
+                    </div>
+
+                    <div id="previewQuestionsContainer" class="p-6 space-y-5"></div>
+                </section>
+
+                <!-- Footer Simulasi Submit -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                    <a
+                        href="tambah-survei-budaya.html"
+                        id="btnBawahKembali"
+                        class="px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition inline-flex items-center justify-center space-x-2 cursor-pointer"
+                    >
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Kembali ke Tambah Survei</span>
+                    </a>
+
+                    <button
+                        type="button"
+                        onclick="simulateSubmitPreview()"
+                        class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-blue-600/20 inline-flex items-center justify-center space-x-2 cursor-pointer"
+                    >
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                        <span>Uji Kirim Jawaban (Preview)</span>
+                    </button>
+                </div>
+
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Panggil Script Sidebar Eksternal (1 level dari root folder) -->
+    <script src="../sidebar.js"></script>
+
+    <!-- Sinkronisasi Tema & Link Navigasi -->
+    <script>
+        (function () {
+            function syncPreviewTheme() {
+                if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: false });
+                }
+
+                const currentTheme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+                const surveiUrl = `survei-kebudayaan.html?theme=${currentTheme}`;
+                const tambahUrl = `tambah-survei-budaya.html?theme=${currentTheme}`;
+
+                ['breadcrumbSurvei'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.href = surveiUrl;
+                });
+
+                ['breadcrumbTambah', 'btnKembaliEdit', 'btnBawahKembali'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.href = tambahUrl;
+                });
+            }
+
+            window.addEventListener('pageshow', syncPreviewTheme);
+            window.addEventListener('focus', syncPreviewTheme);
+            document.addEventListener('DOMContentLoaded', syncPreviewTheme);
+        })();
+    </script>
+
+    <!-- Script Render Data Preview Survei -->
+    <script>
+        const SURVEY_PREVIEW_DRAFT_KEY = 'ecompliance_survei_budaya_preview_draft';
+
+        const SCALE_OPTIONS = [
+            { value: 1, label: '1', desc: 'Sangat Tidak Setuju' },
+            { value: 2, label: '2', desc: 'Tidak Setuju' },
+            { value: 3, label: '3', desc: 'Netral' },
+            { value: 4, label: '4', desc: 'Setuju' },
+            { value: 5, label: '5', desc: 'Sangat Setuju' }
+        ];
+
+        const FALLBACK_PREVIEW_DATA = {
+            title: 'Survei Budaya Kepatuhan, Integritas & Speak-Up Pegawai',
+            year: '2026',
+            period: 'Q4',
+            startAt: '2026-12-01T08:00',
+            endAt: '2026-12-15T17:00',
+            status: 'Draf',
+            notes: 'Mengukur pemahaman dan penerapan budaya kepatuhan, integritas, keterbukaan pelaporan (speak-up), serta kehati-hatian dalam menjalankan tugas sehari-hari.',
+            questions: [
+                {
+                    number: 1,
+                    dimension: 'Tone at the Top & Keteladanan Pimpinan',
+                    text: 'Pimpinan di unit kerja saya konsisten menunjukkan komitmen dan teladan dalam menegakkan kepatuhan.'
+                },
+                {
+                    number: 2,
+                    dimension: 'Speak-Up Culture & Pelaporan Pelanggaran',
+                    text: 'Saya merasa aman untuk menyampaikan pertanyaan atau melaporkan potensi pelanggaran kepatuhan tanpa rasa khawatir.'
+                }
+            ]
+        };
+
+        const previewAnswers = {};
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDateTimeDisplay(rawVal) {
+            if (!rawVal) return '-';
+            const dt = new Date(rawVal);
+            if (isNaN(dt.getTime())) return rawVal;
+            return dt.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' WIB';
+        }
+
+        function loadPreviewSurveyData() {
+            try {
+                const raw = window.localStorage.getItem(SURVEY_PREVIEW_DRAFT_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        return {
+                            title: parsed.title || FALLBACK_PREVIEW_DATA.title,
+                            year: parsed.year || FALLBACK_PREVIEW_DATA.year,
+                            period: parsed.period || FALLBACK_PREVIEW_DATA.period,
+                            startAt: parsed.startAt || FALLBACK_PREVIEW_DATA.startAt,
+                            endAt: parsed.endAt || FALLBACK_PREVIEW_DATA.endAt,
+                            status: parsed.status || FALLBACK_PREVIEW_DATA.status,
+                            notes: parsed.notes || FALLBACK_PREVIEW_DATA.notes,
+                            questions: Array.isArray(parsed.questions) && parsed.questions.length > 0
+                                ? parsed.questions
+                                : FALLBACK_PREVIEW_DATA.questions
+                        };
+                    }
+                }
+            } catch (e) {}
+            return FALLBACK_PREVIEW_DATA;
+        }
+
+        function updateProgressCounter(totalQuestions) {
+            const answeredCount = Object.keys(previewAnswers).filter(function (k) {
+                return Number(k) <= totalQuestions && previewAnswers[k] !== undefined;
+            }).length;
+
+            const badge = document.getElementById('previewProgressText');
+            if (badge) {
+                badge.textContent = `${answeredCount} / ${totalQuestions} Terjawab`;
+            }
+        }
+
+        function selectScaleOption(questionIndex, scaleValue, totalQuestions) {
+            previewAnswers[questionIndex] = scaleValue;
+
+            const card = document.getElementById(`preview-q-${questionIndex}`);
+            if (card) {
+                const buttons = card.querySelectorAll('.scale-option-btn');
+                buttons.forEach(function (btn) {
+                    const val = Number(btn.getAttribute('data-scale-value'));
+                    const isSelected = val === scaleValue;
+
+                    btn.className = isSelected
+                        ? 'scale-option-btn flex-1 min-w-[115px] p-3 rounded-xl border-2 border-blue-600 dark:border-blue-400 bg-blue-600 text-white shadow-md shadow-blue-600/20 transition flex flex-col items-center text-center cursor-pointer'
+                        : 'scale-option-btn flex-1 min-w-[115px] p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0f19] hover:border-blue-500 dark:hover:border-blue-400 text-slate-700 dark:text-slate-200 transition flex flex-col items-center text-center cursor-pointer';
+                });
+
+                const selectedLabel = card.querySelector('.selected-scale-indicator');
+                const matchedOpt = SCALE_OPTIONS.find(function (opt) { return opt.value === scaleValue; });
+                if (selectedLabel && matchedOpt) {
+                    selectedLabel.textContent = `Dipilih: Skala ${matchedOpt.label} (${matchedOpt.desc})`;
+                    selectedLabel.className = 'selected-scale-indicator text-[11px] font-semibold text-blue-700 dark:text-blue-300';
+                }
+            }
+
+            updateProgressCounter(totalQuestions);
+        }
+
+        function resetPreviewSelections() {
+            Object.keys(previewAnswers).forEach(function (key) {
+                delete previewAnswers[key];
+            });
+            renderPreviewSurvey();
+            hidePreviewAlert();
+        }
+
+        function showPreviewAlert(message, type = 'success') {
+            const box = document.getElementById('previewAlert');
+            const icon = document.getElementById('previewAlertIcon');
+            const text = document.getElementById('previewAlertText');
+
+            box.classList.remove(
+                'hidden',
+                'bg-rose-500/10', 'border-rose-500/30', 'text-rose-700', 'dark:text-rose-300',
+                'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-700', 'dark:text-emerald-300'
+            );
+
+            if (type === 'success') {
+                box.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-700', 'dark:text-emerald-300');
+                icon.className = 'fa-solid fa-circle-check text-sm';
+            } else {
+                box.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-700', 'dark:text-rose-300');
+                icon.className = 'fa-solid fa-circle-exclamation text-sm';
+            }
+
+            text.textContent = message;
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hidePreviewAlert() {
+            document.getElementById('previewAlert').classList.add('hidden');
+        }
+
+        function simulateSubmitPreview() {
+            const data = loadPreviewSurveyData();
+            const total = data.questions.length;
+            const answered = Object.keys(previewAnswers).filter(function (k) {
+                return Number(k) <= total && previewAnswers[k] !== undefined;
+            }).length;
+
+            if (answered < total) {
+                showPreviewAlert(
+                    `Simulasi: baru ${answered} dari ${total} pertanyaan yang dipilih skalanya. Silakan lengkapi seluruh pertanyaan atau klik "Uji Kirim Jawaban" kembali.`,
+                    'error'
+                );
+                return;
+            }
+
+            showPreviewAlert(
+                `Simulasi berhasil: seluruh ${total} pertanyaan telah diisi pada tampilan preview responden.`,
+                'success'
+            );
+        }
+
+        function renderPreviewSurvey() {
+            const data = loadPreviewSurveyData();
+
+            document.getElementById('previewSurveyTitle').textContent = data.title;
+            document.getElementById('previewYearText').textContent = `Tahun ${data.year}`;
+            document.getElementById('previewMetaYear').textContent = `${data.year} (${data.period})`;
+            document.getElementById('previewStartAt').textContent = formatDateTimeDisplay(data.startAt);
+            document.getElementById('previewEndAt').textContent = formatDateTimeDisplay(data.endAt);
+            document.getElementById('previewSurveyNotes').textContent = data.notes || '-';
+
+            const questions = data.questions || [];
+            document.getElementById('previewQuestionCount').textContent = `${questions.length} Pertanyaan`;
+
+            const container = document.getElementById('previewQuestionsContainer');
+            container.innerHTML = '';
+
+            if (questions.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+                        Belum ada pertanyaan yang ditambahkan pada survei ini.
+                    </div>
+                `;
+                updateProgressCounter(0);
+                return;
+            }
+
+            questions.forEach(function (q, idx) {
+                const qIndex = idx + 1;
+                const dimension = escapeHtml(q.dimension || 'Budaya Kepatuhan');
+                const questionText = escapeHtml(q.text || '(Teks pertanyaan belum diisi)');
+                const currentVal = previewAnswers[qIndex];
+
+                const scaleButtonsHtml = SCALE_OPTIONS.map(function (opt) {
+                    const isSelected = currentVal === opt.value;
+                    const btnClass = isSelected
+                        ? 'scale-option-btn flex-1 min-w-[115px] p-3 rounded-xl border-2 border-blue-600 dark:border-blue-400 bg-blue-600 text-white shadow-md shadow-blue-600/20 transition flex flex-col items-center text-center cursor-pointer'
+                        : 'scale-option-btn flex-1 min-w-[115px] p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0f19] hover:border-blue-500 dark:hover:border-blue-400 text-slate-700 dark:text-slate-200 transition flex flex-col items-center text-center cursor-pointer';
+
+                    return `
+                        <button
+                            type="button"
+                            data-scale-value="${opt.value}"
+                            onclick="selectScaleOption(${qIndex}, ${opt.value}, ${questions.length})"
+                            class="${btnClass}"
+                        >
+                            <span class="text-sm font-bold leading-none mb-1.5">${opt.label}</span>
+                            <span class="text-[11px] leading-tight opacity-90">${opt.desc}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const selectedOpt = SCALE_OPTIONS.find(function (opt) { return opt.value === currentVal; });
+                const indicatorText = selectedOpt
+                    ? `Dipilih: Skala ${selectedOpt.label} (${selectedOpt.desc})`
+                    : 'Belum ada skala yang dipilih';
+                const indicatorClass = selectedOpt
+                    ? 'selected-scale-indicator text-[11px] font-semibold text-blue-700 dark:text-blue-300'
+                    : 'selected-scale-indicator text-[11px] text-slate-500 dark:text-slate-400';
+
+                const card = document.createElement('div');
+                card.id = `preview-q-${qIndex}`;
+                card.className = 'bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-700/80 rounded-xl p-5 space-y-4';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold text-xs">
+                                Pertanyaan #${qIndex}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-medium">
+                                ${dimension}
+                            </span>
+                        </div>
+                        <span class="${indicatorClass}">${indicatorText}</span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm font-medium text-slate-900 dark:text-white leading-relaxed">
+                        ${questionText} <span class="text-rose-500">*</span>
+                    </p>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <span>1 - Sangat Tidak Setuju</span>
+                            <span>5 - Sangat Setuju</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            ${scaleButtonsHtml}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            updateProgressCounter(questions.length);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderPreviewSurvey);
+    </script>
+</body>
+</html>
