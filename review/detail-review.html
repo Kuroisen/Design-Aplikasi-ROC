@@ -174,7 +174,7 @@
                             <div id="metaPeriodeUnit" class="text-sm font-mono font-semibold text-blue-600 dark:text-blue-300 tracking-wide">2026-Q1 • DKTK</div>
                             <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-wide">Detail Review Kepatuhan</h2>
                             <p class="text-sm text-slate-600 dark:text-slate-400">
-                                Periksa kelengkapan dokumen sub indikator pada tab Compliance dan evaluasi temuan serta pengisian nilai pada tab Finding.
+                                Periksa kelengkapan dokumen sub indikator pada tab Compliance, evaluasi temuan pada tab Finding, serta tinjau risiko pada tab Risiko.
                             </p>
                         </div>
 
@@ -249,13 +249,13 @@
 
                 <!-- Container Penilaian: Bar Tabbing Tetap & Bagian Isi Saja yang Di-scroll -->
                 <div id="penilaianContainer" class="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
-                    <!-- Bar Tabbing Tetap (Tidak Ikut Ke-scroll) -->
-                    <div class="shrink-0 bg-slate-50 dark:bg-[#131a29] px-6 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2">
+                    <!-- Bar Tabbing Tetap: Compliance -> Finding -> Risiko -->
+                    <div class="shrink-0 bg-slate-50 dark:bg-[#131a29] px-6 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2 overflow-x-auto">
                         <button
                             type="button"
                             id="tabBtnCompliance"
                             onclick="switchTab('compliance')"
-                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 transition cursor-pointer"
+                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 transition cursor-pointer whitespace-nowrap"
                         >
                             <i class="fa-solid fa-clipboard-check mr-2"></i>Compliance
                         </button>
@@ -263,32 +263,111 @@
                             type="button"
                             id="tabBtnFinding"
                             onclick="switchTab('finding')"
-                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer whitespace-nowrap"
                         >
                             <i class="fa-solid fa-triangle-exclamation mr-2"></i>Finding
                             <span id="findingCountBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">0</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="tabBtnRisiko"
+                            onclick="switchTab('risiko')"
+                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer whitespace-nowrap"
+                        >
+                            <i class="fa-solid fa-shield-halved mr-2"></i>Risiko
+                            <span id="risikoCountBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">0</span>
                         </button>
                     </div>
 
                     <!-- TAB 1: COMPLIANCE (Bagian Isi Saja yang Di-scroll) -->
                     <div id="tabContentCompliance" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6">
-                        <!-- Informasi Regulasi & Indikator -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 text-xs">
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kode Regulasi</span>
-                                <strong id="kodeRegulasi" class="text-sm font-mono font-bold text-blue-600 dark:text-blue-300 block">-</strong>
+                        <!-- Card Pemilihan Indikator Kepatuhan (Terkunci / Tidak Dapat Digantikan) -->
+                        <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+                                <div class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-list-check text-blue-600 dark:text-blue-400 text-sm"></i>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pemilihan Indikator Kepatuhan</h3>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">
+                                    Indikator &amp; status potensi risiko terkunci dari pengisian compliance
+                                </span>
                             </div>
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nama Regulasi</span>
-                                <strong id="namaRegulasi" class="text-sm font-semibold text-slate-900 dark:text-white block">-</strong>
+
+                            <!-- Dropdown Indikator (Terkunci / Tidak Dapat Digantikan) -->
+                            <div class="space-y-2">
+                                <label for="indikatorSelect" class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                    <i class="fa-solid fa-bullseye text-rose-500 text-xs"></i>
+                                    <span>INDIKATOR <span class="text-rose-500">*</span></span>
+                                    <span class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                                        <i class="fa-solid fa-lock text-[9px]"></i> Terkunci
+                                    </span>
+                                </label>
+                                <select
+                                    id="indikatorSelect"
+                                    disabled
+                                    aria-readonly="true"
+                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0d121f] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
+                                >
+                                    <!-- Di-render oleh JavaScript -->
+                                </select>
                             </div>
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kode Indikator</span>
-                                <strong id="kodeIndikator" class="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-300 block">-</strong>
+
+                            <!-- Kotak Checkbox: Berpotensi Menimbulkan Risiko Kepatuhan? (Terkunci / Tidak Dapat Digantikan) -->
+                            <div class="rounded-xl bg-slate-100/80 dark:bg-[#0d121f] border border-slate-200/90 dark:border-slate-800/90 px-4 py-3.5 flex items-center justify-between gap-4">
+                                <div class="flex items-start gap-3.5 select-none flex-1 opacity-90">
+                                    <input
+                                        type="checkbox"
+                                        id="potensiRisikoCheckbox"
+                                        disabled
+                                        aria-readonly="true"
+                                        class="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 cursor-not-allowed shrink-0"
+                                    />
+                                    <div class="space-y-0.5">
+                                        <span class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                                            <span>Berpotensi Menimbulkan Risiko Kepatuhan?</span>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                                                <i class="fa-solid fa-lock text-[9px]"></i> Terkunci
+                                            </span>
+                                        </span>
+                                        <span class="block text-xs text-slate-500 dark:text-slate-400">
+                                            Status potensi risiko kepatuhan sudah ditetapkan dan tidak dapat diubah saat review.
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <span
+                                    id="potensiRisikoStatusBadge"
+                                    class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-200/80 dark:bg-[#1a2030] text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700/80"
+                                >
+                                    Tidak Aktif
+                                </span>
                             </div>
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
-                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nama Indikator</span>
-                                <strong id="namaIndikator" class="text-sm font-semibold text-slate-900 dark:text-white block">-</strong>
+
+                            <!-- 3 Card Informasi: Kode Indikator, Regulasi, Nomor Regulasi -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                                <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
+                                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        <span class="text-slate-400 dark:text-slate-500">#</span>
+                                        <span>KODE INDIKATOR</span>
+                                    </div>
+                                    <strong id="kodeIndikator" class="text-base font-mono font-bold text-blue-600 dark:text-blue-400 block">-</strong>
+                                </div>
+
+                                <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
+                                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        <i class="fa-solid fa-scale-balanced text-indigo-500 dark:text-indigo-400 text-xs"></i>
+                                        <span>REGULASI</span>
+                                    </div>
+                                    <strong id="namaRegulasi" class="text-sm font-semibold text-slate-900 dark:text-white block leading-snug">-</strong>
+                                </div>
+
+                                <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
+                                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        <i class="fa-solid fa-file-lines text-emerald-500 dark:text-emerald-400 text-xs"></i>
+                                        <span>NOMOR REGULASI</span>
+                                    </div>
+                                    <strong id="nomorRegulasi" class="text-sm font-mono font-semibold text-emerald-600 dark:text-emerald-400 block">-</strong>
+                                </div>
                             </div>
                         </div>
 
@@ -315,6 +394,353 @@
 
                         <div id="findingList" class="space-y-4">
                             <!-- Di-render oleh JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: RISIKO (Readonly, Tanpa Penilaian, Di-scroll) -->
+                    <div id="tabContentRisiko" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6 hidden">
+                        <!-- Header Pengelolaan Risiko Kepatuhan -->
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-shield-halved text-amber-500 dark:text-amber-400 text-base"></i>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Pengelolaan Risiko Kepatuhan</h3>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
+                                    <i class="fa-solid fa-lock text-[10px]"></i> Mode Readonly (Review)
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                                Tinjauan tahapan mulai dari konteks kepatuhan, identifikasi risiko, mitigasi, hingga dokumen evidence (seluruh field readonly).
+                            </p>
+                        </div>
+
+                        <!-- Container 1: Keterkaitan Konteks dan Sumber Kepatuhan -->
+                        <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Keterkaitan Konteks dan Sumber Kepatuhan</h4>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">
+                                    Kode risiko otomatis &amp; informasi regulasi/indikator terpilih
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Kode Risiko Kepatuhan (Otomatis) -->
+                                <div class="space-y-2">
+                                    <label for="riskKodeOtomatis" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                        KODE RISIKO KEPATUHAN (OTOMATIS)
+                                    </label>
+                                    <div class="relative">
+                                        <input
+                                            type="text"
+                                            id="riskKodeOtomatis"
+                                            readonly
+                                            aria-readonly="true"
+                                            class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 pr-10 text-xs sm:text-sm font-mono font-semibold text-blue-600 dark:text-blue-400 cursor-not-allowed focus:outline-none"
+                                        />
+                                        <i class="fa-solid fa-rotate right-3.5 top-1/2 -translate-y-1/2 absolute text-slate-400 dark:text-slate-500 text-xs"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Tahun -->
+                                <div class="space-y-2">
+                                    <label for="riskTahunSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                        TAHUN <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        id="riskTahunSelect"
+                                        disabled
+                                        aria-readonly="true"
+                                        class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 opacity-90 cursor-not-allowed focus:outline-none"
+                                    >
+                                        <option value="2026" selected>2026</option>
+                                        <option value="2025">2025</option>
+                                        <option value="2024">2024</option>
+                                    </select>
+                                </div>
+
+                                <!-- Isu Internal / External Pemicu -->
+                                <div class="space-y-2">
+                                    <label for="riskIsuPemicuSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                        ISU INTERNAL / EXTERNAL PEMICU <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        id="riskIsuPemicuSelect"
+                                        disabled
+                                        aria-readonly="true"
+                                        class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
+                                    >
+                                        <!-- Di-render oleh JavaScript -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Sub-Card Kewajiban Terkait (Dari Indikator Tab Compliance) -->
+                            <div class="rounded-2xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-5 space-y-4">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                        <i class="fa-solid fa-link text-blue-500 text-xs"></i>
+                                        <span>KEWAJIBAN TERKAIT (DARI INDIKATOR TAB COMPLIANCE)</span>
+                                    </div>
+                                    <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                                        Tersambung Indikator Compliance
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-1.5">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">NOMOR REGULASI</span>
+                                        <strong id="riskNomorRegulasi" class="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400 block">-</strong>
+                                    </div>
+                                    <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-1.5">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">NAMA REGULASI</span>
+                                        <strong id="riskNamaRegulasi" class="text-sm font-semibold text-slate-900 dark:text-white block">-</strong>
+                                    </div>
+                                    <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-1.5">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">NOMOR INDIKATOR</span>
+                                        <strong id="riskNomorIndikator" class="text-sm font-mono font-bold text-blue-600 dark:text-blue-400 block">-</strong>
+                                    </div>
+                                    <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-1.5">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">INDIKATOR TERPILIH</span>
+                                        <strong id="riskIndikatorTerpilih" class="text-sm font-semibold text-slate-900 dark:text-white block">-</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Container 2: Identifikasi Risiko Kepatuhan (Readonly) -->
+                        <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Identifikasi Risiko Kepatuhan</h4>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">
+                                    Detail identifikasi risiko kepatuhan (readonly)
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Risiko Kepatuhan -->
+                                <div class="space-y-2">
+                                    <label for="riskJudulInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                        RISIKO KEPATUHAN <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="riskJudulInput"
+                                        readonly
+                                        aria-readonly="true"
+                                        placeholder="Tuliskan nama / judul risiko kepatuhan..."
+                                        class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 cursor-not-allowed focus:outline-none"
+                                    />
+                                </div>
+
+                                <!-- Kategori Kepatuhan -->
+                                <div class="space-y-2">
+                                    <label for="riskKategoriSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                        KATEGORI KEPATUHAN <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        id="riskKategoriSelect"
+                                        disabled
+                                        aria-readonly="true"
+                                        class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
+                                    >
+                                        <option value="">-- Pilih Kategori Kepatuhan --</option>
+                                        <option value="Kepatuhan Pelaporan">Kepatuhan Pelaporan</option>
+                                        <option value="Kepatuhan Operasional & Tata Kelola">Kepatuhan Operasional &amp; Tata Kelola</option>
+                                        <option value="Kepatuhan Regulasi Eksternal">Kepatuhan Regulasi Eksternal</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Penyebab Terjadinya Risiko (Readonly) -->
+                            <div class="rounded-2xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-5 space-y-3.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                                            PENYEBAB TERJADINYA RISIKO
+                                        </span>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Daftar penyebab risiko yang tercatat pada risiko kepatuhan ini.
+                                        </p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700 cursor-not-allowed select-none">
+                                        <i class="fa-solid fa-plus text-[10px]"></i> Tambah Penyebab
+                                    </span>
+                                </div>
+
+                                <div id="riskPenyebabList" class="space-y-2.5">
+                                    <!-- Di-render oleh JavaScript -->
+                                </div>
+                            </div>
+
+                            <!-- Dampak Potensial (Jika Terjadi) -->
+                            <div class="space-y-2">
+                                <label for="riskDampakTextarea" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    DAMPAK POTENSIAL (JIKA TERJADI)
+                                </label>
+                                <textarea
+                                    id="riskDampakTextarea"
+                                    rows="3"
+                                    readonly
+                                    aria-readonly="true"
+                                    placeholder="Uraikan dampak sanksi regulator, finansial, reputasi, atau operasional..."
+                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 cursor-not-allowed focus:outline-none"
+                                ></textarea>
+                            </div>
+
+                            <!-- Level Kemungkinan -->
+                            <div class="space-y-2">
+                                <label for="riskLevelKemungkinanSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    LEVEL KEMUNGKINAN <span class="text-rose-500">*</span>
+                                </label>
+                                <select
+                                    id="riskLevelKemungkinanSelect"
+                                    disabled
+                                    aria-readonly="true"
+                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
+                                >
+                                    <option value="">-- Pilih Level Kemungkinan (1-5) --</option>
+                                    <option value="1">1 - Sangat Rendah</option>
+                                    <option value="2">2 - Rendah</option>
+                                    <option value="3">3 - Sedang</option>
+                                    <option value="4">4 - Tinggi</option>
+                                    <option value="5">5 - Sangat Tinggi</option>
+                                </select>
+                            </div>
+
+                            <!-- Level Dampak -->
+                            <div class="space-y-2">
+                                <label for="riskLevelDampakSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    LEVEL DAMPAK <span class="text-rose-500">*</span>
+                                </label>
+                                <select
+                                    id="riskLevelDampakSelect"
+                                    disabled
+                                    aria-readonly="true"
+                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
+                                >
+                                    <option value="">-- Pilih Level Dampak (1-5) --</option>
+                                    <option value="1">1 - Tidak Signifikan</option>
+                                    <option value="2">2 - Minor</option>
+                                    <option value="3">3 - Moderat</option>
+                                    <option value="4">4 - Signifikan</option>
+                                    <option value="5">5 - Sangat Signifikan / Kritis</option>
+                                </select>
+                            </div>
+
+                            <!-- Level Risiko (Informasi Box Readonly Seperti Gambar) -->
+                            <div class="space-y-2">
+                                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    LEVEL RISIKO
+                                </span>
+                                <div
+                                    id="riskLevelRisikoDisplay"
+                                    class="w-full rounded-xl bg-emerald-100/80 dark:bg-[#17332b] border border-emerald-300/80 dark:border-emerald-700/40 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-100"
+                                >
+                                    Low (5)
+                                </div>
+                            </div>
+
+                            <!-- Sasaran / Objek Terkait -->
+                            <div class="space-y-2">
+                                <label for="riskSasaranSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    SASARAN / OBJEK TERKAIT <span class="text-rose-500">*</span>
+                                </label>
+                                <select
+                                    id="riskSasaranSelect"
+                                    disabled
+                                    aria-readonly="true"
+                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
+                                >
+                                    <option value="">-- Pilih Sasaran / Objek Terkait --</option>
+                                    <option value="Kelengkapan Evidence Unit Kerja">Kelengkapan Evidence Unit Kerja</option>
+                                    <option value="Ketepatan Pelaporan Berkala">Ketepatan Pelaporan Berkala</option>
+                                    <option value="Kepatuhan SOP & Prosedur">Kepatuhan SOP &amp; Prosedur</option>
+                                </select>
+                            </div>
+
+                            <!-- PIC Risk Owner -->
+                            <div class="space-y-2">
+                                <label for="riskPicSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    PIC RISK OWNER <span class="text-rose-500">*</span>
+                                </label>
+                                <select
+                                    id="riskPicSelect"
+                                    disabled
+                                    aria-readonly="true"
+                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
+                                >
+                                    <option value="">-- Pilih PIC Risk Owner (Card NIP, Nama, Unit) --</option>
+                                    <option value="19900723002">19900723002 • Budi Santoso Pratama (Divisi Kepatuhan &amp; Tata Kelola)</option>
+                                    <option value="19920415008">19920415008 • Siti Rahmawati (Divisi Kepatuhan &amp; Tata Kelola)</option>
+                                </select>
+                            </div>
+
+                            <!-- Skenario / Catatan Risiko -->
+                            <div class="space-y-2">
+                                <label for="riskSkenarioTextarea" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    SKENARIO / CATATAN RISIKO
+                                </label>
+                                <textarea
+                                    id="riskSkenarioTextarea"
+                                    rows="3"
+                                    readonly
+                                    aria-readonly="true"
+                                    placeholder="Jelaskan skenario terjadinya risiko atau catatan identifikasi tambahan..."
+                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 cursor-not-allowed focus:outline-none"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Container 3: Mitigasi Risiko (Readonly) -->
+                        <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <div>
+                                        <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Mitigasi Risiko</h4>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Daftar mitigasi risiko yang tercatat beserta penyebab risiko, biaya, PIC, rencana output realisasi, dan dokumen biaya.
+                                        </p>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 text-emerald-500/80 dark:text-emerald-400/70 border border-emerald-600/30 cursor-not-allowed select-none shrink-0">
+                                    <i class="fa-solid fa-plus text-xs"></i> Tambah Mitigasi Risiko
+                                </span>
+                            </div>
+
+                            <div id="riskMitigasiList" class="space-y-4">
+                                <!-- Di-render oleh JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Container 4: Dokumen Pendukung Risiko (Readonly) -->
+                        <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Dokumen Pendukung Risiko</h4>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">
+                                    Dokumen evidence pendukung risiko kepatuhan (readonly)
+                                </span>
+                            </div>
+
+                            <div class="rounded-2xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-5 space-y-3">
+                                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    UNGGAH DOKUMEN EVIDENCE
+                                </span>
+
+                                <div id="riskEvidenceContainer">
+                                    <!-- Di-render oleh JavaScript -->
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -348,10 +774,87 @@
             status: "Perlu Review",
             periode: "2026-Q1",
             unit: "Divisi Kepatuhan & Tata Kelola (DKTK)",
-            kodeRegulasi: "REG-OJK-012",
-            namaRegulasi: "POJK tentang Penerapan Tata Kelola & Kepatuhan Terintegrasi",
-            kodeIndikator: "IND-001",
-            namaIndikator: "Pelaporan Kepatuhan Berkala & Pengendalian Risiko",
+            selectedIndikatorId: "IND-KP-02",
+            potensiRisikoKepatuhan: true,
+            indikatorOptions: [
+                {
+                    id: "IND-KP-02",
+                    kodeIndikator: "IND-KP-02",
+                    namaIndikator: "Kelengkapan Dokumen Bukti (Evidence) Unit Kerja",
+                    namaRegulasi: "Surat Edaran Otoritas Jasa Keuangan tentang Tata Kelola dan Kepatuhan",
+                    nomorRegulasi: "SEOJK No. 15/SEOJK.03/2015",
+                    risikoDetail: {
+                        kodeRisiko: "RSK-KP-2026-221",
+                        tahun: "2026",
+                        isuPemicu: "Perbedaan Standar Dokumen Bukti Antar Unit",
+                        risikoKepatuhan: "Ketidaklengkapan Dokumen Bukti (Evidence) Kepatuhan Unit Kerja",
+                        kategoriKepatuhan: "Kepatuhan Operasional & Tata Kelola",
+                        penyebabList: [
+                            {
+                                kode: "P-1",
+                                deskripsi: "Pemahaman kriteria dokumen bukti pendukung antar unit kerja belum seragam."
+                            },
+                            {
+                                kode: "P-2",
+                                deskripsi: "Peninjauan kelengkapan berkas oleh koordinator unit baru dilakukan menjelang akhir periode."
+                            }
+                        ],
+                        dampakPotensial: "Potensi koreksi temuan audit kepatuhan, keterlambatan validasi periode, dan penurunan indeks kepatuhan unit kerja.",
+                        levelKemungkinan: "1",
+                        levelDampak: "2",
+                        levelRisiko: "Low (5)",
+                        sasaranTerkait: "Kelengkapan Evidence Unit Kerja",
+                        picRiskOwner: "19900723002",
+                        skenarioCatatan: "Dilakukan pre-check kelengkapan evidence pada H-7 sebelum batas akhir pengumpulan triwulanan.",
+                        mitigasiList: [
+                            {
+                                label: "Mitigasi #1",
+                                judul: "Sosialisasi pembaruan checklist kepatuhan dan verifikasi berkala sebelum batas waktu pelaporan.",
+                                penyebabRisiko: "Pemahaman kriteria dokumen bukti pendukung antar unit kerja belum seragam.",
+                                biayaMitigasi: "Rp 7.500.000",
+                                picMitigasi: "Budi Santoso Pratama (19900723002 • Divisi Kepatuhan & Tata Kelola)",
+                                rencanaOutput: "Berita acara sosialisasi & checklist kepatuhan unit yang telah divalidasi",
+                                tanggalWaktuRealisasi: "2026-03-20 14:00",
+                                dokumenBiaya: "RAB_Sosialisasi_Checklist_Q1_2026.pdf"
+                            }
+                        ],
+                        dokumenEvidence: {
+                            nama: "Evidence_Risiko_RSK-KP-2026-221_Q1.pdf",
+                            ukuran: "1.8 MB",
+                            tanggalUpload: "21 Mar 2026"
+                        }
+                    }
+                },
+                {
+                    id: "IND-KP-01",
+                    kodeIndikator: "IND-KP-01",
+                    namaIndikator: "Pelaporan Kepatuhan Berkala & Pengendalian Risiko",
+                    namaRegulasi: "POJK tentang Penerapan Tata Kelola & Kepatuhan Terintegrasi",
+                    nomorRegulasi: "POJK No. 46/POJK.03/2017",
+                    risikoDetail: {
+                        kodeRisiko: "RSK-KP-2026-105",
+                        tahun: "2026",
+                        isuPemicu: "Perubahan Jadwal Pelaporan Regulator",
+                        risikoKepatuhan: "Keterlambatan Penyampaian Laporan Kepatuhan Berkala",
+                        kategoriKepatuhan: "Kepatuhan Pelaporan",
+                        penyebabList: [
+                            {
+                                kode: "P-1",
+                                deskripsi: "Konsolidasi data lintas unit masih dilakukan mendekati tenggat waktu pelaporan."
+                            }
+                        ],
+                        dampakPotensial: "Potensi teguran administratif dan penurunan skor kepatuhan unit.",
+                        levelKemungkinan: "3",
+                        levelDampak: "4",
+                        levelRisiko: "High (12)",
+                        sasaranTerkait: "Ketepatan Pelaporan Berkala",
+                        picRiskOwner: "19900723002",
+                        skenarioCatatan: "Reviu data dilakukan H-5 sebelum tanggal jatuh tempo pelaporan.",
+                        mitigasiList: [],
+                        dokumenEvidence: null
+                    }
+                }
+            ],
             subIndikator: [
                 {
                     id: "SUB-001-A",
@@ -430,29 +933,290 @@
 
         let activeDecisionType = null;
 
+        function getActiveIndikator() {
+            const list = reviewDetailData.indikatorOptions || [];
+            return list.find(i => i.id === reviewDetailData.selectedIndikatorId) || list[0] || null;
+        }
+
+        function getLevelRisikoBoxClass(levelText) {
+            const lower = String(levelText || "").toLowerCase();
+            if (!lower || lower.includes("belum")) {
+                return "w-full rounded-xl bg-slate-100 dark:bg-[#0b0f19] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400";
+            }
+            if (lower.includes("high") || lower.includes("tinggi") || lower.includes("critical") || lower.includes("kritis")) {
+                return "w-full rounded-xl bg-rose-100/80 dark:bg-[#33171e] border border-rose-300/80 dark:border-rose-700/40 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-900 dark:text-rose-100";
+            }
+            if (lower.includes("medium") || lower.includes("sedang") || lower.includes("moderat")) {
+                return "w-full rounded-xl bg-amber-100/80 dark:bg-[#332914] border border-amber-300/80 dark:border-amber-700/40 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-900 dark:text-amber-100";
+            }
+            return "w-full rounded-xl bg-emerald-100/80 dark:bg-[#17332b] border border-emerald-300/80 dark:border-emerald-700/40 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-100";
+        }
+
         function switchTab(tabName) {
             const btnCompliance = document.getElementById("tabBtnCompliance");
             const btnFinding = document.getElementById("tabBtnFinding");
+            const btnRisiko = document.getElementById("tabBtnRisiko");
+
             const contentCompliance = document.getElementById("tabContentCompliance");
             const contentFinding = document.getElementById("tabContentFinding");
+            const contentRisiko = document.getElementById("tabContentRisiko");
 
             const activeClasses = ["border-blue-500", "text-blue-600", "dark:text-blue-400"];
             const inactiveClasses = ["border-transparent", "text-slate-600", "dark:text-slate-400", "hover:text-slate-900", "dark:hover:text-white"];
 
-            if (tabName === "compliance") {
-                btnCompliance.classList.remove(...inactiveClasses);
-                btnCompliance.classList.add(...activeClasses);
-                btnFinding.classList.remove(...activeClasses);
-                btnFinding.classList.add(...inactiveClasses);
-                contentCompliance.classList.remove("hidden");
-                contentFinding.classList.add("hidden");
-            } else {
-                btnFinding.classList.remove(...inactiveClasses);
-                btnFinding.classList.add(...activeClasses);
-                btnCompliance.classList.remove(...activeClasses);
-                btnCompliance.classList.add(...inactiveClasses);
-                contentFinding.classList.remove("hidden");
-                contentCompliance.classList.add("hidden");
+            const tabs = [
+                { name: "compliance", btn: btnCompliance, content: contentCompliance },
+                { name: "finding", btn: btnFinding, content: contentFinding },
+                { name: "risiko", btn: btnRisiko, content: contentRisiko }
+            ];
+
+            tabs.forEach(t => {
+                if (t.name === tabName) {
+                    t.btn.classList.remove(...inactiveClasses);
+                    t.btn.classList.add(...activeClasses);
+                    t.content.classList.remove("hidden");
+                } else {
+                    t.btn.classList.remove(...activeClasses);
+                    t.btn.classList.add(...inactiveClasses);
+                    t.content.classList.add("hidden");
+                }
+            });
+        }
+
+        function renderPotensiRisikoStatus() {
+            const checkbox = document.getElementById("potensiRisikoCheckbox");
+            const badge = document.getElementById("potensiRisikoStatusBadge");
+            const isAktif = Boolean(reviewDetailData.potensiRisikoKepatuhan);
+
+            if (checkbox) {
+                checkbox.checked = isAktif;
+                checkbox.disabled = true;
+            }
+
+            if (badge) {
+                if (isAktif) {
+                    badge.textContent = "Aktif";
+                    badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35";
+                } else {
+                    badge.textContent = "Tidak Aktif";
+                    badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-200/80 dark:bg-[#1a2030] text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700/80";
+                }
+            }
+        }
+
+        function renderIndikatorOptions() {
+            const select = document.getElementById("indikatorSelect");
+            if (!select) return;
+
+            const options = reviewDetailData.indikatorOptions || [];
+            select.innerHTML = options.map(opt => {
+                const isSelected = opt.id === reviewDetailData.selectedIndikatorId ? "selected" : "";
+                return `<option value="${opt.id}" ${isSelected} class="bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-white">${opt.kodeIndikator} — ${opt.namaIndikator}</option>`;
+            }).join("");
+            select.disabled = true;
+
+            renderIndikatorInfo();
+        }
+
+        function renderIndikatorInfo() {
+            const active = getActiveIndikator();
+            const kodeEl = document.getElementById("kodeIndikator");
+            const regulasiEl = document.getElementById("namaRegulasi");
+            const nomorEl = document.getElementById("nomorRegulasi");
+
+            if (kodeEl) kodeEl.textContent = active ? active.kodeIndikator : "-";
+            if (regulasiEl) regulasiEl.textContent = active ? active.namaRegulasi : "-";
+            if (nomorEl) nomorEl.textContent = active ? active.nomorRegulasi : "-";
+        }
+
+        function renderRisikoTabReadonly() {
+            const active = getActiveIndikator();
+            const rsk = (active && active.risikoDetail) ? active.risikoDetail : {};
+
+            const badgeEl = document.getElementById("risikoCountBadge");
+            const hasActiveRisk = Boolean(reviewDetailData.potensiRisikoKepatuhan && active);
+            if (badgeEl) {
+                badgeEl.textContent = hasActiveRisk ? 1 : 0;
+            }
+
+            // Container 1
+            const kodeOtomatisEl = document.getElementById("riskKodeOtomatis");
+            const tahunEl = document.getElementById("riskTahunSelect");
+            const isuSelectEl = document.getElementById("riskIsuPemicuSelect");
+
+            if (kodeOtomatisEl) kodeOtomatisEl.value = rsk.kodeRisiko || "";
+            if (tahunEl) {
+                tahunEl.value = rsk.tahun || "2026";
+                tahunEl.disabled = true;
+            }
+            if (isuSelectEl) {
+                const isuVal = rsk.isuPemicu || "";
+                isuSelectEl.innerHTML = `
+                    <option value="" ${isuVal === "" ? "selected" : ""}>-- Pilih Isu Internal / External Pemicu --</option>
+                    ${isuVal ? `<option value="${isuVal}" selected>${isuVal}</option>` : ""}
+                `;
+                isuSelectEl.disabled = true;
+            }
+
+            const noRegEl = document.getElementById("riskNomorRegulasi");
+            const namaRegEl = document.getElementById("riskNamaRegulasi");
+            const noIndEl = document.getElementById("riskNomorIndikator");
+            const indTerpilihEl = document.getElementById("riskIndikatorTerpilih");
+
+            if (noRegEl) noRegEl.textContent = active ? active.nomorRegulasi : "-";
+            if (namaRegEl) namaRegEl.textContent = active ? active.namaRegulasi : "-";
+            if (noIndEl) noIndEl.textContent = active ? active.kodeIndikator : "-";
+            if (indTerpilihEl) indTerpilihEl.textContent = active ? active.namaIndikator : "-";
+
+            // Container 2
+            const judulEl = document.getElementById("riskJudulInput");
+            const kategoriEl = document.getElementById("riskKategoriSelect");
+            const dampakEl = document.getElementById("riskDampakTextarea");
+            const kemungkinanEl = document.getElementById("riskLevelKemungkinanSelect");
+            const dampakLevelEl = document.getElementById("riskLevelDampakSelect");
+            const levelRisikoDisplayEl = document.getElementById("riskLevelRisikoDisplay");
+            const sasaranEl = document.getElementById("riskSasaranSelect");
+            const picEl = document.getElementById("riskPicSelect");
+            const skenarioEl = document.getElementById("riskSkenarioTextarea");
+
+            if (judulEl) judulEl.value = rsk.risikoKepatuhan || "";
+            if (kategoriEl) {
+                kategoriEl.value = rsk.kategoriKepatuhan || "";
+                kategoriEl.disabled = true;
+            }
+            if (dampakEl) dampakEl.value = rsk.dampakPotensial || "";
+            if (kemungkinanEl) {
+                kemungkinanEl.value = rsk.levelKemungkinan || "";
+                kemungkinanEl.disabled = true;
+            }
+            if (dampakLevelEl) {
+                dampakLevelEl.value = rsk.levelDampak || "";
+                dampakLevelEl.disabled = true;
+            }
+            if (levelRisikoDisplayEl) {
+                const levelText = rsk.levelRisiko || "Belum ditetapkan";
+                levelRisikoDisplayEl.textContent = levelText;
+                levelRisikoDisplayEl.className = getLevelRisikoBoxClass(levelText);
+            }
+            if (sasaranEl) {
+                sasaranEl.value = rsk.sasaranTerkait || "";
+                sasaranEl.disabled = true;
+            }
+            if (picEl) {
+                picEl.value = rsk.picRiskOwner || "";
+                picEl.disabled = true;
+            }
+            if (skenarioEl) skenarioEl.value = rsk.skenarioCatatan || "";
+
+            // Penyebab Terjadinya Risiko (Readonly)
+            const penyebabContainer = document.getElementById("riskPenyebabList");
+            if (penyebabContainer) {
+                const penyebabList = Array.isArray(rsk.penyebabList) ? rsk.penyebabList : [];
+                if (penyebabList.length === 0) {
+                    penyebabContainer.innerHTML = `<p class="text-xs text-slate-500 italic">Belum ada penyebab risiko tercatat.</p>`;
+                } else {
+                    penyebabContainer.innerHTML = penyebabList.map((p, idx) => `
+                        <div class="flex items-center gap-3 rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/80 px-3.5 py-2.5">
+                            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 shrink-0">
+                                ${p.kode || `P-${idx + 1}`}
+                            </span>
+                            <input
+                                type="text"
+                                readonly
+                                aria-readonly="true"
+                                value="${p.deskripsi || ""}"
+                                class="w-full bg-transparent text-xs sm:text-sm text-slate-800 dark:text-slate-200 cursor-not-allowed focus:outline-none"
+                            />
+                        </div>
+                    `).join("");
+                }
+            }
+
+            // Container 3: Mitigasi Risiko (Readonly, Tanpa Edit & Hapus)
+            const mitigasiContainer = document.getElementById("riskMitigasiList");
+            if (mitigasiContainer) {
+                const mitigasiList = Array.isArray(rsk.mitigasiList) ? rsk.mitigasiList : [];
+                if (mitigasiList.length === 0) {
+                    mitigasiContainer.innerHTML = `
+                        <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-dashed border-slate-300 dark:border-slate-800 p-6 text-center text-xs text-slate-500 italic">
+                            Belum ada data mitigasi risiko tercatat.
+                        </div>
+                    `;
+                } else {
+                    mitigasiContainer.innerHTML = mitigasiList.map((m, idx) => `
+                        <div class="rounded-2xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-5 space-y-4">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                                    ${m.label || `Mitigasi #${idx + 1}`}
+                                </span>
+                                <h5 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                                    ${m.judul || "-"}
+                                </h5>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-xs">
+                                <div class="space-y-1">
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Penyebab Risiko</span>
+                                    <p class="font-semibold text-slate-800 dark:text-slate-200 leading-relaxed">${m.penyebabRisiko || "-"}</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Biaya Mitigasi</span>
+                                    <p class="font-mono font-bold text-emerald-600 dark:text-emerald-400">${m.biayaMitigasi || "-"}</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">PIC Mitigasi</span>
+                                    <p class="font-semibold text-slate-800 dark:text-slate-200">${m.picMitigasi || "-"}</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Rencana Output Realisasi</span>
+                                    <p class="font-semibold text-slate-800 dark:text-slate-200 leading-relaxed">${m.rencanaOutput || "-"}</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Tanggal Waktu Realisasi</span>
+                                    <p class="font-mono font-semibold text-slate-800 dark:text-slate-200">${m.tanggalWaktuRealisasi || "-"}</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Dokumen Biaya Mitigasi</span>
+                                    <p class="font-semibold text-blue-600 dark:text-blue-400">${m.dokumenBiaya || "Belum ada file"}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+            }
+
+            // Container 4: Dokumen Pendukung Risiko (Readonly)
+            const evidenceContainer = document.getElementById("riskEvidenceContainer");
+            if (evidenceContainer) {
+                const ev = rsk.dokumenEvidence;
+                if (ev && ev.nama) {
+                    evidenceContainer.innerHTML = `
+                        <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <i class="fa-solid fa-file-shield text-blue-600 dark:text-blue-400 text-sm shrink-0"></i>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-medium text-slate-900 dark:text-white truncate">${ev.nama}</p>
+                                    <p class="text-[11px] text-slate-500">${ev.ukuran || ""} ${ev.tanggalUpload ? "• Diupload " + ev.tanggalUpload : ""}</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
+                                <i class="fa-solid fa-circle-check mr-1"></i>Terupload
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    evidenceContainer.innerHTML = `
+                        <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                                <i class="fa-solid fa-file-arrow-up text-slate-400 dark:text-slate-500 text-sm shrink-0"></i>
+                                <span>Belum ada dokumen evidance diunggah.</span>
+                            </div>
+                            <span class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600/25 text-blue-300/70 border border-blue-500/25 cursor-not-allowed select-none shrink-0">
+                                <i class="fa-solid fa-upload text-xs"></i> Unggah Dokumen Evidance
+                            </span>
+                        </div>
+                    `;
+                }
             }
         }
 
@@ -770,13 +1534,12 @@
 
         function initDetailReview() {
             document.getElementById("metaPeriodeUnit").textContent = `${reviewDetailData.periode} • ${reviewDetailData.unit}`;
-            document.getElementById("kodeRegulasi").textContent = reviewDetailData.kodeRegulasi;
-            document.getElementById("namaRegulasi").textContent = reviewDetailData.namaRegulasi;
-            document.getElementById("kodeIndikator").textContent = reviewDetailData.kodeIndikator;
-            document.getElementById("namaIndikator").textContent = reviewDetailData.namaIndikator;
 
+            renderIndikatorOptions();
+            renderPotensiRisikoStatus();
             renderSubIndikatorCards();
             renderFindingCards();
+            renderRisikoTabReadonly();
         }
 
         document.addEventListener("DOMContentLoaded", initDetailReview);
