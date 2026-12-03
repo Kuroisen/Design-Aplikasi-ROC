@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Tambah Peristiwa Risiko</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema dari localStorage sebelum render agar tidak berkedip -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('ecompliance_theme');
+                const root = document.documentElement;
+                if (savedTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                } else if (savedTheme === 'dark') {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager -->
+    <script src="../../theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- WADAH SIDEBAR OTOMATIS -->
+        <div id="sidebar-container" class="shrink-0"></div>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Top Header / Navbar -->
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 sm:px-8 shrink-0 transition-colors duration-200">
+                <div class="flex items-center space-x-4 min-w-0">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+
+                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
+                        <a href="../../index.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">Home</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <span class="text-slate-500 dark:text-slate-400">Library</span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <a href="risiko.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">Peristiwa Risiko</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Tambah Risiko</h1>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center space-x-3 shrink-0">
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
+                        System Ready
+                    </span>
+                </div>
+            </header>
+
+            <!-- Main Workspace -->
+            <main class="flex-1 min-h-0 overflow-y-auto p-6 sm:p-8 custom-scrollbar space-y-6">
+
+                <!-- Header Halaman -->
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md dark:shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="space-y-1">
+                            <a href="risiko.html" class="inline-flex items-center space-x-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline mb-1">
+                                <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                                <span>Kembali ke List Peristiwa Risiko</span>
+                            </a>
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-wide">Tambah Peristiwa Risiko</h2>
+                            <p class="text-sm text-slate-600 dark:text-slate-400">
+                                Isikan kode risiko, kategori risiko, deskripsi risiko, dan status aktif peristiwa risiko.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert Banner -->
+                <div id="alertBanner" class="hidden rounded-xl border px-4 py-3 text-xs flex items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2.5">
+                        <i id="alertIcon" class="fa-solid fa-circle-check text-sm"></i>
+                        <span id="alertText"></span>
+                    </div>
+                    <button type="button" onclick="hideAlert()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Form Tambah Risiko -->
+                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-[#131a29] border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center justify-center">
+                            <i class="fa-solid fa-shield-halved text-xs"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Form Data Peristiwa Risiko</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Field bertanda <span class="text-rose-500">*</span> wajib diisi.</p>
+                        </div>
+                    </div>
+
+                    <form id="tambahRisikoForm" onsubmit="handleSubmitRisk(event)" class="p-6 space-y-5 text-xs">
+                        <!-- Kode Risiko -->
+                        <div class="space-y-1.5">
+                            <label for="kodeRisiko" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                Kode Risiko <span class="text-rose-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="kodeRisiko"
+                                name="kodeRisiko"
+                                required
+                                placeholder="Contoh: RSK-KP-006"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 font-mono text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                            >
+                        </div>
+
+                        <!-- Kategori Risiko -->
+                        <div class="space-y-1.5">
+                            <label for="kategoriRisiko" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                Kategori Risiko <span class="text-rose-500">*</span>
+                            </label>
+                            <select
+                                id="kategoriRisiko"
+                                name="kategoriRisiko"
+                                required
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                            >
+                                <option value="">-- Pilih Kategori Risiko --</option>
+                                <option value="Risiko Kepatuhan & Pelaporan">Risiko Kepatuhan &amp; Pelaporan</option>
+                                <option value="Risiko Tata Kelola & Kepatuhan">Risiko Tata Kelola &amp; Kepatuhan</option>
+                                <option value="Risiko Keamanan Informasi & PDP">Risiko Keamanan Informasi &amp; PDP</option>
+                                <option value="Risiko Operasional & Proses Bisnis">Risiko Operasional &amp; Proses Bisnis</option>
+                                <option value="Risiko Hukum & Sanksi Regulator">Risiko Hukum &amp; Sanksi Regulator</option>
+                            </select>
+                        </div>
+
+                        <!-- Deskripsi Risiko -->
+                        <div class="space-y-1.5">
+                            <label for="deskripsiRisiko" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                Deskripsi Risiko <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea
+                                id="deskripsiRisiko"
+                                name="deskripsiRisiko"
+                                rows="4"
+                                required
+                                placeholder="Tuliskan deskripsi peristiwa risiko secara jelas dan lengkap..."
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                            ></textarea>
+                        </div>
+
+                        <!-- Active Checkbox -->
+                        <div class="flex items-center space-x-2">
+                            <label for="isActiveCheckbox" class="text-xs font-semibold text-slate-900 dark:text-white cursor-pointer select-none">
+                                Active
+                            </label>
+                            <input
+                                type="checkbox"
+                                id="isActiveCheckbox"
+                                name="isActiveCheckbox"
+                                checked
+                                class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 bg-white dark:bg-[#131a29] cursor-pointer"
+                            >
+                        </div>
+
+                        <!-- Tombol Aksi -->
+                        <div class="flex items-center justify-end space-x-2.5 pt-4 border-t border-slate-200 dark:border-slate-800">
+                            <a
+                                href="risiko.html"
+                                class="px-4 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition"
+                            >
+                                Batal
+                            </a>
+                            <button
+                                type="submit"
+                                class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-blue-600/20 inline-flex items-center space-x-1.5 cursor-pointer"
+                            >
+                                <i class="fa-solid fa-floppy-disk text-xs"></i>
+                                <span>Simpan Risiko</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Script Sidebar -->
+    <script src="../../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab lain -->
+    <script>
+        window.addEventListener('storage', function (event) {
+            if (event.key === 'ecompliance_theme' && typeof window.applyTheme === 'function') {
+                window.applyTheme(event.newValue || 'dark');
+            }
+        });
+    </script>
+
+    <!-- Script Form Tambah Risiko -->
+    <script>
+        function showAlert(type, message) {
+            const banner = document.getElementById("alertBanner");
+            const icon = document.getElementById("alertIcon");
+            const text = document.getElementById("alertText");
+            if (!banner || !icon || !text) return;
+
+            banner.classList.remove(
+                "hidden",
+                "bg-emerald-500/10", "border-emerald-500/30", "text-emerald-700", "dark:text-emerald-300",
+                "bg-rose-500/10", "border-rose-500/30", "text-rose-700", "dark:text-rose-300"
+            );
+
+            if (type === "success") {
+                banner.classList.add("bg-emerald-500/10", "border-emerald-500/30", "text-emerald-700", "dark:text-emerald-300");
+                icon.className = "fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-sm";
+            } else {
+                banner.classList.add("bg-rose-500/10", "border-rose-500/30", "text-rose-700", "dark:text-rose-300");
+                icon.className = "fa-solid fa-circle-exclamation text-rose-600 dark:text-rose-400 text-sm";
+            }
+
+            text.textContent = message;
+        }
+
+        function hideAlert() {
+            document.getElementById("alertBanner")?.classList.add("hidden");
+        }
+
+        function handleSubmitRisk(event) {
+            event.preventDefault();
+
+            const kodeRisiko = (document.getElementById("kodeRisiko")?.value || "").trim();
+            const kategoriRisiko = (document.getElementById("kategoriRisiko")?.value || "").trim();
+            const deskripsiRisiko = (document.getElementById("deskripsiRisiko")?.value || "").trim();
+            const isChecked = Boolean(document.getElementById("isActiveCheckbox")?.checked);
+            const status = isChecked ? "Active" : "Inactive";
+
+            if (!kodeRisiko || !kategoriRisiko || !deskripsiRisiko) {
+                showAlert("error", "Mohon lengkapi Kode Risiko, Kategori Risiko, dan Deskripsi Risiko.");
+                return;
+            }
+
+            const payload = {
+                id: `RSK-${Date.now()}`,
+                kodeRisiko,
+                kategoriRisiko,
+                deskripsiRisiko,
+                status
+            };
+
+            try {
+                const existing = JSON.parse(localStorage.getItem("ecompliance_new_risks") || "[]");
+                existing.unshift(payload);
+                localStorage.setItem("ecompliance_new_risks", JSON.stringify(existing));
+            } catch (e) {}
+
+            showAlert("success", `Data risiko "${kodeRisiko}" (${status}) siap disimpan. Mengalihkan ke halaman Peristiwa Risiko...`);
+            setTimeout(() => {
+                window.location.href = "risiko.html";
+            }, 800);
+        }
+    </script>
+</body>
+</html>

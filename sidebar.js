@@ -54,6 +54,7 @@ function getRootPrefix() {
         cleanPath.includes('/library/list dokumen/') ||
         cleanPath.includes('/library/list-dokumen/') ||
         cleanPath.includes('/library/regulasi/') ||
+        cleanPath.includes('/library/risiko/') ||
         cleanPath.includes('/parameter/bidang/') ||
         cleanPath.includes('/parameter/otoritas/') ||
         cleanPath.includes('/parameter/periode/') ||
@@ -76,6 +77,8 @@ function getRootPrefix() {
         cleanPath.includes('/self-assessment/') ||
         cleanPath.includes('/self-asssment/') ||
         cleanPath.includes('/review/') ||
+        cleanPath.includes('/compilance-risk-control/') ||
+        cleanPath.includes('/compliance-risk-control/') ||
         cleanPath.includes('/early-warning-system/') ||
         cleanPath.includes('/survei-kebudayaan/')
     ) {
@@ -90,11 +93,13 @@ function renderSidebar() {
     if (!container) return;
 
     const prefix = getRootPrefix();
+    const logoUrl = `${prefix}Img/Logo.png`;
 
     const links = {
         index: `${prefix}index.html`,
         selfAssessment: `${prefix}self-asssment/self-assessment.html`,
         review: `${prefix}review/review.html`,
+        complianceRiskControl: `${prefix}compilance-risk-control/risk-control.html`,
         earlyWarningSystem: `${prefix}early-warning-system/early-warning-system.html`,
         surveiKebudayaan: `${prefix}survei-kebudayaan/survei-kebudayaan.html`,
         report: `${prefix}report.html`,
@@ -103,6 +108,7 @@ function renderSidebar() {
         regulasi: `${prefix}library/regulasi/regulasi.html`,
         indicator: `${prefix}library/indicator/indicator.html`,
         listDokumen: `${prefix}library/list-dokumen/list-dokumen.html`,
+        risiko: `${prefix}library/risiko/risiko.html`,
 
         // Parameter -> Periode
         tahun: `${prefix}parameter/periode/tahun/periode-tahun.html`,
@@ -130,14 +136,15 @@ function renderSidebar() {
 
         <aside id="sidebarTag" class="fixed md:static inset-y-0 left-0 z-40 w-72 h-screen bg-[#0b0f19] text-slate-300 flex flex-col justify-between border-r border-slate-800/80 transition-transform duration-300 -translate-x-full md:translate-x-0 shrink-0">
             <div class="flex-1 overflow-y-auto custom-scrollbar">
-                <div class="h-16 flex items-center justify-between px-6 bg-[#080b12] border-b border-slate-800/80 sticky top-0 z-10">
-                    <a href="${links.index}" class="flex items-center space-x-3 text-white font-bold text-lg tracking-wide">
-                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-                            <i class="fa-solid fa-shield-halved text-white text-sm"></i>
-                        </div>
-                        <span>e-Compliance</span>
+                <div class="relative h-16 flex items-center justify-center px-5 bg-[#080b12] border-b border-slate-800/80 sticky top-0 z-10">
+                    <a href="${links.index}" class="flex items-center justify-center min-w-0 py-1" title="e-Compliance">
+                        <img
+                            src="${logoUrl}"
+                            alt="Logo e-Compliance"
+                            class="h-10 w-auto max-w-[200px] object-contain object-center select-none"
+                        >
                     </a>
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden absolute right-4 text-slate-400 hover:text-white shrink-0">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
@@ -156,6 +163,11 @@ function renderSidebar() {
                     <a href="${links.review}" id="menu-review" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
                         <i class="fa-solid fa-magnifying-glass-chart w-5 mr-3 text-slate-400"></i>
                         <span>Review</span>
+                    </a>
+
+                    <a href="${links.complianceRiskControl}" id="menu-compliance-risk-control" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
+                        <i class="fa-solid fa-shield-halved w-5 mr-3 text-slate-400"></i>
+                        <span>Compliance Risk Control</span>
                     </a>
 
                     <a href="${links.earlyWarningSystem}" id="menu-early-warning-system" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
@@ -196,6 +208,9 @@ function renderSidebar() {
                             </a>
                             <a href="${links.listDokumen}" id="menu-dokumen" class="nav-link block py-2 px-3 rounded-lg text-xs hover:bg-slate-800/50 hover:text-white transition">
                                 List Dokumen
+                            </a>
+                            <a href="${links.risiko}" id="menu-risiko" class="nav-link block py-2 px-3 rounded-lg text-xs hover:bg-slate-800/50 hover:text-white transition">
+                                Risiko
                             </a>
                         </div>
                     </div>
@@ -324,6 +339,7 @@ function setActiveNavigation() {
         { file: 'index.html', id: 'menu-dashboard' },
         { file: 'self-assessment.html', id: 'menu-self-assessment' },
         { file: 'review.html', id: 'menu-review' },
+        { file: 'risk-control.html', id: 'menu-compliance-risk-control' },
         { file: 'early-warning-system.html', id: 'menu-early-warning-system' },
         { file: 'survei-kebudayaan.html', id: 'menu-survei-kebudayaan' },
         { file: 'report.html', id: 'menu-report' },
@@ -339,6 +355,8 @@ function setActiveNavigation() {
         { file: 'detail-komponen.html', id: 'menu-dokumen', parent: ['menuLibrary', 'arrowLibrary', 'btn-library'] },
         { file: 'detail-sub-indicator.html', id: 'menu-dokumen', parent: ['menuLibrary', 'arrowLibrary', 'btn-library'] },
         { file: 'dokumen-sub-indicator.html', id: 'menu-dokumen', parent: ['menuLibrary', 'arrowLibrary', 'btn-library'] },
+
+        { file: 'risiko.html', id: 'menu-risiko', parent: ['menuLibrary', 'arrowLibrary', 'btn-library'] },
 
         { file: 'periode-tahun.html', id: 'menu-tahun', parent: ['menuParameter', 'arrowParameter', 'btn-parameter'], subParent: ['subMenuPeriode', 'arrowPeriode', 'btn-periode'] },
         { file: 'tambah-periode-tahun.html', id: 'menu-tahun', parent: ['menuParameter', 'arrowParameter', 'btn-parameter'], subParent: ['subMenuPeriode', 'arrowPeriode', 'btn-periode'] },

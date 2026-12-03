@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Tambah Risk Control</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema dari localStorage sebelum render agar tidak berkedip -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('ecompliance_theme');
+                const root = document.documentElement;
+                if (savedTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                } else if (savedTheme === 'dark') {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager -->
+    <script src="../theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
+        <div id="sidebar-container" class="shrink-0"></div>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Top Header / Navbar -->
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-8 shrink-0 transition-colors duration-200">
+                <div class="flex items-center space-x-4">
+                    <!-- Tombol Hamburger untuk Layar Mobile -->
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+
+                    <!-- Breadcrumb / Judul Halaman -->
+                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
+                        <a href="risk-control.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">Risk Control</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Tambah Risk Control</h1>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center space-x-3 shrink-0">
+                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
+                        title="Ubah Tema Dark / Light"
+                    >
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
+                        System Ready
+                    </span>
+                </div>
+            </header>
+
+            <!-- Main Workspace (Hanya Container 1-4 yang ter-scroll; Header Container & Container Tombol Simpan tetap di tempat) -->
+            <main class="flex-1 min-h-0 flex flex-col overflow-hidden p-6 md:px-8 md:py-6 gap-4">
+
+                <!-- ==================== CONTAINER HEADER (TETAP DI TEMPAT) ==================== -->
+                <section class="shrink-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <!-- Kiri: Label Kembali + Icon Back di atas Label Tambah Risk Control -->
+                        <div class="space-y-2">
+                            <a
+                                href="risk-control.html"
+                                class="inline-flex items-center space-x-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline transition w-fit"
+                            >
+                                <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                                <span>Kembali</span>
+                            </a>
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Tambah Risk Control</h2>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                                    Lengkapi identitas pengendalian, sifat &amp; kategori kontrol, tinjau rencana mitigasi risiko terkait, serta unggah dokumen evidence.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Kanan: 2 Card untuk menampilkan Tahun-Periode dan Unit dari Risiko Terkait -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0 lg:min-w-[380px]">
+                            <!-- Card 1: Tahun - Periode -->
+                            <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 px-4 py-3">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    Tahun - Periode
+                                </span>
+                                <p id="headerTahunPeriode" class="text-xs font-bold text-slate-900 dark:text-white mt-1">
+                                    -
+                                </p>
+                            </div>
+
+                            <!-- Card 2: Unit -->
+                            <div class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 px-4 py-3">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    Unit
+                                </span>
+                                <p id="headerUnitRisiko" class="text-xs font-bold text-slate-900 dark:text-white mt-1">
+                                    -
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== CONTAINER TOMBOL SIMPAN (TETAP DI TEMPAT) ==================== -->
+                <section class="shrink-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl px-5 py-3.5 shadow-md dark:shadow-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span class="text-slate-500 dark:text-slate-400">
+                        Kode pengendalian akan terisi otomatis saat disimpan.
+                    </span>
+                    <div class="flex items-center space-x-3">
+                        <a
+                            href="risk-control.html"
+                            class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-medium transition"
+                        >
+                            Batal
+                        </a>
+                        <button
+                            type="submit"
+                            form="riskControlForm"
+                            class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold transition shadow-lg shadow-blue-600/20 inline-flex items-center space-x-2 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-floppy-disk text-xs"></i>
+                            <span>Simpan</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Alert Notification Banner -->
+                <div id="alertBanner" class="hidden shrink-0 rounded-xl border px-4 py-3 text-xs flex items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2.5">
+                        <i id="alertIcon" class="fa-solid fa-circle-check text-sm"></i>
+                        <span id="alertText"></span>
+                    </div>
+                    <button type="button" onclick="hideAlert()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- ==================== AREA SCROLL KHUSUS CONTAINER 1 - 4 ==================== -->
+                <div id="containersScrollArea" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1">
+                    <form id="riskControlForm" onsubmit="handleSaveRiskControl(event)" class="space-y-6 pb-2">
+
+                        <!-- ==================== CONTAINER 1: IDENTITAS PENGENDALIAN ==================== -->
+                        <section class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md dark:shadow-xl space-y-5">
+                            <div class="flex items-center space-x-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                                <span class="w-7 h-7 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center justify-center text-xs font-bold">1</span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Identitas Pengendalian</h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Informasi kode kontrol, risiko kepatuhan terkait, serta uraian tindakan dan output pengendalian.</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                <!-- Kode Pengendalian (Otomatis Terisi Ketika Di-Save) -->
+                                <div class="space-y-1.5">
+                                    <label for="kodePengendalian" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Kode Pengendalian
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="kodePengendalian"
+                                        readonly
+                                        placeholder="Otomatis terisi saat disimpan"
+                                        class="w-full bg-slate-100 dark:bg-[#101624] border border-slate-300 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5 font-mono text-xs text-slate-600 dark:text-slate-400 cursor-not-allowed focus:outline-none"
+                                    >
+                                </div>
+
+                                <!-- Tingkat Risiko Sumber (Read Only Otomatis dari Risiko Kepatuhan Terkait) -->
+                                <div class="space-y-1.5">
+                                    <label for="tingkatRisikoSumber" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Tingkat Risiko Sumber
+                                    </label>
+                                    <div class="relative">
+                                        <input
+                                            type="text"
+                                            id="tingkatRisikoSumber"
+                                            readonly
+                                            placeholder="Otomatis terisi setelah memilih risiko kepatuhan terkait"
+                                            class="w-full bg-slate-100 dark:bg-[#101624] border border-slate-300 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-not-allowed focus:outline-none"
+                                        >
+                                        <span id="tingkatRisikoBadge" class="hidden absolute right-3 top-2 px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Risiko Kepatuhan Terkait (Searchable Dropdown berdasarkan Kode atau Judul Risiko) -->
+                                <div class="md:col-span-2 space-y-1.5 relative" id="risikoDropdownWrapper">
+                                    <label for="risikoSearchInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Risiko Kepatuhan Terkait <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="hidden" id="selectedRisikoId" value="">
+                                    <div class="relative">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                                        <input
+                                            type="text"
+                                            id="risikoSearchInput"
+                                            autocomplete="off"
+                                            onfocus="openRisikoDropdown()"
+                                            oninput="filterRisikoDropdown()"
+                                            placeholder="Cari berdasarkan kode atau judul risiko kepatuhan..."
+                                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-10 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                        >
+                                        <button
+                                            type="button"
+                                            onclick="toggleRisikoDropdown()"
+                                            class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                                            title="Tampilkan daftar risiko"
+                                        >
+                                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Dropdown Options List -->
+                                    <div
+                                        id="risikoDropdownMenu"
+                                        class="hidden absolute z-30 left-0 right-0 mt-1 max-h-60 overflow-y-auto custom-scrollbar bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-xl shadow-2xl divide-y divide-slate-200 dark:divide-slate-800"
+                                    ></div>
+                                </div>
+
+                                <!-- Tindakan Pengendalian -->
+                                <div class="md:col-span-2 space-y-1.5">
+                                    <label for="tindakanPengendalian" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Tindakan Pengendalian <span class="text-rose-500">*</span>
+                                    </label>
+                                    <textarea
+                                        id="tindakanPengendalian"
+                                        rows="3"
+                                        placeholder="Uraikan langkah atau tindakan pengendalian yang dilakukan untuk memitigasi risiko kepatuhan..."
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                    ></textarea>
+                                </div>
+
+                                <!-- Mekanisme & Output Pengendalian -->
+                                <div class="md:col-span-2 space-y-1.5">
+                                    <label for="mekanismeOutput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Mekanisme &amp; Output Pengendalian <span class="text-rose-500">*</span>
+                                    </label>
+                                    <textarea
+                                        id="mekanismeOutput"
+                                        rows="3"
+                                        placeholder="Jelaskan mekanisme pelaksanaan kontrol serta dokumen/keluaran (output) yang dihasilkan..."
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- ==================== CONTAINER 2: SIFAT & KATEGORI PENGENDALIAN ==================== -->
+                        <section class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md dark:shadow-xl space-y-5">
+                            <div class="flex items-center space-x-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center text-xs font-bold">2</span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sifat &amp; Kategori Pengendalian</h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Klasifikasi jenis kontrol, kategori pengendalian, dan frekuensi pelaksanaannya.</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
+                                <!-- Jenis Pengendalian (Radio Button: Preventif, Detektif, Korektif) -->
+                                <div class="md:col-span-12 space-y-2">
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Jenis Pengendalian <span class="text-rose-500">*</span>
+                                    </label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <label class="flex items-start space-x-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 hover:border-blue-500 transition cursor-pointer">
+                                            <input type="radio" name="jenisPengendalian" value="Preventif" checked class="mt-0.5 text-blue-600 focus:ring-blue-500">
+                                            <div>
+                                                <span class="block font-semibold text-slate-900 dark:text-white">Preventif</span>
+                                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Mencegah terjadinya pelanggaran kepatuhan sejak awal.</span>
+                                            </div>
+                                        </label>
+
+                                        <label class="flex items-start space-x-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 hover:border-blue-500 transition cursor-pointer">
+                                            <input type="radio" name="jenisPengendalian" value="Detektif" class="mt-0.5 text-blue-600 focus:ring-blue-500">
+                                            <div>
+                                                <span class="block font-semibold text-slate-900 dark:text-white">Detektif</span>
+                                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Mendeteksi dan mengidentifikasi penyimpangan secara dini.</span>
+                                            </div>
+                                        </label>
+
+                                        <label class="flex items-start space-x-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/80 hover:border-blue-500 transition cursor-pointer">
+                                            <input type="radio" name="jenisPengendalian" value="Korektif" class="mt-0.5 text-blue-600 focus:ring-blue-500">
+                                            <div>
+                                                <span class="block font-semibold text-slate-900 dark:text-white">Korektif</span>
+                                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Memperbaiki dampak &amp; mencegah terulangnya temuan.</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Kategori Kontrol (Dropdown) -->
+                                <div class="md:col-span-6 space-y-1.5">
+                                    <label for="kategoriKontrol" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Kategori Kontrol <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        id="kategoriKontrol"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                                    >
+                                        <option value="">-- Pilih Kategori Kontrol --</option>
+                                        <option value="Kontrol Manual">Kontrol Manual (Manual Control)</option>
+                                        <option value="Kontrol Otomatis Sistem (ITGC / Aplikasi)">Kontrol Otomatis Sistem (ITGC / Aplikasi)</option>
+                                        <option value="Kontrol Semi-Otomatis (IT-Dependent)">Kontrol Semi-Otomatis (IT-Dependent)</option>
+                                        <option value="Kebijakan, SOP & Tata Kelola">Kebijakan, SOP &amp; Tata Kelola</option>
+                                        <option value="Review & Persetujuan Berjenjang">Review &amp; Persetujuan Berjenjang</option>
+                                    </select>
+                                </div>
+
+                                <!-- Frekuensi Pengendalian (Dropdown Satuan Waktu) -->
+                                <div class="md:col-span-6 space-y-1.5">
+                                    <label for="frekuensiPengendalian" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        Frekuensi Pengendalian <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        id="frekuensiPengendalian"
+                                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                                    >
+                                        <option value="">-- Pilih Frekuensi Pengendalian --</option>
+                                        <option value="Harian">Harian</option>
+                                        <option value="Mingguan">Mingguan</option>
+                                        <option value="Dua Mingguan">Dua Mingguan (Bi-Weekly)</option>
+                                        <option value="Bulanan">Bulanan</option>
+                                        <option value="Triwulanan">Triwulanan (Kuartalan)</option>
+                                        <option value="Semesteran">Semesteran (6 Bulanan)</option>
+                                        <option value="Tahunan">Tahunan</option>
+                                        <option value="Ad-Hoc / Berbasis Kejadian">Ad-Hoc / Berbasis Kejadian (Event-Driven)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- ==================== CONTAINER 3: PELAKSANAAN, JADWAL & MONITORING RISIKO ==================== -->
+                        <section class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md dark:shadow-xl space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-xs font-bold">3</span>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pelaksanaan, Jadwal &amp; Monitoring Risiko</h3>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Daftar rencana mitigasi dan realisasi pelaksanaannya berdasarkan risiko kepatuhan terkait.</p>
+                                    </div>
+                                </div>
+                                <span id="mitigasiCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 w-fit">
+                                    0 Rencana Mitigasi
+                                </span>
+                            </div>
+
+                            <!-- Daftar Card Rencana Mitigasi -->
+                            <div id="mitigasiListContainer" class="space-y-4">
+                                <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#101624]/60 p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                                    Pilih <strong>Risiko Kepatuhan Terkait</strong> pada Container 1 untuk menampilkan daftar rencana mitigasi yang sudah dibuat.
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- ==================== CONTAINER 4: BUKTI IMPLEMENTASI PENGENDALIAN / EVIDENCE ==================== -->
+                        <section class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md dark:shadow-xl space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
+                                <div class="flex items-center space-x-3">
+                                    <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center text-xs font-bold">4</span>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Bukti Implementasi Pengendalian / Evidence</h3>
+                                </div>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    Unggah dokumen evidence pendukung pelaksanaan pengendalian risiko kepatuhan
+                                </p>
+                            </div>
+
+                            <div class="rounded-xl bg-slate-50 dark:bg-[#0e1320] border border-slate-200 dark:border-slate-800/90 p-5 space-y-3">
+                                <label for="dokumenEvidence" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                    UNGGAH DOKUMEN EVIDENCE
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="dokumenEvidence"
+                                    accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+                                    onchange="handleEvidenceFileChange(this)"
+                                    class="hidden"
+                                >
+
+                                <div class="rounded-xl bg-white dark:bg-[#111726] border border-slate-200 dark:border-slate-800/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                    <div id="evidenceFileStatus" class="flex items-center space-x-2.5 text-xs text-slate-500 dark:text-slate-400">
+                                        <i class="fa-solid fa-file-arrow-up text-slate-400 dark:text-slate-500 text-sm"></i>
+                                        <span>Belum ada dokumen evidence diunggah.</span>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onclick="document.getElementById('dokumenEvidence').click()"
+                                        class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition inline-flex items-center space-x-2 w-fit shrink-0 cursor-pointer"
+                                    >
+                                        <i class="fa-solid fa-upload text-xs"></i>
+                                        <span>Unggah Dokumen Evidence</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                    </form>
+                </div>
+
+            </main>
+
+        </div>
+    </div>
+
+    <!-- ==================== POPUP MODAL REALISASI MITIGASI ==================== -->
+    <div
+        id="realisasiModal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4"
+        onclick="handleModalBackdropClick(event)"
+    >
+        <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center text-xs font-bold shrink-0">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 id="modalTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate">
+                            Realisasi Mitigasi
+                        </h3>
+                        <p id="modalSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            Tinjau daftar rencana mitigasi dan perbarui status realisasi
+                        </p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeRealisasiModal()"
+                    class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition cursor-pointer shrink-0"
+                    title="Tutup popup"
+                >
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6 text-xs">
+                <!-- Daftar Rencana Mitigasi pada Risiko Terkait -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2 text-blue-700 dark:text-blue-400">
+                            <i class="fa-solid fa-clipboard-list text-xs"></i>
+                            <span class="text-[11px] font-bold uppercase tracking-wider">
+                                Daftar Rencana Mitigasi
+                            </span>
+                        </div>
+                        <span id="modalMitigasiTotalBadge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400"></span>
+                    </div>
+                    <div id="modalDaftarRencanaMitigasi" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1"></div>
+                </div>
+
+                <!-- Detail Rencana Mitigasi Aktif yang Dipilih -->
+                <div id="modalDetailRencanaAktif" class="rounded-xl bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 p-4 space-y-3"></div>
+
+                <hr class="border-slate-200 dark:border-slate-800">
+
+                <!-- Pilihan Radio Button Status Realisasi -->
+                <div class="space-y-2.5">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                        Status Realisasi <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="flex items-start space-x-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 hover:border-amber-500 transition cursor-pointer">
+                            <input
+                                type="radio"
+                                name="modalStatusRealisasi"
+                                value="Belum dilaksanakan"
+                                onchange="handleModalStatusChange('Belum dilaksanakan')"
+                                class="mt-0.5 text-amber-600 focus:ring-amber-500"
+                            >
+                            <div>
+                                <span class="block font-semibold text-slate-900 dark:text-white">Belum dilaksanakan</span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Menampilkan catatan mitigasi.</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start space-x-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 hover:border-amber-500 transition cursor-pointer">
+                            <input
+                                type="radio"
+                                name="modalStatusRealisasi"
+                                value="Berjalan"
+                                onchange="handleModalStatusChange('Berjalan')"
+                                class="mt-0.5 text-amber-600 focus:ring-amber-500"
+                            >
+                            <div>
+                                <span class="block font-semibold text-slate-900 dark:text-white">Berjalan</span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Progres &lt; 100%, biaya, tanggal &amp; evidence.</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start space-x-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 hover:border-amber-500 transition cursor-pointer">
+                            <input
+                                type="radio"
+                                name="modalStatusRealisasi"
+                                value="Selesai"
+                                onchange="handleModalStatusChange('Selesai')"
+                                class="mt-0.5 text-amber-600 focus:ring-amber-500"
+                            >
+                            <div>
+                                <span class="block font-semibold text-slate-900 dark:text-white">Selesai</span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Progres 100%, biaya, tanggal &amp; evidence.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Form Kondisi Realisasi Sesuai Status -->
+                <div id="modalRealisasiFields" class="space-y-4"></div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0e1320] flex items-center justify-end space-x-3 shrink-0 text-xs">
+                <button
+                    type="button"
+                    onclick="closeRealisasiModal()"
+                    class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-medium transition cursor-pointer"
+                >
+                    Tutup
+                </button>
+                <button
+                    type="button"
+                    onclick="saveRealisasiFromModal()"
+                    class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold transition inline-flex items-center space-x-2 cursor-pointer"
+                >
+                    <i class="fa-solid fa-check text-xs"></i>
+                    <span>Terapkan Realisasi</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panggil Script Sidebar Eksternal -->
+    <script src="../sidebar.js"></script>
+
+    <!-- Sinkronisasi tema jika berubah dari tab lain -->
+    <script>
+        window.addEventListener('storage', function (event) {
+            if (event.key === 'ecompliance_theme' && typeof window.applyTheme === 'function') {
+                window.applyTheme(event.newValue || 'dark');
+            }
+        });
+    </script>
+
+    <!-- Script Tambah Risk Control -->
+    <script>
+        // Data master Risiko Kepatuhan Terkait beserta Tahun-Periode, Unit, dan daftar Rencana Mitigasi + Realisasi
+        const risikoKepatuhanMaster = [
+            {
+                id: "RSK-1",
+                kode: "RSK-KP-2026-101",
+                judul: "Keterlambatan Pelaporan Profil Risiko Berkala",
+                tahunPeriode: "2026 - Triwulan I",
+                unit: "Divisi Kepatuhan & Tata Kelola",
+                tingkatRisiko: "Tinggi (High)",
+                mitigasiList: [
+                    {
+                        nomor: 1,
+                        judulMitigasi: "Sosialisasi & Penyesuaian Checklist Kepatuhan Unit",
+                        deskripsiMitigasiRisiko: "Sosialisasi pembaruan checklist kepatuhan dan verifikasi berkala sebelum batas waktu pelaporan.",
+                        status: "Selesai",
+                        penyebabRisiko: "Pembaruan prosedur internal belum diikuti penyesuaian checklist kepatuhan unit",
+                        biayaMitigasi: "Rp 7.500.000",
+                        glAccountSap: "52110401 - Beban Kepatuhan & Pengendalian",
+                        picMitigasi: "Budi Santoso Pratama (19900723002 • Divisi Kepatuhan & Tata Kelola)",
+                        rencanaOutputRealisasi: "Berita acara sosialisasi & checklist kepatuhan unit yang telah divalidasi",
+                        tanggalWaktuRealisasi: "2026-03-20 14:00",
+                        dokumenBiayaMitigasi: null,
+                        realisasi: {
+                            realisasiMitigasi: "Seluruh unit kerja telah mengikuti sesi sosialisasi dan menyerahkan checklist kepatuhan terbaru.",
+                            progresRealisasi: 100,
+                            biayaRealisasi: "Rp 7.200.000",
+                            tanggalRealisasi: "2026-03-19 15:30",
+                            evidence: { namaFile: "BA_Sosialisasi_Checklist_Kepatuhan.pdf", url: "#" },
+                            catatan: "Pelaksanaan selesai tepat waktu sesuai jadwal dan anggaran lebih efisien dari rencana.",
+                            catatanMitigasi: "Sosialisasi telah selesai dilaksanakan."
+                        }
+                    },
+                    {
+                        nomor: 2,
+                        judulMitigasi: "Pengingat Otomatis Jadwal Pelaporan Regulator",
+                        deskripsiMitigasiRisiko: "Implementasi pengingat otomatis (auto-reminder) H-7 dan H-3 jadwal pelaporan regulator.",
+                        status: "Berjalan",
+                        penyebabRisiko: "Monitoring jadwal pelaporan masih dilakukan secara manual menggunakan spreadsheet terpisah",
+                        biayaMitigasi: "Rp 12.000.000",
+                        glAccountSap: "52110405 - Beban Pengembangan Sistem & Kontrol",
+                        picMitigasi: "Rina Kusuma Wardhani (19920415008 • Divisi Kepatuhan & Tata Kelola)",
+                        rencanaOutputRealisasi: "Notifikasi reminder aktif pada portal e-Compliance & log uji coba sistem",
+                        tanggalWaktuRealisasi: "2026-04-10 10:00",
+                        dokumenBiayaMitigasi: { namaFile: "RAB_Reminder_Pelaporan_2026.pdf", url: "#" },
+                        realisasi: {
+                            realisasiMitigasi: "Konfigurasi notifikasi H-7 dan H-3 telah berjalan pada lingkungan staging dan sedang dalam uji coba unit.",
+                            progresRealisasi: 70,
+                            biayaRealisasi: "Rp 8.000.000",
+                            tanggalRealisasi: "2026-04-02 11:15",
+                            evidence: { namaFile: "Log_UAT_Auto_Reminder.xlsx", url: "#" },
+                            catatan: "Menunggu penyelesaian penyesuaian template email notifikasi untuk pelaporan insidental.",
+                            catatanMitigasi: "Dalam tahap konfigurasi dan uji coba sistem."
+                        }
+                    },
+                    {
+                        nomor: 3,
+                        judulMitigasi: "Pre-Submission Review Kelengkapan Dokumen Final",
+                        deskripsiMitigasiRisiko: "Evaluasi kepatuhan kelengkapan dokumen sebelum pengiriman final ke regulator.",
+                        status: "Belum dilaksanakan",
+                        penyebabRisiko: "Pengecekan lintas bagian masih dilakukan pada hari terakhir jatuh tempo",
+                        biayaMitigasi: "Rp 3.500.000",
+                        glAccountSap: "52110401 - Beban Kepatuhan & Pengendalian",
+                        picMitigasi: "Andi Wijaya (19950218011 • Divisi Kepatuhan & Tata Kelola)",
+                        rencanaOutputRealisasi: "Formulir pre-submission review & log persetujuan kepala divisi",
+                        tanggalWaktuRealisasi: "2026-04-25 09:00",
+                        dokumenBiayaMitigasi: null,
+                        realisasi: {
+                            realisasiMitigasi: "Evaluasi kelengkapan dokumen pre-submission dilakukan bersama PIC unit terkait.",
+                            progresRealisasi: 50,
+                            biayaRealisasi: "Rp 1.750.000",
+                            tanggalRealisasi: "2026-04-20 10:00",
+                            evidence: { namaFile: "Checklist_Pre_Submission.pdf", url: "#" },
+                            catatan: "Persiapan checklist review sebelum tenggat pelaporan.",
+                            catatanMitigasi: "Akan mulai dilaksanakan setelah alur reminder otomatis pada Mitigasi #2 selesai divalidasi."
+                        }
+                    }
+                ]
+            },
+            {
+                id: "RSK-2",
+                kode: "RSK-KP-2026-104",
+                judul: "Ketidaksesuaian Dokumen Bukti Kepatuhan Unit",
+                tahunPeriode: "2026 - Triwulan II",
+                unit: "Unit Quality Assurance Kepatuhan",
+                tingkatRisiko: "Sedang (Medium)",
+                mitigasiList: [
+                    {
+                        nomor: 1,
+                        judulMitigasi: "Rekonsiliasi Bulanan Dokumen Bukti Dukung Unit",
+                        deskripsiMitigasiRisiko: "Rekonsiliasi dokumen bukti dukung (evidence) sub-indikator setiap akhir bulan oleh koordinator unit.",
+                        status: "Berjalan",
+                        penyebabRisiko: "Standar format dokumen bukti pemenuhan kewajiban regulasi belum seragam antar unit kerja",
+                        biayaMitigasi: "Rp 4.250.000",
+                        glAccountSap: "52110401 - Beban Kepatuhan & Pengendalian",
+                        picMitigasi: "Siti Nurhaliza (19940911014 • Unit Quality Assurance Kepatuhan)",
+                        rencanaOutputRealisasi: "Matriks kelengkapan evidence bulanan & laporan hasil verifikasi dokumen",
+                        tanggalWaktuRealisasi: "2026-05-15 16:00",
+                        dokumenBiayaMitigasi: null,
+                        realisasi: {
+                            realisasiMitigasi: "Rekonsiliasi bulan berjalan telah dilakukan untuk 8 dari 12 unit kerja prioritas.",
+                            progresRealisasi: 65,
+                            biayaRealisasi: "Rp 2.500.000",
+                            tanggalRealisasi: "2026-05-05 13:45",
+                            evidence: { namaFile: "Rekap_Rekonsiliasi_Evidence_Mei.pdf", url: "#" },
+                            catatan: "4 unit kerja lainnya dijadwalkan rekonsiliasi pada minggu kedua.",
+                            catatanMitigasi: "Sedang berjalan bertahap per unit kerja."
+                        }
+                    }
+                ]
+            },
+            {
+                id: "RSK-3",
+                kode: "RSK-KP-2026-209",
+                judul: "Kelemahan Pembatasan Akses Data & Dokumen Sensitif",
+                tahunPeriode: "2026 - Triwulan II",
+                unit: "Divisi Manajemen Risiko & IT Security",
+                tingkatRisiko: "Sangat Tinggi (Very High)",
+                mitigasiList: [
+                    {
+                        nomor: 1,
+                        judulMitigasi: "Audit Hak Akses Berbasis Peran & Enkripsi Repositori",
+                        deskripsiMitigasiRisiko: "Audit hak akses berbasis peran (role-based access control) dan penerapan enkripsi repositori dokumen.",
+                        status: "Selesai",
+                        penyebabRisiko: "Mutasi pegawai antar divisi belum segera diikuti pencabutan hak akses folder sensitif",
+                        biayaMitigasi: "Rp 18.500.000",
+                        glAccountSap: "52110802 - Beban Keamanan Informasi & PDP",
+                        picMitigasi: "Dewi Anggraini Putri (19891103005 • Divisi Manajemen Risiko & IT Security)",
+                        rencanaOutputRealisasi: "Laporan hasil review user access matrix & berita acara penyesuaian hak akses",
+                        tanggalWaktuRealisasi: "2026-06-05 15:30",
+                        dokumenBiayaMitigasi: { namaFile: "Proposal_Audit_Akses_PDP.pdf", url: "#" },
+                        realisasi: {
+                            realisasiMitigasi: "Seluruh user access matrix telah diaudit dan hak akses lama pada folder sensitif telah dicabut.",
+                            progresRealisasi: 100,
+                            biayaRealisasi: "Rp 18.500.000",
+                            tanggalRealisasi: "2026-06-04 16:20",
+                            evidence: { namaFile: "BA_Review_RBAC_dan_Enkripsi.pdf", url: "#" },
+                            catatan: "Seluruh rekomendasi audit akses telah diterapkan dan diverifikasi.",
+                            catatanMitigasi: "Audit akses dan pencabutan hak akses lama telah selesai."
+                        }
+                    }
+                ]
+            }
+        ];
+
+        // State aktif untuk popup realisasi
+        let activeModalContext = {
+            risikoId: null,
+            mitigasiNomor: null
+        };
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatJudulDeskripsiMitigasi(item) {
+            const judul = (item.judulMitigasi || "").trim();
+            const deskripsi = (item.deskripsiMitigasiRisiko || "").trim();
+            if (judul && deskripsi && judul.toLowerCase() !== deskripsi.toLowerCase()) {
+                return `${judul} — ${deskripsi}`;
+            }
+            return judul || deskripsi || "-";
+        }
+
+        function getTingkatRisikoStyle(tingkat) {
+            const val = (tingkat || "").toLowerCase();
+            if (val.includes("sangat tinggi") || val.includes("very high")) {
+                return {
+                    badgeClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30",
+                    label: "VERY HIGH"
+                };
+            }
+            if (val.includes("tinggi") || val.includes("high")) {
+                return {
+                    badgeClass: "bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30",
+                    label: "HIGH"
+                };
+            }
+            if (val.includes("sedang") || val.includes("medium")) {
+                return {
+                    badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
+                    label: "MEDIUM"
+                };
+            }
+            return {
+                badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30",
+                label: "LOW"
+            };
+        }
+
+        function getMitigasiStatusBadge(status) {
+            const normalized = (status || "").trim();
+            if (normalized === "Selesai") {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">Selesai</span>`;
+            }
+            if (normalized === "Berjalan") {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35">Berjalan</span>`;
+            }
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">Belum dilaksanakan</span>`;
+        }
+
+        function getSelectedRisiko() {
+            const selectedId = document.getElementById("selectedRisikoId").value;
+            return risikoKepatuhanMaster.find(r => r.id === selectedId) || null;
+        }
+
+        // ==================== SEARCHABLE DROPDOWN RISIKO KEPATUHAN ====================
+        function renderRisikoDropdownOptions(keyword = "") {
+            const menu = document.getElementById("risikoDropdownMenu");
+            const q = keyword.trim().toLowerCase();
+
+            const filtered = risikoKepatuhanMaster.filter(r =>
+                !q || r.kode.toLowerCase().includes(q) || r.judul.toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                menu.innerHTML = `
+                    <div class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                        Risiko kepatuhan tidak ditemukan untuk kata kunci "${escapeHtml(keyword)}".
+                    </div>
+                `;
+                return;
+            }
+
+            menu.innerHTML = filtered.map(r => {
+                const style = getTingkatRisikoStyle(r.tingkatRisiko);
+                return `
+                    <button
+                        type="button"
+                        onclick="selectRisikoKepatuhan('${escapeHtml(r.id)}')"
+                        class="w-full text-left px-4 py-3 hover:bg-slate-100 dark:hover:bg-[#1a2235] transition flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                        <div class="min-w-0">
+                            <span class="font-mono font-bold text-blue-600 dark:text-blue-400 text-xs">${escapeHtml(r.kode)}</span>
+                            <span class="text-slate-400 mx-1.5">-</span>
+                            <span class="text-slate-900 dark:text-white font-medium text-xs">${escapeHtml(r.judul)}</span>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${style.badgeClass}">
+                            ${escapeHtml(r.tingkatRisiko)}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function openRisikoDropdown() {
+            const inputVal = document.getElementById("risikoSearchInput").value;
+            const selectedId = document.getElementById("selectedRisikoId").value;
+            renderRisikoDropdownOptions(selectedId ? "" : inputVal);
+            document.getElementById("risikoDropdownMenu").classList.remove("hidden");
+        }
+
+        function toggleRisikoDropdown() {
+            const menu = document.getElementById("risikoDropdownMenu");
+            if (menu.classList.contains("hidden")) {
+                openRisikoDropdown();
+            } else {
+                menu.classList.add("hidden");
+            }
+        }
+
+        function filterRisikoDropdown() {
+            document.getElementById("selectedRisikoId").value = "";
+            document.getElementById("headerTahunPeriode").textContent = "-";
+            document.getElementById("headerUnitRisiko").textContent = "-";
+            const inputVal = document.getElementById("risikoSearchInput").value;
+            renderRisikoDropdownOptions(inputVal);
+            document.getElementById("risikoDropdownMenu").classList.remove("hidden");
+        }
+
+        function selectRisikoKepatuhan(risikoId) {
+            const risiko = risikoKepatuhanMaster.find(r => r.id === risikoId);
+            if (!risiko) return;
+
+            document.getElementById("selectedRisikoId").value = risiko.id;
+            document.getElementById("risikoSearchInput").value = `${risiko.kode} - ${risiko.judul}`;
+            document.getElementById("risikoDropdownMenu").classList.add("hidden");
+
+            // Update 2 Card di kanan Header Container (Tahun - Periode dan Unit)
+            document.getElementById("headerTahunPeriode").textContent = risiko.tahunPeriode || "-";
+            document.getElementById("headerUnitRisiko").textContent = risiko.unit || "-";
+
+            // Otomatis isi Tingkat Risiko Sumber (Read Only)
+            const tingkatInput = document.getElementById("tingkatRisikoSumber");
+            const tingkatBadge = document.getElementById("tingkatRisikoBadge");
+            const style = getTingkatRisikoStyle(risiko.tingkatRisiko);
+
+            tingkatInput.value = risiko.tingkatRisiko;
+            tingkatBadge.textContent = style.label;
+            tingkatBadge.className = `absolute right-3 top-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${style.badgeClass}`;
+
+            // Render daftar Rencana Mitigasi di Container 3
+            renderMitigasiCards(risiko.mitigasiList);
+        }
+
+        // ==================== CONTAINER 3: RENDER CARD RENCANA MITIGASI & REALISASI ====================
+        function renderRealisasiSection(item) {
+            const status = (item.status || "Belum dilaksanakan").trim();
+            const realisasi = item.realisasi || {};
+            const isBelum = status === "Belum dilaksanakan";
+            const realisasiIcon = isBelum ? "fa-solid fa-clock" : "fa-solid fa-circle-check";
+
+            const headerRealisasiHtml = `
+                <div class="flex items-center space-x-2 text-amber-700 dark:text-amber-400">
+                    <i class="${realisasiIcon} text-xs"></i>
+                    <span class="text-[11px] font-bold uppercase tracking-wider">
+                        Realisasi Mitigasi
+                    </span>
+                </div>
+            `;
+
+            if (isBelum) {
+                return `
+                    <div class="space-y-3 text-xs">
+                        ${headerRealisasiHtml}
+                        <div>
+                            <span class="block text-[11px] text-amber-600/90 dark:text-amber-400/80">Catatan Mitigasi</span>
+                            <p class="font-semibold text-emerald-800 dark:text-emerald-200 mt-0.5 leading-relaxed">
+                                ${escapeHtml(realisasi.catatanMitigasi || "-")}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const isSelesai = status === "Selesai";
+            const rawProgress = Number(realisasi.progresRealisasi);
+            // Untuk status "Berjalan" progres selalu < 100%, sedangkan "Selesai" 100%
+            const progressValue = isSelesai
+                ? 100
+                : Math.min(99, Math.max(1, Number.isFinite(rawProgress) ? rawProgress : 50));
+
+            const evidenceHtml = realisasi.evidence && realisasi.evidence.namaFile
+                ? `<a href="${escapeHtml(realisasi.evidence.url || "#")}" class="text-teal-700 dark:text-teal-300 hover:underline font-semibold inline-flex items-center space-x-1.5">
+                       <i class="fa-solid fa-paperclip text-xs"></i>
+                       <span>${escapeHtml(realisasi.evidence.namaFile)}</span>
+                   </a>`
+                : `<span class="text-emerald-700/80 dark:text-emerald-300/80 font-medium">Belum ada evidence</span>`;
+
+            return `
+                <div class="space-y-4 text-xs">
+                    ${headerRealisasiHtml}
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4">
+                        <div class="md:col-span-2">
+                            <span class="block text-[11px] text-amber-600/90 dark:text-amber-400/80">Realisasi Mitigasi</span>
+                            <p class="font-semibold text-emerald-800 dark:text-emerald-200 mt-0.5 leading-relaxed">
+                                ${escapeHtml(realisasi.realisasiMitigasi || "-")}
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="block text-[11px] text-amber-600/90 dark:text-amber-400/80">Progres Realisasi</span>
+                            <div class="mt-1 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-teal-700 dark:text-teal-300">
+                                        ${progressValue}%
+                                    </span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                    <div
+                                        class="h-full rounded-full ${isSelesai ? "bg-emerald-500" : "bg-teal-400"}"
+                                        style="width: ${progressValue}%;"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="block text-[11px] text-amber-600/90 dark:text-amber-400/80">Biaya Realisasi</span>
+                            <p class="font-bold text-teal-700 dark:text-teal-300 mt-0.5">
+                                ${escapeHtml(realisasi.biayaRealisasi || "-")}
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="block text-[11px] text-amber-600/90 dark:text-amber-400/80">Tanggal Realisasi</span>
+                            <p class="font-mono font-semibold text-emerald-800 dark:text-emerald-200 mt-0.5">
+                                ${escapeHtml(realisasi.tanggalRealisasi || "-")}
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="block text-[11px] text-amber-600/90 dark:text-amber-400/80">Evidence</span>
+                            <div class="mt-0.5">${evidenceHtml}</div>
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <span class="block text-[11px] text-amber-600/90 dark:text-amber-400/80">Catatan</span>
+                            <p class="font-semibold text-emerald-800 dark:text-emerald-200 mt-0.5 leading-relaxed">
+                                ${escapeHtml(realisasi.catatan || "-")}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMitigasiCards(mitigasiList) {
+            const container = document.getElementById("mitigasiListContainer");
+            const countBadge = document.getElementById("mitigasiCountBadge");
+
+            countBadge.textContent = `${mitigasiList.length} Rencana Mitigasi`;
+
+            if (!mitigasiList || mitigasiList.length === 0) {
+                container.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#101624]/60 p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                        Belum ada rencana mitigasi yang tercatat untuk risiko kepatuhan ini.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = mitigasiList.map(item => {
+                const dokumenHtml = item.dokumenBiayaMitigasi
+                    ? `<a href="${escapeHtml(item.dokumenBiayaMitigasi.url)}" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold inline-flex items-center space-x-1.5">
+                           <i class="fa-solid fa-file-pdf text-xs"></i>
+                           <span>${escapeHtml(item.dokumenBiayaMitigasi.namaFile)}</span>
+                       </a>`
+                    : `<span class="text-slate-500 dark:text-slate-400 font-medium">Belum ada file</span>`;
+
+                const judulDeskripsiLabel = formatJudulDeskripsiMitigasi(item);
+
+                return `
+                    <div class="rounded-xl bg-slate-50 dark:bg-[#0e1320] border border-slate-200 dark:border-slate-800/90 p-5 shadow-sm space-y-4">
+                        <!-- Header Card: Nomor Mitigasi, Judul Mitigasi / Deskripsi Mitigasi Risiko, Status & Tombol Realisasi -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200 dark:border-slate-800/80">
+                            <div class="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
+                                <span class="shrink-0 inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35">
+                                    Mitigasi #${escapeHtml(item.nomor)}
+                                </span>
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                                    ${escapeHtml(judulDeskripsiLabel)}
+                                </h4>
+                                ${getMitigasiStatusBadge(item.status)}
+                            </div>
+
+                            <button
+                                type="button"
+                                onclick="openRealisasiModal(${escapeHtml(item.nomor)})"
+                                class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition inline-flex items-center space-x-1.5 cursor-pointer"
+                            >
+                                <i class="fa-solid fa-clipboard-check text-xs"></i>
+                                <span>Realisasi</span>
+                            </button>
+                        </div>
+
+                        <!-- Bagian 1 Card: Rencana Mitigasi -->
+                        <div class="space-y-3 text-xs">
+                            <div class="flex items-center space-x-2 text-blue-700 dark:text-blue-400">
+                                <i class="fa-solid fa-clipboard-list text-xs"></i>
+                                <span class="text-[11px] font-bold uppercase tracking-wider">
+                                    Rencana Mitigasi
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4">
+                                <div>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Penyebab Risiko</span>
+                                    <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5 leading-relaxed">
+                                        ${escapeHtml(item.penyebabRisiko)}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Biaya Mitigasi</span>
+                                    <p class="font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">
+                                        ${escapeHtml(item.biayaMitigasi)}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">GL Account SAP</span>
+                                    <p class="font-mono font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                                        ${escapeHtml(item.glAccountSap)}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">PIC Mitigasi</span>
+                                    <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                                        ${escapeHtml(item.picMitigasi)}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Rencana Output Realisasi</span>
+                                    <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5 leading-relaxed">
+                                        ${escapeHtml(item.rencanaOutputRealisasi)}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Tanggal Waktu Realisasi</span>
+                                    <p class="font-mono font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                                        ${escapeHtml(item.tanggalWaktuRealisasi)}
+                                    </p>
+                                </div>
+
+                                <div class="md:col-span-3">
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Dokumen Biaya Mitigasi</span>
+                                    <div class="mt-0.5">${dokumenHtml}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pemisah Rencana Mitigasi & Realisasi Mitigasi -->
+                        <hr class="border-slate-200 dark:border-slate-800/90">
+
+                        <!-- Bagian 2 Card: Realisasi Mitigasi (Sesuai Status) -->
+                        ${renderRealisasiSection(item)}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ==================== POPUP REALISASI MITIGASI ====================
+        function openRealisasiModal(mitigasiNomor) {
+            const risiko = getSelectedRisiko();
+            if (!risiko) return;
+
+            const item = risiko.mitigasiList.find(m => Number(m.nomor) === Number(mitigasiNomor));
+            if (!item) return;
+
+            activeModalContext = {
+                risikoId: risiko.id,
+                mitigasiNomor: item.nomor
+            };
+
+            document.getElementById("modalTitle").textContent = `Realisasi Mitigasi #${item.nomor}`;
+            document.getElementById("modalSubtitle").textContent = `${risiko.kode} - ${risiko.judul}`;
+            document.getElementById("modalMitigasiTotalBadge").textContent = `${risiko.mitigasiList.length} Rencana Mitigasi`;
+
+            renderModalRencanaList(risiko.mitigasiList, item.nomor);
+            renderModalDetailRencanaAktif(item);
+
+            const currentStatus = (item.status || "Belum dilaksanakan").trim();
+            const radios = document.querySelectorAll('input[name="modalStatusRealisasi"]');
+            radios.forEach(r => {
+                r.checked = (r.value === currentStatus);
+            });
+
+            renderModalFieldsForStatus(currentStatus, item.realisasi || {});
+
+            document.getElementById("realisasiModal").classList.remove("hidden");
+        }
+
+        function switchModalMitigasiItem(mitigasiNomor) {
+            const risiko = getSelectedRisiko();
+            if (!risiko) return;
+            const item = risiko.mitigasiList.find(m => Number(m.nomor) === Number(mitigasiNomor));
+            if (!item) return;
+
+            activeModalContext.mitigasiNomor = item.nomor;
+            document.getElementById("modalTitle").textContent = `Realisasi Mitigasi #${item.nomor}`;
+            renderModalRencanaList(risiko.mitigasiList, item.nomor);
+            renderModalDetailRencanaAktif(item);
+
+            const currentStatus = (item.status || "Belum dilaksanakan").trim();
+            document.querySelectorAll('input[name="modalStatusRealisasi"]').forEach(r => {
+                r.checked = (r.value === currentStatus);
+            });
+            renderModalFieldsForStatus(currentStatus, item.realisasi || {});
+        }
+
+        function renderModalRencanaList(mitigasiList, activeNomor) {
+            const container = document.getElementById("modalDaftarRencanaMitigasi");
+            container.innerHTML = mitigasiList.map(m => {
+                const isSelected = Number(m.nomor) === Number(activeNomor);
+                const judulDeskripsiLabel = formatJudulDeskripsiMitigasi(m);
+                return `
+                    <button
+                        type="button"
+                        onclick="switchModalMitigasiItem(${escapeHtml(m.nomor)})"
+                        class="w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-3 cursor-pointer ${
+                            isSelected
+                                ? "bg-blue-500/10 border-blue-500/60"
+                                : "bg-slate-50 dark:bg-[#131a29] border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600"
+                        }"
+                    >
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-bold text-blue-700 dark:text-blue-400">Mitigasi #${escapeHtml(m.nomor)}</span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400">• Target: ${escapeHtml(m.tanggalWaktuRealisasi)}</span>
+                            </div>
+                            <p class="font-semibold text-slate-900 dark:text-white leading-snug">
+                                ${escapeHtml(judulDeskripsiLabel)}
+                            </p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                Output rencana: ${escapeHtml(m.rencanaOutputRealisasi)}
+                            </p>
+                        </div>
+                        <div class="shrink-0">
+                            ${getMitigasiStatusBadge(m.status)}
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderModalDetailRencanaAktif(item) {
+            const detailEl = document.getElementById("modalDetailRencanaAktif");
+            const judulDeskripsiLabel = formatJudulDeskripsiMitigasi(item);
+            detailEl.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Mitigasi #${escapeHtml(item.nomor)}
+                        </span>
+                        <p class="font-bold text-slate-900 dark:text-white leading-snug">
+                            ${escapeHtml(judulDeskripsiLabel)}
+                        </p>
+                    </div>
+                    <span class="shrink-0 font-bold text-indigo-700 dark:text-indigo-300">${escapeHtml(item.biayaMitigasi)}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] pt-1 border-t border-slate-200 dark:border-slate-800/80">
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">Penyebab Risiko</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.penyebabRisiko)}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">PIC Mitigasi</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.picMitigasi)}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">GL Account SAP</span>
+                        <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.glAccountSap)}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">Rencana Output Realisasi</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.rencanaOutputRealisasi)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleModalStatusChange(newStatus) {
+            const risiko = getSelectedRisiko();
+            const item = risiko
+                ? risiko.mitigasiList.find(m => Number(m.nomor) === Number(activeModalContext.mitigasiNomor))
+                : null;
+            renderModalFieldsForStatus(newStatus, (item && item.realisasi) || {});
+        }
+
+        function renderModalFieldsForStatus(status, realisasi) {
+            const fieldsContainer = document.getElementById("modalRealisasiFields");
+            const normalized = (status || "Belum dilaksanakan").trim();
+
+            if (normalized === "Belum dilaksanakan") {
+                fieldsContainer.innerHTML = `
+                    <div class="space-y-1.5">
+                        <label for="inputCatatanMitigasi" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Catatan Mitigasi
+                        </label>
+                        <textarea
+                            id="inputCatatanMitigasi"
+                            rows="3"
+                            placeholder="Tuliskan catatan mitigasi untuk status belum dilaksanakan..."
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500"
+                        >${escapeHtml(realisasi.catatanMitigasi || "")}</textarea>
+                    </div>
+                `;
+                return;
+            }
+
+            const isSelesai = normalized === "Selesai";
+            const existingProgress = Number(realisasi.progresRealisasi);
+            const defaultProgress = isSelesai
+                ? 100
+                : (Number.isFinite(existingProgress) && existingProgress >= 1 && existingProgress <= 99 ? existingProgress : 50);
+
+            const evidenceName = (realisasi.evidence && realisasi.evidence.namaFile) || "";
+
+            fieldsContainer.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2 space-y-1.5">
+                        <label for="inputRealisasiMitigasi" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Realisasi Mitigasi
+                        </label>
+                        <textarea
+                            id="inputRealisasiMitigasi"
+                            rows="2"
+                            placeholder="Uraikan realisasi pelaksanaan mitigasi..."
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500"
+                        >${escapeHtml(realisasi.realisasiMitigasi || "")}</textarea>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="inputProgresRealisasi" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Progres Realisasi (%)
+                        </label>
+                        <input
+                            type="number"
+                            id="inputProgresRealisasi"
+                            min="${isSelesai ? 100 : 1}"
+                            max="${isSelesai ? 100 : 99}"
+                            value="${defaultProgress}"
+                            ${isSelesai ? "readonly" : ""}
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2 text-xs font-bold text-teal-700 dark:text-teal-300 ${isSelesai ? "opacity-75 cursor-not-allowed" : ""} focus:outline-none focus:border-amber-500"
+                        >
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="inputBiayaRealisasi" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Biaya Realisasi
+                        </label>
+                        <input
+                            type="text"
+                            id="inputBiayaRealisasi"
+                            value="${escapeHtml(realisasi.biayaRealisasi || "Rp 0")}"
+                            placeholder="Contoh: Rp 5.000.000"
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500"
+                        >
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="inputTanggalRealisasi" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Tanggal Realisasi
+                        </label>
+                        <input
+                            type="text"
+                            id="inputTanggalRealisasi"
+                            value="${escapeHtml(realisasi.tanggalRealisasi || "2026-12-03 12:00")}"
+                            placeholder="YYYY-MM-DD HH:mm"
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2 font-mono text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500"
+                        >
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="inputEvidenceRealisasi" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Nama Dokumen Evidence
+                        </label>
+                        <input
+                            type="text"
+                            id="inputEvidenceRealisasi"
+                            value="${escapeHtml(evidenceName)}"
+                            placeholder="Contoh: Bukti_Pelaksanaan.pdf"
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500"
+                        >
+                    </div>
+
+                    <div class="sm:col-span-2 space-y-1.5">
+                        <label for="inputCatatanRealisasi" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Catatan
+                        </label>
+                        <textarea
+                            id="inputCatatanRealisasi"
+                            rows="2"
+                            placeholder="Catatan tambahan realisasi..."
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-amber-500"
+                        >${escapeHtml(realisasi.catatan || "")}</textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveRealisasiFromModal() {
+            const risiko = getSelectedRisiko();
+            if (!risiko) return;
+
+            const item = risiko.mitigasiList.find(m => Number(m.nomor) === Number(activeModalContext.mitigasiNomor));
+            if (!item) return;
+
+            const checkedRadio = document.querySelector('input[name="modalStatusRealisasi"]:checked');
+            const selectedStatus = checkedRadio ? checkedRadio.value : "Belum dilaksanakan";
+
+            item.status = selectedStatus;
+            item.realisasi = item.realisasi || {};
+
+            if (selectedStatus === "Belum dilaksanakan") {
+                const catatanMitigasiEl = document.getElementById("inputCatatanMitigasi");
+                item.realisasi.catatanMitigasi = catatanMitigasiEl ? catatanMitigasiEl.value.trim() : "-";
+            } else {
+                const realisasiMitigasiEl = document.getElementById("inputRealisasiMitigasi");
+                const progresEl = document.getElementById("inputProgresRealisasi");
+                const biayaEl = document.getElementById("inputBiayaRealisasi");
+                const tanggalEl = document.getElementById("inputTanggalRealisasi");
+                const evidenceEl = document.getElementById("inputEvidenceRealisasi");
+                const catatanEl = document.getElementById("inputCatatanRealisasi");
+
+                const parsedProgress = Number(progresEl ? progresEl.value : 50);
+                item.realisasi.progresRealisasi = selectedStatus === "Selesai"
+                    ? 100
+                    : Math.min(99, Math.max(1, Number.isFinite(parsedProgress) ? parsedProgress : 50));
+
+                item.realisasi.realisasiMitigasi = realisasiMitigasiEl ? realisasiMitigasiEl.value.trim() : "-";
+                item.realisasi.biayaRealisasi = biayaEl ? biayaEl.value.trim() : "-";
+                item.realisasi.tanggalRealisasi = tanggalEl ? tanggalEl.value.trim() : "-";
+                item.realisasi.catatan = catatanEl ? catatanEl.value.trim() : "-";
+
+                const evName = evidenceEl ? evidenceEl.value.trim() : "";
+                item.realisasi.evidence = evName
+                    ? { namaFile: evName, url: (item.realisasi.evidence && item.realisasi.evidence.url) || "#" }
+                    : null;
+            }
+
+            renderMitigasiCards(risiko.mitigasiList);
+            closeRealisasiModal();
+        }
+
+        function closeRealisasiModal() {
+            document.getElementById("realisasiModal").classList.add("hidden");
+        }
+
+        function handleModalBackdropClick(event) {
+            if (event.target && event.target.id === "realisasiModal") {
+                closeRealisasiModal();
+            }
+        }
+
+        // ==================== CONTAINER 4: HANDLER UPLOAD DOKUMEN EVIDENCE ====================
+        function handleEvidenceFileChange(input) {
+            const statusEl = document.getElementById("evidenceFileStatus");
+            const file = input.files && input.files[0];
+
+            if (!file) {
+                statusEl.innerHTML = `
+                    <i class="fa-solid fa-file-arrow-up text-slate-400 dark:text-slate-500 text-sm"></i>
+                    <span>Belum ada dokumen evidence diunggah.</span>
+                `;
+                return;
+            }
+
+            statusEl.innerHTML = `
+                <i class="fa-solid fa-file-circle-check text-emerald-600 dark:text-emerald-400 text-sm"></i>
+                <span class="font-semibold text-slate-900 dark:text-white">${escapeHtml(file.name)}</span>
+            `;
+        }
+
+        // ==================== SIMPAN & AUTO-GENERATE KODE PENGENDALIAN ====================
+        function generateKodePengendalian() {
+            const year = new Date().getFullYear();
+            const randomSeq = String(Math.floor(100 + Math.random() * 900));
+            return `RC-KP-${year}-${randomSeq}`;
+        }
+
+        function handleSaveRiskControl(event) {
+            event.preventDefault();
+
+            const selectedRisikoId = document.getElementById("selectedRisikoId").value;
+            const tindakanPengendalian = (document.getElementById("tindakanPengendalian").value || "").trim();
+            const mekanismeOutput = (document.getElementById("mekanismeOutput").value || "").trim();
+            const kategoriKontrol = document.getElementById("kategoriKontrol").value;
+            const frekuensiPengendalian = document.getElementById("frekuensiPengendalian").value;
+
+            if (!selectedRisikoId || !tindakanPengendalian || !mekanismeOutput || !kategoriKontrol || !frekuensiPengendalian) {
+                showAlert("error", "Harap lengkapi seluruh field wajib bertanda bintang (*) sebelum menyimpan.");
+                return;
+            }
+
+            const kodeOtomatis = generateKodePengendalian();
+            const kodeInput = document.getElementById("kodePengendalian");
+            kodeInput.value = kodeOtomatis;
+            kodeInput.classList.remove("text-slate-600", "dark:text-slate-400");
+            kodeInput.classList.add("font-bold", "text-blue-600", "dark:text-blue-400");
+
+            showAlert("success", `Risk Control berhasil disimpan dengan Kode Pengendalian otomatis: ${kodeOtomatis}`);
+        }
+
+        function showAlert(type, message) {
+            const banner = document.getElementById("alertBanner");
+            const icon = document.getElementById("alertIcon");
+            const text = document.getElementById("alertText");
+
+            banner.classList.remove(
+                "hidden",
+                "bg-emerald-500/10", "border-emerald-500/30", "text-emerald-700", "dark:text-emerald-300",
+                "bg-rose-500/10", "border-rose-500/30", "text-rose-700", "dark:text-rose-300"
+            );
+
+            if (type === "success") {
+                banner.classList.add("bg-emerald-500/10", "border-emerald-500/30", "text-emerald-700", "dark:text-emerald-300");
+                icon.className = "fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-sm";
+            } else {
+                banner.classList.add("bg-rose-500/10", "border-rose-500/30", "text-rose-700", "dark:text-rose-300");
+                icon.className = "fa-solid fa-circle-exclamation text-rose-600 dark:text-rose-400 text-sm";
+            }
+
+            text.textContent = message;
+        }
+
+        function hideAlert() {
+            document.getElementById("alertBanner").classList.add("hidden");
+        }
+
+        // Tutup dropdown risiko kepatuhan jika klik di luar area dropdown
+        document.addEventListener("click", function (event) {
+            const wrapper = document.getElementById("risikoDropdownWrapper");
+            if (wrapper && !wrapper.contains(event.target)) {
+                document.getElementById("risikoDropdownMenu").classList.add("hidden");
+            }
+        });
+    </script>
+</body>
+</html>
