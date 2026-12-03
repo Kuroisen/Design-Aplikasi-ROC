@@ -643,7 +643,7 @@
                                     <span class="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] flex items-center justify-center border border-emerald-500/30">3</span>
                                     <div>
                                         <h4 class="text-sm font-bold text-slate-900 dark:text-white">Mitigasi Risiko</h4>
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Kelola daftar mitigasi risiko (tambah, edit, hapus) melalui popup form lengkap dengan penyebab risiko, biaya, GL Account SAP, PIC, rencana output realisasi, dan dokumen biaya.</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Kelola daftar mitigasi risiko (tambah, edit, hapus) melalui popup form lengkap dengan penyebab risiko, biaya, PIC, rencana output realisasi, dan dokumen biaya.</p>
                                     </div>
                                 </div>
                                 <button
@@ -765,13 +765,15 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label for="mitGlAccount" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            GL Account SAP <span class="text-rose-500">*</span>
+                        <label for="mitBiaya" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            Biaya Mitigasi (Rp)
                         </label>
                         <input
-                            type="text"
-                            id="mitGlAccount"
-                            placeholder="Contoh: 52110401 - Beban Kepatuhan & Pengendalian"
+                            type="number"
+                            id="mitBiaya"
+                            min="0"
+                            step="1000"
+                            placeholder="Contoh: 15000000"
                             class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
                         >
                     </div>
@@ -786,20 +788,6 @@
                             placeholder="Jelaskan tindakan mitigasi risiko yang akan/telah dilakukan..."
                             class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
                         ></textarea>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label for="mitBiaya" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            Biaya Mitigasi (Rp)
-                        </label>
-                        <input
-                            type="number"
-                            id="mitBiaya"
-                            min="0"
-                            step="1000"
-                            placeholder="Contoh: 15000000"
-                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                        >
                     </div>
 
                     <div class="space-y-1.5">
@@ -825,7 +813,7 @@
                         >
                     </div>
 
-                    <div class="space-y-1.5">
+                    <div class="md:col-span-2 space-y-1.5">
                         <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                             Upload Dokumen Biaya Mitigasi
                         </label>
@@ -999,7 +987,6 @@
                     penyebabText: "Pembaruan prosedur internal belum diikuti penyesuaian checklist kepatuhan unit",
                     deskripsi: "Sosialisasi pembaruan checklist kepatuhan dan verifikasi berkala sebelum batas waktu pelaporan.",
                     biaya: 7500000,
-                    glAccount: "52110401 - Beban Kepatuhan & Pengendalian",
                     picNip: "19900723002",
                     tanggalWaktuRealisasi: "2026-03-20T14:00",
                     rencanaOutputRealisasi: "Berita acara sosialisasi & checklist kepatuhan unit yang telah divalidasi",
@@ -1487,7 +1474,6 @@
             populateMitigationCauseOptions("");
             document.getElementById("mitDeskripsi").value = "";
             document.getElementById("mitBiaya").value = "";
-            document.getElementById("mitGlAccount").value = "";
             document.getElementById("mitRencanaOutputRealisasi").value = "";
             document.getElementById("mitTanggalWaktuRealisasi").value = "";
             document.getElementById("mitDocLabel").textContent = "Belum ada dokumen biaya dipilih";
@@ -1511,7 +1497,6 @@
             populateMitigationCauseOptions(target.penyebabText || "");
             document.getElementById("mitDeskripsi").value = target.deskripsi || "";
             document.getElementById("mitBiaya").value = target.biaya !== undefined ? target.biaya : "";
-            document.getElementById("mitGlAccount").value = target.glAccount || "";
             document.getElementById("mitRencanaOutputRealisasi").value = target.rencanaOutputRealisasi || "";
             document.getElementById("mitTanggalWaktuRealisasi").value = target.tanggalWaktuRealisasi || "";
             document.getElementById("mitDocLabel").textContent = tempMitigationDoc
@@ -1546,7 +1531,6 @@
             const penyebabText = (document.getElementById("mitPenyebabSelect")?.value || "").trim();
             const deskripsi = (document.getElementById("mitDeskripsi")?.value || "").trim();
             const biaya = Number(document.getElementById("mitBiaya")?.value || 0);
-            const glAccount = (document.getElementById("mitGlAccount")?.value || "").trim();
             const rencanaOutputRealisasi = (document.getElementById("mitRencanaOutputRealisasi")?.value || "").trim();
             const tanggalWaktuRealisasi = document.getElementById("mitTanggalWaktuRealisasi")?.value || "";
 
@@ -1564,7 +1548,6 @@
                 penyebabText,
                 deskripsi,
                 biaya,
-                glAccount,
                 picNip: tempMitigationPicNip,
                 rencanaOutputRealisasi,
                 tanggalWaktuRealisasi,
@@ -1649,10 +1632,6 @@
                                 <strong class="text-emerald-600 dark:text-emerald-400">${formatRupiah(mit.biaya)}</strong>
                             </div>
                             <div>
-                                <span class="text-slate-500 dark:text-slate-400 block">GL Account SAP</span>
-                                <strong class="font-mono text-slate-800 dark:text-slate-200">${escapeAttr(mit.glAccount || "-")}</strong>
-                            </div>
-                            <div>
                                 <span class="text-slate-500 dark:text-slate-400 block">PIC Mitigasi</span>
                                 <strong class="text-slate-800 dark:text-slate-200">
                                     ${picEmp ? `${escapeAttr(picEmp.nama)} (${escapeAttr(picEmp.nip)} • ${escapeAttr(picEmp.unit)})` : "-"}
@@ -1666,7 +1645,7 @@
                                 <span class="text-slate-500 dark:text-slate-400 block">Tanggal Waktu Realisasi</span>
                                 <strong class="text-slate-800 dark:text-slate-200">${escapeAttr(mit.tanggalWaktuRealisasi ? mit.tanggalWaktuRealisasi.replace("T", " ") : "-")}</strong>
                             </div>
-                            <div class="md:col-span-3">
+                            <div>
                                 <span class="text-slate-500 dark:text-slate-400 block">Dokumen Biaya Mitigasi</span>
                                 <strong class="text-blue-600 dark:text-blue-400">
                                     ${mit.dokumenBiaya ? `${escapeAttr(mit.dokumenBiaya.name)} (${escapeAttr(mit.dokumenBiaya.size)})` : "Belum ada file"}

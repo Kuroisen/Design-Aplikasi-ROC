@@ -616,7 +616,6 @@
                         status: "Selesai",
                         penyebabRisiko: "Pembaruan prosedur internal belum diikuti penyesuaian checklist kepatuhan unit",
                         biayaMitigasi: "Rp 7.500.000",
-                        glAccountSap: "52110401 - Beban Kepatuhan & Pengendalian",
                         picMitigasi: "Budi Santoso Pratama (19900723002 • Divisi Kepatuhan & Tata Kelola)",
                         rencanaOutputRealisasi: "Berita acara sosialisasi & checklist kepatuhan unit yang telah divalidasi",
                         tanggalWaktuRealisasi: "2026-03-20 14:00",
@@ -638,7 +637,6 @@
                         status: "Berjalan",
                         penyebabRisiko: "Monitoring jadwal pelaporan masih dilakukan secara manual menggunakan spreadsheet terpisah",
                         biayaMitigasi: "Rp 12.000.000",
-                        glAccountSap: "52110405 - Beban Pengembangan Sistem & Kontrol",
                         picMitigasi: "Rina Kusuma Wardhani (19920415008 • Divisi Kepatuhan & Tata Kelola)",
                         rencanaOutputRealisasi: "Notifikasi reminder aktif pada portal e-Compliance & log uji coba sistem",
                         tanggalWaktuRealisasi: "2026-04-10 10:00",
@@ -660,7 +658,6 @@
                         status: "Belum dilaksanakan",
                         penyebabRisiko: "Pengecekan lintas bagian masih dilakukan pada hari terakhir jatuh tempo",
                         biayaMitigasi: "Rp 3.500.000",
-                        glAccountSap: "52110401 - Beban Kepatuhan & Pengendalian",
                         picMitigasi: "Andi Wijaya (19950218011 • Divisi Kepatuhan & Tata Kelola)",
                         rencanaOutputRealisasi: "Formulir pre-submission review & log persetujuan kepala divisi",
                         tanggalWaktuRealisasi: "2026-04-25 09:00",
@@ -692,7 +689,6 @@
                         status: "Berjalan",
                         penyebabRisiko: "Standar format dokumen bukti pemenuhan kewajiban regulasi belum seragam antar unit kerja",
                         biayaMitigasi: "Rp 4.250.000",
-                        glAccountSap: "52110401 - Beban Kepatuhan & Pengendalian",
                         picMitigasi: "Siti Nurhaliza (19940911014 • Unit Quality Assurance Kepatuhan)",
                         rencanaOutputRealisasi: "Matriks kelengkapan evidence bulanan & laporan hasil verifikasi dokumen",
                         tanggalWaktuRealisasi: "2026-05-15 16:00",
@@ -724,7 +720,6 @@
                         status: "Selesai",
                         penyebabRisiko: "Mutasi pegawai antar divisi belum segera diikuti pencabutan hak akses folder sensitif",
                         biayaMitigasi: "Rp 18.500.000",
-                        glAccountSap: "52110802 - Beban Keamanan Informasi & PDP",
                         picMitigasi: "Dewi Anggraini Putri (19891103005 • Divisi Manajemen Risiko & IT Security)",
                         rencanaOutputRealisasi: "Laporan hasil review user access matrix & berita acara penyesuaian hak akses",
                         tanggalWaktuRealisasi: "2026-06-05 15:30",
@@ -1075,13 +1070,6 @@
                                 </div>
 
                                 <div>
-                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">GL Account SAP</span>
-                                    <p class="font-mono font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
-                                        ${escapeHtml(item.glAccountSap)}
-                                    </p>
-                                </div>
-
-                                <div>
                                     <span class="block text-[11px] text-slate-500 dark:text-slate-400">PIC Mitigasi</span>
                                     <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
                                         ${escapeHtml(item.picMitigasi)}
@@ -1102,7 +1090,7 @@
                                     </p>
                                 </div>
 
-                                <div class="md:col-span-3">
+                                <div>
                                     <span class="block text-[11px] text-slate-500 dark:text-slate-400">Dokumen Biaya Mitigasi</span>
                                     <div class="mt-0.5">${dokumenHtml}</div>
                                 </div>
@@ -1227,11 +1215,7 @@
                         <span class="text-slate-500 dark:text-slate-400 block">PIC Mitigasi</span>
                         <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.picMitigasi)}</span>
                     </div>
-                    <div>
-                        <span class="text-slate-500 dark:text-slate-400 block">GL Account SAP</span>
-                        <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.glAccountSap)}</span>
-                    </div>
-                    <div>
+                    <div class="sm:col-span-2">
                         <span class="text-slate-500 dark:text-slate-400 block">Rencana Output Realisasi</span>
                         <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.rencanaOutputRealisasi)}</span>
                     </div>
