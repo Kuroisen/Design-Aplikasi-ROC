@@ -362,7 +362,7 @@
                                     <span>Pengelolaan Risiko Kepatuhan</span>
                                 </h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                    Lengkapi tahapan mulai dari konteks kepatuhan, identifikasi, mitigasi, integrasi risk register, hingga dokumen evidance.
+                                    Lengkapi tahapan mulai dari konteks kepatuhan, identifikasi &amp; heat map risiko, mitigasi, hingga dokumen evidance.
                                 </p>
                             </div>
                         </div>
@@ -475,7 +475,7 @@
                                     <span class="w-6 h-6 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] flex items-center justify-center border border-indigo-500/30">2</span>
                                     <h4 class="text-sm font-bold text-slate-900 dark:text-white">Identifikasi Risiko</h4>
                                 </div>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Pemetaan risiko kepatuhan, penyebab, dampak, PIC owner, dan skenario</span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Pemetaan risiko kepatuhan, penyebab, dampak, heat map risiko, PIC owner, dan skenario</span>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -547,6 +547,54 @@
                                     ></textarea>
                                 </div>
 
+                                <!-- Baris 1: Level Kemungkinan (1-5) -->
+                                <div class="md:col-span-2 space-y-1.5">
+                                    <label for="c2LevelKemungkinan" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                                        Level Kemungkinan <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        id="c2LevelKemungkinan"
+                                        onchange="handleHeatMapSelectionChange()"
+                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
+                                    >
+                                        <option value="">-- Pilih Level Kemungkinan (1-5) --</option>
+                                        <option value="1">1 - Sangat Rendah</option>
+                                        <option value="2">2 - Rendah</option>
+                                        <option value="3">3 - Sedang</option>
+                                        <option value="4">4 - Tinggi</option>
+                                        <option value="5">5 - Sangat Tinggi</option>
+                                    </select>
+                                </div>
+
+                                <!-- Baris 2: Level Dampak (1-5) -->
+                                <div class="md:col-span-2 space-y-1.5">
+                                    <label for="c2LevelDampak" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                                        Level Dampak <span class="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        id="c2LevelDampak"
+                                        onchange="handleHeatMapSelectionChange()"
+                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
+                                    >
+                                        <option value="">-- Pilih Level Dampak (1-5) --</option>
+                                        <option value="1">1 - Tidak Signifikan</option>
+                                        <option value="2">2 - Minor</option>
+                                        <option value="3">3 - Moderat</option>
+                                        <option value="4">4 - Signifikan</option>
+                                        <option value="5">5 - Sangat Signifikan</option>
+                                    </select>
+                                </div>
+
+                                <!-- Baris 3: Label Level Risiko di bawah Level Dampak, dengan nilai level di bawah label -->
+                                <div class="md:col-span-2 space-y-1.5">
+                                    <span class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                                        Level Risiko
+                                    </span>
+                                    <div id="c2LevelRisikoRow" class="w-full rounded-lg px-3.5 py-2.5 transition-colors duration-200">
+                                        <div id="c2LevelRisikoText" class="text-xs font-bold"></div>
+                                    </div>
+                                </div>
+
                                 <!-- Sasaran / Objek Terkait - Berada di Bawah Dampak Potensial (Full Kiri Kanan) -->
                                 <div class="md:col-span-2 space-y-1.5">
                                     <label for="c2SasaranObjek" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
@@ -612,107 +660,11 @@
                             <div id="mitigationListContainer" class="space-y-3"></div>
                         </div>
 
-                        <!-- ==================== CONTAINER 4: INTEGRASI & MIRRORRING KE RISK REGISTER ==================== -->
-                        <div id="riskContainer4" class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-5 text-xs">
+                        <!-- ==================== CONTAINER 4: DOKUMEN PENDUKUNG RISIKO ==================== -->
+                        <div id="riskContainer4" class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-4 text-xs">
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
                                 <div class="flex items-center space-x-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400 font-bold text-[11px] flex items-center justify-center border border-purple-500/30">4</span>
-                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Integrasi &amp; Mirrorring ke Risk Register</h4>
-                                </div>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Penautan mirror risk register, tingkat risiko, status sinkronisasi &amp; siklus</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <!-- Mirror Risk Register (1 Baris Full Kiri Kanan, Klik Field / Search Membuka Popup Fullscreen) -->
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="c4MirrorRiskRegister" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Mirror Risk Register
-                                    </label>
-                                    <div class="flex items-stretch space-x-2">
-                                        <input
-                                            type="text"
-                                            id="c4MirrorRiskRegister"
-                                            readonly
-                                            onclick="openMirrorRegisterModal()"
-                                            placeholder="Klik untuk mencari dan memilih kode/judul Risk Register..."
-                                            class="flex-1 bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 hover:border-purple-500 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500 transition cursor-pointer"
-                                        >
-                                        <button
-                                            type="button"
-                                            id="c4ClearMirrorBtn"
-                                            onclick="clearMirrorRegisterSelection()"
-                                            title="Hapus pilihan Mirror Risk Register"
-                                            class="hidden px-3 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-rose-500/20 text-slate-600 dark:text-slate-300 hover:text-rose-500 rounded-lg text-xs font-medium transition inline-flex items-center justify-center shrink-0 cursor-pointer"
-                                        >
-                                            <i class="fa-solid fa-xmark"></i>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onclick="openMirrorRegisterModal()"
-                                            title="Cari Mirror Risk Register"
-                                            aria-label="Cari Mirror Risk Register"
-                                            class="px-3.5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-semibold transition inline-flex items-center justify-center shrink-0 cursor-pointer"
-                                        >
-                                            <i class="fa-solid fa-magnifying-glass"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- Tingkat Risiko (Dropdown) -->
-                                <div class="space-y-1.5">
-                                    <label for="c4TingkatRisiko" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Tingkat Risiko <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c4TingkatRisiko"
-                                        onchange="riskState.integrasi.tingkatRisiko = this.value"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-purple-500 transition"
-                                    >
-                                        <option value="High">High</option>
-                                        <option value="Medium to High">Medium to High</option>
-                                        <option value="Medium" selected>Medium</option>
-                                        <option value="low to medium">low to medium</option>
-                                        <option value="low">low</option>
-                                    </select>
-                                </div>
-
-                                <!-- Status Singkronisasi & Siklus (Dropdown) -->
-                                <div class="space-y-1.5">
-                                    <label for="c4StatusSyncSiklus" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Status Singkronisasi &amp; Siklus <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c4StatusSyncSiklus"
-                                        onchange="riskState.integrasi.statusSyncSiklus = this.value"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-purple-500 transition"
-                                    >
-                                        <option value="Belum Tersinkronisasi - Siklus Q1">Belum Tersinkronisasi - Siklus Q1</option>
-                                        <option value="Menunggu Mirrorring - Siklus Q1">Menunggu Mirrorring - Siklus Q1</option>
-                                        <option value="Tersinkronisasi - Siklus Aktif">Tersinkronisasi - Siklus Aktif</option>
-                                        <option value="Perlu Review Ulang - Siklus Berikutnya">Perlu Review Ulang - Siklus Berikutnya</option>
-                                    </select>
-                                </div>
-
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="c4CatatanIdentifikasi" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Catatan Identifikasi
-                                    </label>
-                                    <textarea
-                                        id="c4CatatanIdentifikasi"
-                                        rows="2"
-                                        oninput="riskState.integrasi.catatanIdentifikasi = this.value"
-                                        placeholder="Tambahkan catatan integrasi / mirrorring ke Risk Register..."
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
-                                    ></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ==================== CONTAINER 5: DOKUMEN PENDUKUNG RISIKO ==================== -->
-                        <div id="riskContainer5" class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-4 text-xs">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-[11px] flex items-center justify-center border border-rose-500/30">5</span>
+                                    <span class="w-6 h-6 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-[11px] flex items-center justify-center border border-rose-500/30">4</span>
                                     <h4 class="text-sm font-bold text-slate-900 dark:text-white">Dokumen Pendukung Risiko</h4>
                                 </div>
                                 <span class="text-[11px] text-slate-500 dark:text-slate-400">Unggah dokumen evidance pendukung risiko kepatuhan</span>
@@ -927,180 +879,6 @@
         </div>
     </div>
 
-    <!-- ==================== POPUP FULLSCREEN MIRROR RISK REGISTER ==================== -->
-    <div
-        id="mirrorRegisterFullscreenModal"
-        class="hidden fixed inset-0 z-50 bg-white dark:bg-[#0b0f19] flex flex-col w-screen h-screen overflow-hidden text-xs"
-    >
-        <!-- Header Fullscreen Popup -->
-        <div class="shrink-0 flex items-center justify-between px-6 sm:px-8 py-4 bg-slate-50 dark:bg-[#131a29] border-b border-slate-200 dark:border-slate-800">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center justify-center">
-                    <i class="fa-solid fa-table-list text-sm"></i>
-                </div>
-                <div>
-                    <h4 class="text-base font-bold text-slate-900 dark:text-white">Pilih Mirror Risk Register</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
-                        Cari berdasarkan kode risiko, kategori risiko, atau deskripsi risiko lalu klik tombol <strong class="text-purple-600 dark:text-purple-400">Choose</strong>.
-                    </p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-2.5">
-                <button
-                    type="button"
-                    onclick="openAddRiskEventFullscreenModal()"
-                    class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-sm inline-flex items-center space-x-1.5 cursor-pointer"
-                >
-                    <i class="fa-solid fa-plus text-[11px]"></i>
-                    <span>Tambah Peristiwa Risiko</span>
-                </button>
-                <button
-                    type="button"
-                    onclick="closeMirrorRegisterModal()"
-                    class="px-3.5 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition inline-flex items-center space-x-1.5 cursor-pointer"
-                >
-                    <i class="fa-solid fa-xmark"></i>
-                    <span>Tutup</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Bar Pencarian Fullscreen Popup -->
-        <div class="shrink-0 px-6 sm:px-8 py-4 bg-white dark:bg-[#0f1422] border-b border-slate-200 dark:border-slate-800">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="relative flex-1 max-w-2xl">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-                    <input
-                        type="text"
-                        id="mirrorModalSearchInput"
-                        oninput="renderMirrorRegisterTable()"
-                        placeholder="Cari Kode Risiko, Kategori Risiko, atau Deskripsi Risiko..."
-                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg pl-9 pr-4 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
-                    >
-                </div>
-                <span id="mirrorModalCountBadge" class="text-xs text-slate-500 dark:text-slate-400">
-                    Menampilkan 0 data Risk Register
-                </span>
-            </div>
-        </div>
-
-        <!-- Tabel Data Mirror Risk Register (Isi Fullscreen Scrollable) -->
-        <div class="flex-1 min-h-0 overflow-auto p-6 sm:p-8 custom-scrollbar">
-            <div class="bg-white dark:bg-[#101624] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-100 dark:bg-[#131a29] border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                            <th class="px-5 py-3.5 w-44">Kode Risiko</th>
-                            <th class="px-5 py-3.5 w-72">Kategori Risiko</th>
-                            <th class="px-5 py-3.5">Deskripsi Risiko</th>
-                            <th class="px-5 py-3.5 w-32 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="mirrorModalTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/80 text-xs">
-                        <!-- Di-render otomatis oleh JavaScript -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== POPUP FULLSCREEN TAMBAH PERISTIWA RISIKO ==================== -->
-    <div
-        id="addRiskEventFullscreenModal"
-        class="hidden fixed inset-0 z-[60] bg-white dark:bg-[#0b0f19] flex flex-col w-screen h-screen overflow-hidden text-xs"
-    >
-        <!-- Header Fullscreen Popup Tambah Peristiwa Risiko -->
-        <div class="shrink-0 flex items-center justify-between px-6 sm:px-8 py-4 bg-slate-50 dark:bg-[#131a29] border-b border-slate-200 dark:border-slate-800">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-                    <i class="fa-solid fa-shield-plus text-sm"></i>
-                </div>
-                <div>
-                    <h4 class="text-base font-bold text-slate-900 dark:text-white">Tambah Peristiwa Risiko</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
-                        Isikan kode risiko, kategori risiko, dan deskripsi risiko untuk ditambahkan ke daftar Mirror Risk Register.
-                    </p>
-                </div>
-            </div>
-            <button
-                type="button"
-                onclick="closeAddRiskEventFullscreenModal()"
-                class="px-3.5 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition inline-flex items-center space-x-1.5 cursor-pointer"
-            >
-                <i class="fa-solid fa-xmark"></i>
-                <span>Tutup</span>
-            </button>
-        </div>
-
-        <!-- Body Fullscreen Form Tambah Peristiwa Risiko (Full Kiri Kanan) -->
-        <div class="flex-1 min-h-0 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
-            <div class="w-full bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm">
-                <div class="space-y-1.5">
-                    <label for="newRiskEventCode" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                        Kode Risiko <span class="text-rose-500">*</span>
-                    </label>
-                    <input
-                        type="text"
-                        id="newRiskEventCode"
-                        placeholder="Contoh: RR-2026-KP-15"
-                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-4 py-2.5 font-mono text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                    >
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="newRiskEventCategory" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                        Kategori Risiko <span class="text-rose-500">*</span>
-                    </label>
-                    <input
-                        type="text"
-                        id="newRiskEventCategory"
-                        list="riskEventCategorySuggestions"
-                        placeholder="Contoh: Risiko Kepatuhan & Pelaporan"
-                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-4 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                    >
-                    <datalist id="riskEventCategorySuggestions">
-                        <option value="Risiko Kepatuhan & Pelaporan"></option>
-                        <option value="Risiko Tata Kelola & Kepatuhan"></option>
-                        <option value="Risiko Keamanan Informasi & PDP"></option>
-                        <option value="Risiko Operasional & Proses Bisnis"></option>
-                        <option value="Risiko Hukum & Sanksi Regulator"></option>
-                    </datalist>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="newRiskEventDescription" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                        Deskripsi Risiko <span class="text-rose-500">*</span>
-                    </label>
-                    <textarea
-                        id="newRiskEventDescription"
-                        rows="5"
-                        placeholder="Tuliskan uraian / deskripsi peristiwa risiko secara jelas..."
-                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-4 py-3 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                    ></textarea>
-                </div>
-            </div>
-        </div>
-
-        <!-- Footer Fullscreen Popup Tambah Peristiwa Risiko -->
-        <div class="shrink-0 flex items-center justify-end space-x-3 px-6 sm:px-8 py-4 bg-slate-50 dark:bg-[#131a29] border-t border-slate-200 dark:border-slate-800">
-            <button
-                type="button"
-                onclick="closeAddRiskEventFullscreenModal()"
-                class="px-4 py-2.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
-            >
-                Batal
-            </button>
-            <button
-                type="button"
-                onclick="saveNewRiskEvent()"
-                class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-lg shadow-emerald-600/20 inline-flex items-center space-x-1.5 cursor-pointer"
-            >
-                <i class="fa-solid fa-floppy-disk text-xs"></i>
-                <span>Simpan</span>
-            </button>
-        </div>
-    </div>
-
     <!-- Panggil Script Sidebar Eksternal -->
     <script src="../sidebar.js"></script>
 
@@ -1194,34 +972,6 @@
             { nip: "19890914005", nama: "Siti Nurhaliza", unit: "Divisi Hukum & Kesekretariatan" }
         ];
 
-        const mirrorRegisterCatalog = [
-            {
-                code: "RR-2026-KP-01",
-                description: "Keterlambatan penyampaian laporan profil risiko dan pelaporan berkala kepada regulator.",
-                category: "Risiko Kepatuhan & Pelaporan"
-            },
-            {
-                code: "RR-2026-KP-04",
-                description: "Ketidaksesuaian kelengkapan dokumen bukti (evidence) kepatuhan pada unit kerja operasional.",
-                category: "Risiko Tata Kelola & Kepatuhan"
-            },
-            {
-                code: "RR-2026-TI-09",
-                description: "Kelemahan pembatasan hak akses dan pengamanan arsip dokumen kepatuhan sensitif.",
-                category: "Risiko Keamanan Informasi & PDP"
-            },
-            {
-                code: "RR-2026-OP-12",
-                description: "Penyimpangan pelaksanaan prosedur operasional standar (SOP) terhadap ketentuan terbaru.",
-                category: "Risiko Operasional & Proses Bisnis"
-            },
-            {
-                code: "RR-2026-HK-07",
-                description: "Potensi sanksi administratif akibat keterlambatan tindak lanjut temuan audit eksternal.",
-                category: "Risiko Hukum & Sanksi Regulator"
-            }
-        ];
-
         const riskState = {
             konteks: {
                 kodeRisiko: "",
@@ -1235,6 +985,10 @@
                     { id: "CAUSE-1", text: "Pembaruan prosedur internal belum diikuti penyesuaian checklist kepatuhan unit" }
                 ],
                 dampakPotensial: "",
+                levelKemungkinan: "",
+                levelDampak: "",
+                skorRisiko: null,
+                levelRisiko: "",
                 picRiskOwnerNip: "",
                 sasaranObjek: "",
                 skenarioCatatan: ""
@@ -1252,12 +1006,6 @@
                     dokumenBiaya: null
                 }
             ],
-            integrasi: {
-                mirrorRiskRegister: "",
-                tingkatRisiko: "Medium",
-                statusSyncSiklus: "Belum Tersinkronisasi - Siklus Q1",
-                catatanIdentifikasi: ""
-            },
             dokumenEvidance: null
         };
 
@@ -1296,6 +1044,109 @@
                 .replace(/'/g, "&#39;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;");
+        }
+
+        /**
+         * Matriks Risk Map (Kemungkinan [1..5] -> Dampak [1..5]):
+         * Baris Kemungkinan 1: [1, 5, 10, 15, 20]
+         * Baris Kemungkinan 2: [2, 6, 11, 16, 21]
+         * Baris Kemungkinan 3: [3, 8, 13, 18, 23]
+         * Baris Kemungkinan 4: [4, 9, 14, 19, 24]
+         * Baris Kemungkinan 5: [7, 12, 17, 22, 25]
+         */
+        const RISK_MAP_MATRIX = {
+            1: { 1: 1, 2: 5,  3: 10, 4: 15, 5: 20 },
+            2: { 1: 2, 2: 6,  3: 11, 4: 16, 5: 21 },
+            3: { 1: 3, 2: 8,  3: 13, 4: 18, 5: 23 },
+            4: { 1: 4, 2: 9,  3: 14, 4: 19, 5: 24 },
+            5: { 1: 7, 2: 12, 3: 17, 4: 22, 5: 25 }
+        };
+
+        function evaluateRiskHeatMap(likelihoodVal, impactVal) {
+            const l = Number(likelihoodVal);
+            const d = Number(impactVal);
+
+            if (!l || !d || !RISK_MAP_MATRIX[l] || !RISK_MAP_MATRIX[l][d]) {
+                return {
+                    score: null,
+                    level: "",
+                    formattedLabel: "",
+                    rowClass: ""
+                };
+            }
+
+            const score = RISK_MAP_MATRIX[l][d];
+
+            if (score >= 20) {
+                const level = "High";
+                return {
+                    score,
+                    level,
+                    formattedLabel: `${level} (${score})`,
+                    rowClass: "bg-red-600/25 text-red-900 dark:text-red-100"
+                };
+            }
+            if (score >= 16) {
+                const level = "Medium to High";
+                return {
+                    score,
+                    level,
+                    formattedLabel: `${level} (${score})`,
+                    rowClass: "bg-amber-500/25 text-amber-950 dark:text-amber-100"
+                };
+            }
+            if (score >= 13) {
+                const level = "Medium";
+                return {
+                    score,
+                    level,
+                    formattedLabel: `${level} (${score})`,
+                    rowClass: "bg-yellow-300/45 text-yellow-950 dark:text-yellow-100"
+                };
+            }
+            if (score >= 6) {
+                const level = "Low to Medium";
+                return {
+                    score,
+                    level,
+                    formattedLabel: `${level} (${score})`,
+                    rowClass: "bg-lime-400/30 text-lime-950 dark:text-lime-100"
+                };
+            }
+            const level = "Low";
+            return {
+                score,
+                level,
+                formattedLabel: `${level} (${score})`,
+                rowClass: "bg-emerald-600/25 text-emerald-950 dark:text-emerald-100"
+            };
+        }
+
+        function handleHeatMapSelectionChange() {
+            const lSelect = document.getElementById("c2LevelKemungkinan");
+            const dSelect = document.getElementById("c2LevelDampak");
+            const rowEl = document.getElementById("c2LevelRisikoRow");
+            const textEl = document.getElementById("c2LevelRisikoText");
+
+            const lVal = lSelect ? lSelect.value : "";
+            const dVal = dSelect ? dSelect.value : "";
+
+            riskState.identifikasi.levelKemungkinan = lVal;
+            riskState.identifikasi.levelDampak = dVal;
+
+            const result = evaluateRiskHeatMap(lVal, dVal);
+            riskState.identifikasi.skorRisiko = result.score;
+            riskState.identifikasi.levelRisiko = result.formattedLabel;
+
+            const baseRowClass = "w-full rounded-lg px-3.5 py-2.5 transition-colors duration-200";
+            if (rowEl) {
+                rowEl.className = result.formattedLabel
+                    ? `${baseRowClass} ${result.rowClass}`
+                    : baseRowClass;
+            }
+            if (textEl) {
+                textEl.textContent = result.formattedLabel || "";
+            }
         }
 
         function initContextLinks() {
@@ -1827,147 +1678,6 @@
             }).join("");
         }
 
-        function openMirrorRegisterModal() {
-            const modal = document.getElementById("mirrorRegisterFullscreenModal");
-            if (!modal) return;
-            modal.classList.remove("hidden");
-
-            const searchInput = document.getElementById("mirrorModalSearchInput");
-            if (searchInput) {
-                searchInput.value = "";
-                setTimeout(() => searchInput.focus(), 50);
-            }
-            renderMirrorRegisterTable();
-        }
-
-        function closeMirrorRegisterModal() {
-            const modal = document.getElementById("mirrorRegisterFullscreenModal");
-            if (modal) modal.classList.add("hidden");
-        }
-
-        function openAddRiskEventFullscreenModal() {
-            const modal = document.getElementById("addRiskEventFullscreenModal");
-            if (!modal) return;
-            document.getElementById("newRiskEventCode").value = "";
-            document.getElementById("newRiskEventCategory").value = "";
-            document.getElementById("newRiskEventDescription").value = "";
-            modal.classList.remove("hidden");
-            setTimeout(() => document.getElementById("newRiskEventCode")?.focus(), 50);
-        }
-
-        function closeAddRiskEventFullscreenModal() {
-            const modal = document.getElementById("addRiskEventFullscreenModal");
-            if (modal) modal.classList.add("hidden");
-        }
-
-        function saveNewRiskEvent() {
-            const code = (document.getElementById("newRiskEventCode")?.value || "").trim();
-            const category = (document.getElementById("newRiskEventCategory")?.value || "").trim();
-            const description = (document.getElementById("newRiskEventDescription")?.value || "").trim();
-
-            if (!code) {
-                showAlert("error", "Silakan isikan Kode Risiko terlebih dahulu.");
-                return;
-            }
-            if (!category) {
-                showAlert("error", "Silakan isikan Kategori Risiko terlebih dahulu.");
-                return;
-            }
-            if (!description) {
-                showAlert("error", "Silakan isikan Deskripsi Risiko terlebih dahulu.");
-                return;
-            }
-
-            mirrorRegisterCatalog.unshift({
-                code,
-                category,
-                description
-            });
-
-            closeAddRiskEventFullscreenModal();
-            renderMirrorRegisterTable();
-            showAlert("success", `Peristiwa risiko "${code}" berhasil ditambahkan ke Mirror Risk Register.`);
-        }
-
-        function renderMirrorRegisterTable() {
-            const tbody = document.getElementById("mirrorModalTableBody");
-            const countBadge = document.getElementById("mirrorModalCountBadge");
-            if (!tbody) return;
-
-            const query = (document.getElementById("mirrorModalSearchInput")?.value || "").trim().toLowerCase();
-            const matches = mirrorRegisterCatalog.filter(item =>
-                !query ||
-                item.code.toLowerCase().includes(query) ||
-                item.category.toLowerCase().includes(query) ||
-                item.description.toLowerCase().includes(query)
-            );
-
-            if (countBadge) {
-                countBadge.textContent = `Menampilkan ${matches.length} dari ${mirrorRegisterCatalog.length} data Risk Register`;
-            }
-
-            if (!matches.length) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="px-5 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-                            Data Risk Register tidak ditemukan untuk kata kunci pencarian tersebut.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = matches.map(item => {
-                const fullLabel = `${item.code} - ${item.description}`;
-                const isSelected = riskState.integrasi.mirrorRiskRegister === fullLabel;
-                return `
-                    <tr class="hover:bg-purple-500/5 transition ${isSelected ? "bg-purple-500/10" : ""}">
-                        <td class="px-5 py-3.5 font-mono font-bold text-purple-600 dark:text-purple-400 whitespace-nowrap">
-                            ${escapeAttr(item.code)}
-                        </td>
-                        <td class="px-5 py-3.5">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                ${escapeAttr(item.category)}
-                            </span>
-                        </td>
-                        <td class="px-5 py-3.5 text-slate-800 dark:text-slate-200 leading-relaxed">
-                            ${escapeAttr(item.description)}
-                        </td>
-                        <td class="px-5 py-3.5 text-center">
-                            <button
-                                type="button"
-                                data-mirror-label="${escapeAttr(fullLabel)}"
-                                onclick="selectMirrorRegister(this.dataset.mirrorLabel)"
-                                class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition shadow-sm cursor-pointer"
-                            >
-                                Choose
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        function selectMirrorRegister(label) {
-            const inputEl = document.getElementById("c4MirrorRiskRegister");
-            if (inputEl) inputEl.value = label;
-            riskState.integrasi.mirrorRiskRegister = label;
-
-            const clearBtn = document.getElementById("c4ClearMirrorBtn");
-            if (clearBtn) clearBtn.classList.remove("hidden");
-
-            closeMirrorRegisterModal();
-        }
-
-        function clearMirrorRegisterSelection() {
-            const inputEl = document.getElementById("c4MirrorRiskRegister");
-            if (inputEl) inputEl.value = "";
-            riskState.integrasi.mirrorRiskRegister = "";
-
-            const clearBtn = document.getElementById("c4ClearMirrorBtn");
-            if (clearBtn) clearBtn.classList.add("hidden");
-        }
-
         function handleRiskEvidenceChange(inputEl) {
             const file = inputEl.files && inputEl.files[0];
             if (!file) return;
@@ -2030,10 +1740,11 @@
             const yearSelect = document.getElementById("c1Tahun");
             if (yearSelect) yearSelect.value = riskState.konteks.tahun;
 
-            const tingkatSelect = document.getElementById("c4TingkatRisiko");
-            if (tingkatSelect && riskState.integrasi.tingkatRisiko) {
-                tingkatSelect.value = riskState.integrasi.tingkatRisiko;
-            }
+            const lSelect = document.getElementById("c2LevelKemungkinan");
+            const dSelect = document.getElementById("c2LevelDampak");
+            if (lSelect) lSelect.value = riskState.identifikasi.levelKemungkinan || "";
+            if (dSelect) dSelect.value = riskState.identifikasi.levelDampak || "";
+            handleHeatMapSelectionChange();
 
             const selectedId = document.getElementById("selectIndikator")?.value || "";
             const indikator = indicatorCatalog.find(item => item.id === selectedId) || null;
@@ -2508,9 +2219,10 @@
                     return;
                 }
 
+                const levelLabel = riskState.identifikasi.levelRisiko || "Belum dihitung";
                 showAlert(
                     "success",
-                    `Data risiko ${kode} ("${risikoNama}") berhasil disimpan dengan ${riskState.mitigasiList.length} mitigasi risiko & tingkat risiko ${riskState.integrasi.tingkatRisiko}.`
+                    `Data risiko ${kode} ("${risikoNama}") berhasil disimpan dengan ${riskState.mitigasiList.length} mitigasi risiko & level risiko ${levelLabel}.`
                 );
                 return;
             }
@@ -2532,18 +2244,9 @@
 
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
-                const addRiskModal = document.getElementById("addRiskEventFullscreenModal");
                 const mitModal = document.getElementById("mitigationEditorModal");
-                const mirrorModal = document.getElementById("mirrorRegisterFullscreenModal");
-                if (addRiskModal && !addRiskModal.classList.contains("hidden")) {
-                    closeAddRiskEventFullscreenModal();
-                    return;
-                }
                 if (mitModal && !mitModal.classList.contains("hidden")) {
                     closeMitigationForm();
-                }
-                if (mirrorModal && !mirrorModal.classList.contains("hidden")) {
-                    closeMirrorRegisterModal();
                 }
             }
         });
