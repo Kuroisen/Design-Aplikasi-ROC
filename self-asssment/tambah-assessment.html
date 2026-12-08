@@ -132,7 +132,7 @@
                             </a>
                             <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">List of Compliance</h2>
                         </div>
-                        <p id="rocSubtitle" class="text-xs text-slate-600 dark:text-slate-400 mt-1">Kelola daftar kepatuhan regulasi, indikator, dokumen sub-indikator terunggah, temuan audit, dan progress penyelesaian.</p>
+                        <p id="rocSubtitle" class="text-xs text-slate-600 dark:text-slate-400 mt-1">Kelola daftar kepatuhan regulasi, indikator, dokumen sub-indikator terunggah, dan progress penyelesaian.</p>
                     </div>
                     <a
                         id="btnAddCompliance"
@@ -148,7 +148,7 @@
                 <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                         <!-- Pencarian -->
-                        <div class="md:col-span-8">
+                        <div class="md:col-span-6">
                             <label for="searchCompliance" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
                                 <i class="fa-solid fa-magnifying-glass text-blue-600 dark:text-blue-400 text-[11px]"></i>
                                 <span>Pencarian</span>
@@ -161,14 +161,32 @@
                                     type="text"
                                     id="searchCompliance"
                                     oninput="renderComplianceTable()"
-                                    placeholder="Cari berdasarkan nama regulasi atau nama indikator..."
+                                    placeholder="Cari berdasarkan kode, nama regulasi, atau nama indikator..."
                                     class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                                 >
                             </div>
                         </div>
 
+                        <!-- Filter Status -->
+                        <div class="md:col-span-3">
+                            <label for="filterComplianceStatus" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                <i class="fa-solid fa-tag text-amber-600 dark:text-amber-400 text-[11px]"></i>
+                                <span>Filter Status</span>
+                            </label>
+                            <select
+                                id="filterComplianceStatus"
+                                onchange="renderComplianceTable()"
+                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="Draft">Draft</option>
+                                <option value="Submitted">Submitted</option>
+                                <option value="Reject">Reject</option>
+                            </select>
+                        </div>
+
                         <!-- Filter Status Progress -->
-                        <div class="md:col-span-4">
+                        <div class="md:col-span-3">
                             <label for="filterComplianceProgress" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
                                 <i class="fa-solid fa-bars-progress text-indigo-600 dark:text-indigo-400 text-[11px]"></i>
                                 <span>Filter Progress</span>
@@ -189,7 +207,7 @@
 
                 <!-- Tabel List of Compliance -->
                 <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
-                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center space-x-2">
                             <i class="fa-solid fa-clipboard-list text-blue-600 dark:text-blue-500 text-sm"></i>
                             <h3 class="text-sm font-semibold text-slate-900 dark:text-white tracking-wide">Tabel List of Compliance</h3>
@@ -200,7 +218,7 @@
                                 id="btnSubmitKepatuhan"
                                 onclick="handleSubmitKepatuhan()"
                                 disabled
-                                class="px-3.5 py-2 rounded-lg text-xs font-semibold transition inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:border disabled:border-slate-300 dark:disabled:border-slate-700/60 disabled:shadow-none disabled:cursor-not-allowed"
+                                class="px-3.5 py-2 rounded-lg text-xs font-semibold transition inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:border disabled:border-slate-300 dark:disabled:border-slate-700/60 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                             >
                                 <i class="fa-solid fa-paper-plane text-[11px]"></i>
                                 <span id="btnSubmitKepatuhanLabel">Submit Kepatuhan (0)</span>
@@ -226,7 +244,6 @@
                                     <th class="py-3.5 px-6">Nama Regulasi</th>
                                     <th class="py-3.5 px-6">Nama Indikator</th>
                                     <th class="py-3.5 px-6 text-center">Sub Indikator Terupload</th>
-                                    <th class="py-3.5 px-6 text-center">Jumlah Temuan Audit</th>
                                     <th class="py-3.5 px-6 w-64">Progress</th>
                                     <th class="py-3.5 px-6 text-center">Status</th>
                                     <th class="py-3.5 px-6 text-center">Action</th>
@@ -321,18 +338,6 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1.5">
-                        <label for="inputTemuanAudit" class="block font-semibold text-slate-700 dark:text-slate-300">Jumlah Temuan Audit <span class="text-rose-500 dark:text-rose-400">*</span></label>
-                        <input
-                            type="number"
-                            id="inputTemuanAudit"
-                            min="0"
-                            required
-                            placeholder="Contoh: 0"
-                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
-                        >
-                    </div>
-
-                    <div class="space-y-1.5">
                         <label for="inputProgressCompliance" class="block font-semibold text-slate-700 dark:text-slate-300">Progress (%) <span class="text-rose-500 dark:text-rose-400">*</span></label>
                         <input
                             type="number"
@@ -344,17 +349,18 @@
                             class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
                         >
                     </div>
-                </div>
 
-                <div class="space-y-1.5">
-                    <label for="inputStatusCompliance" class="block font-semibold text-slate-700 dark:text-slate-300">Status <span class="text-rose-500 dark:text-rose-400">*</span></label>
-                    <select
-                        id="inputStatusCompliance"
-                        class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
-                    >
-                        <option value="Draft">Draft</option>
-                        <option value="Submitted">Submitted</option>
-                    </select>
+                    <div class="space-y-1.5">
+                        <label for="inputStatusCompliance" class="block font-semibold text-slate-700 dark:text-slate-300">Status <span class="text-rose-500 dark:text-rose-400">*</span></label>
+                        <select
+                            id="inputStatusCompliance"
+                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
+                        >
+                            <option value="Draft">Draft</option>
+                            <option value="Submitted">Submitted</option>
+                            <option value="Reject">Reject</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
@@ -381,7 +387,7 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="viewComplianceModalBody" class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+            <div id="viewComplianceModalBody" class="space-y-3 text-xs text-slate-700 dark:text-slate-300 max-h-[65vh] overflow-y-auto custom-scrollbar pr-1">
                 <!-- Diisi oleh JavaScript -->
             </div>
             <div class="flex items-center justify-end pt-3 border-t border-slate-200 dark:border-slate-800">
@@ -419,18 +425,38 @@
     <!-- Panggil Script Sidebar Eksternal -->
     <script src="../sidebar.js"></script>
 
-    <!-- Sinkronisasi tema jika berubah dari tab lain -->
+    <!-- Sinkronisasi tema & data tersimpan jika berubah dari tab lain -->
     <script>
+        function refreshAssessmentFromStorage() {
+            loadAndMergeComplianceDataset();
+            renderComplianceTable();
+        }
+
         window.addEventListener('storage', function (event) {
             if (event.key === 'ecompliance_theme' && typeof window.applyTheme === 'function') {
                 window.applyTheme(event.newValue || 'dark');
             }
+            if (
+                event.key === 'ecompliance_saved_records_v1' ||
+                event.key === 'ecompliance_saved_record' ||
+                event.key === 'ecompliance_review_decisions'
+            ) {
+                refreshAssessmentFromStorage();
+            }
+        });
+
+        window.addEventListener('pageshow', function () {
+            refreshAssessmentFromStorage();
         });
     </script>
 
     <!-- Script List of Compliance -->
     <script>
-        let complianceDataset = [
+        const STORAGE_KEY_COMPLIANCE_RECORDS = "ecompliance_saved_records_v1";
+        const LEGACY_STORAGE_KEY_COMPLIANCE_RECORD = "ecompliance_saved_record";
+        const STORAGE_KEY_REVIEW_DECISIONS = "ecompliance_review_decisions";
+
+        const defaultComplianceDataset = [
             {
                 id: "001",
                 kodeKompetensi: "SKMR-26-Q1-001",
@@ -440,10 +466,11 @@
                 namaIndikator: "Pelaporan Profil Risiko & Kepatuhan Berkala",
                 subTerupload: 5,
                 totalSub: 5,
-                jumlahTemuanAudit: 0,
                 progress: 100,
                 status: "Submitted",
-                selected: false
+                reviewNote: "",
+                selected: false,
+                isFromStorage: false
             },
             {
                 id: "002",
@@ -454,10 +481,11 @@
                 namaIndikator: "Kelengkapan Dokumen Bukti (Evidence) Unit Kerja",
                 subTerupload: 3,
                 totalSub: 4,
-                jumlahTemuanAudit: 1,
                 progress: 75,
                 status: "Draft",
-                selected: false
+                reviewNote: "",
+                selected: false,
+                isFromStorage: false
             },
             {
                 id: "003",
@@ -468,10 +496,11 @@
                 namaIndikator: "Pengendalian Akses & Keamanan Dokumen Kepatuhan",
                 subTerupload: 2,
                 totalSub: 5,
-                jumlahTemuanAudit: 2,
                 progress: 40,
                 status: "Draft",
-                selected: false
+                reviewNote: "",
+                selected: false,
+                isFromStorage: false
             },
             {
                 id: "004",
@@ -482,14 +511,278 @@
                 namaIndikator: "Monitoring Tindak Lanjut Rekomendasi Audit",
                 subTerupload: 0,
                 totalSub: 3,
-                jumlahTemuanAudit: 3,
                 progress: 0,
                 status: "Draft",
-                selected: false
+                reviewNote: "",
+                selected: false,
+                isFromStorage: false
             }
         ];
 
+        let complianceDataset = [];
         let pendingDeleteComplianceId = null;
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function readStoredComplianceRecords() {
+            const collected = [];
+            try {
+                const rawList = localStorage.getItem(STORAGE_KEY_COMPLIANCE_RECORDS);
+                if (rawList) {
+                    const parsed = JSON.parse(rawList);
+                    if (Array.isArray(parsed)) {
+                        collected.push(...parsed);
+                    } else if (parsed && typeof parsed === "object") {
+                        collected.push(parsed);
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const rawSingle = localStorage.getItem(LEGACY_STORAGE_KEY_COMPLIANCE_RECORD);
+                if (rawSingle) {
+                    const parsedSingle = JSON.parse(rawSingle);
+                    if (Array.isArray(parsedSingle)) {
+                        collected.push(...parsedSingle);
+                    } else if (parsedSingle && typeof parsedSingle === "object") {
+                        collected.push(parsedSingle);
+                    }
+                }
+            } catch (e) {}
+
+            return collected;
+        }
+
+        function writeStoredComplianceRecords(records) {
+            try {
+                localStorage.setItem(STORAGE_KEY_COMPLIANCE_RECORDS, JSON.stringify(records));
+            } catch (e) {}
+        }
+
+        function readStoredReviewDecisions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_REVIEW_DECISIONS);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function normalizeAssessmentStatus(rawStatus) {
+            const val = String(rawStatus || "").trim();
+            const lower = val.toLowerCase();
+            if (!val || lower === "draft") return "Draft";
+            if (lower === "submitted") return "Submitted";
+            if (
+                lower === "reject" ||
+                lower === "rejected" ||
+                lower === "perlu revisi" ||
+                lower.includes("reject") ||
+                lower.includes("revisi")
+            ) {
+                return "Reject";
+            }
+            return val;
+        }
+
+        function findRejectedDecisionForRow(row, decisionsStore) {
+            if (!decisionsStore || typeof decisionsStore !== "object") return null;
+
+            const candidateKeys = [
+                row.storageId ? `id:${row.storageId}` : null,
+                row.storageId ? `id:REV-${row.storageId}` : null,
+                row.id ? `id:${row.id}` : null,
+                row.id ? `id:${String(row.id).replace(/^LS-/i, "")}` : null,
+                row.tahunPeriode && row.unit ? `key:${row.tahunPeriode}::${row.unit}` : null,
+                row.tahun && row.periode && row.unit ? `key:20${row.tahun}-${row.periode}::${row.unit}` : null,
+                row.tahun && row.periode && row.unit ? `key:20${row.tahun} - ${row.periode}::${row.unit}` : null
+            ].filter(Boolean);
+
+            for (const key of candidateKeys) {
+                const entry = decisionsStore[key];
+                if (!entry || typeof entry !== "object") continue;
+                const decLower = String(entry.lastDecision || "").trim().toLowerCase();
+                const statusLower = String(entry.status || "").trim().toLowerCase();
+                if (
+                    decLower === "reject" ||
+                    statusLower === "reject" ||
+                    statusLower === "rejected" ||
+                    statusLower === "perlu revisi" ||
+                    statusLower.includes("reject") ||
+                    statusLower.includes("revisi")
+                ) {
+                    return entry;
+                }
+            }
+
+            const entries = Object.values(decisionsStore);
+            for (const entry of entries) {
+                if (!entry || typeof entry !== "object") continue;
+                const decLower = String(entry.lastDecision || "").trim().toLowerCase();
+                const statusLower = String(entry.status || "").trim().toLowerCase();
+                const isRejected =
+                    decLower === "reject" ||
+                    statusLower === "reject" ||
+                    statusLower === "rejected" ||
+                    statusLower === "perlu revisi" ||
+                    statusLower.includes("reject") ||
+                    statusLower.includes("revisi");
+                if (!isRejected) continue;
+
+                const matchesUnit = row.unit && entry.unit &&
+                    String(row.unit).trim().toLowerCase() === String(entry.unit).trim().toLowerCase();
+                const matchesId = row.id && entry.id &&
+                    (String(row.id) === String(entry.id) ||
+                     String(row.id).replace(/^LS-/i, "") === String(entry.id).replace(/^REV-/i, ""));
+
+                if (matchesId || matchesUnit) {
+                    return entry;
+                }
+            }
+
+            return null;
+        }
+
+        function applyRejectStatusFromReview(row, decisionsStore) {
+            const rejectedDecision = findRejectedDecisionForRow(row, decisionsStore);
+            if (rejectedDecision) {
+                return {
+                    ...row,
+                    status: "Reject",
+                    reviewNote: rejectedDecision.note || row.reviewNote || ""
+                };
+            }
+
+            if (normalizeAssessmentStatus(row.status) === "Reject") {
+                return {
+                    ...row,
+                    status: "Reject"
+                };
+            }
+
+            return row;
+        }
+
+        function parseTahunPeriodeString(tahunPeriodeStr) {
+            const raw = String(tahunPeriodeStr || "2026 - Q1").trim();
+            const parts = raw.split("-").map(s => s.trim()).filter(Boolean);
+            const tahun = parts[0] || "2026";
+            const periode = parts[1] || "Q1";
+            return { tahun, periode };
+        }
+
+        function mapStoredRecordToRow(rec, index) {
+            const totalSub = Math.max(
+                1,
+                Number(rec.totalSubIndikator) ||
+                (Array.isArray(rec.subIndikator) ? rec.subIndikator.length : 1)
+            );
+            const uploadedCount = Math.max(
+                0,
+                Math.min(
+                    totalSub,
+                    typeof rec.uploadedCount === "number"
+                        ? rec.uploadedCount
+                        : (Array.isArray(rec.subIndikator)
+                            ? rec.subIndikator.filter(s => s && s.dokumen && s.dokumen.name).length
+                            : 0)
+                )
+            );
+            const scoredCount = Math.max(
+                0,
+                Math.min(
+                    totalSub,
+                    typeof rec.scoredCount === "number"
+                        ? rec.scoredCount
+                        : (Array.isArray(rec.subIndikator)
+                            ? rec.subIndikator.filter(s => s && typeof s.nilai === "number" && s.nilai >= 1 && s.nilai <= 100).length
+                            : 0)
+                )
+            );
+
+            const completedUnits = Math.max(uploadedCount, scoredCount);
+            const computedProgress = typeof rec.progress === "number"
+                ? Math.max(0, Math.min(100, Math.round(rec.progress)))
+                : Math.round((completedUnits / totalSub) * 100);
+
+            const { tahun, periode } = parseTahunPeriodeString(rec.tahunPeriode);
+            const kodeUnit = extractKodeUnit(rec.unit || "SKMR");
+            const kodeInd = String(rec.kodeIndikator || `IND-${String(index + 1).padStart(3, "0")}`).trim();
+            const kodeKompetensi = rec.kodeKompetensi || `${kodeUnit}-${normalizeTahunSingkat(tahun)}-${normalizePeriodeKode(periode)}-${kodeInd}`;
+
+            const regulasiLabel = rec.nomorRegulasi
+                ? `${rec.nomorRegulasi}${rec.regulasi ? ` — ${rec.regulasi}` : ""}`
+                : (rec.regulasi || "-");
+
+            const storageKeyId = rec.id || `${rec.tahunPeriode || "2026 - Q1"}__${rec.unit || ""}__${kodeInd}`;
+
+            const rawStatus = rec.reviewStatus && normalizeAssessmentStatus(rec.reviewStatus) === "Reject"
+                ? "Reject"
+                : normalizeAssessmentStatus(rec.status || "Draft");
+
+            return {
+                id: `LS-${storageKeyId}`,
+                storageId: storageKeyId,
+                kodeKompetensi: kodeKompetensi,
+                tahun: normalizeTahunSingkat(tahun),
+                periode: normalizePeriodeKode(periode),
+                tahunPeriode: rec.tahunPeriode || "2026 - Q1",
+                unit: rec.unit || "Satuan Kerja Manajemen Risiko (SKMR)",
+                kodeIndikator: kodeInd,
+                nomorRegulasi: rec.nomorRegulasi || "",
+                regulasiRaw: rec.regulasi || "",
+                namaRegulasi: regulasiLabel,
+                namaIndikator: rec.namaIndikator || kodeInd,
+                subTerupload: uploadedCount,
+                scoredCount: scoredCount,
+                totalSub: totalSub,
+                rataRataNilai: typeof rec.rataRataNilai === "number" ? rec.rataRataNilai : null,
+                subIndikatorDetails: Array.isArray(rec.subIndikator) ? rec.subIndikator : [],
+                savedAt: rec.savedAt || null,
+                progress: computedProgress,
+                status: rawStatus,
+                reviewNote: rec.reviewCatatan || "",
+                selected: false,
+                isFromStorage: true
+            };
+        }
+
+        function loadAndMergeComplianceDataset() {
+            const params = new URLSearchParams(window.location.search);
+            const filterUnit = (params.get("unit") || "").trim();
+            const storedRecords = readStoredComplianceRecords();
+            const decisionsStore = readStoredReviewDecisions();
+
+            const matchingStored = storedRecords.filter(rec => {
+                if (!rec || typeof rec !== "object") return false;
+                if (!filterUnit) return true;
+                return String(rec.unit || "").trim().toLowerCase() === filterUnit.toLowerCase();
+            });
+
+            const mappedStoredRows = matchingStored.map((rec, idx) =>
+                applyRejectStatusFromReview(mapStoredRecordToRow(rec, idx), decisionsStore)
+            );
+
+            // Hindari duplikasi dengan data bawaan berdasarkan kodeIndikator / namaIndikator yang sama
+            const storedIndicatorNames = new Set(
+                mappedStoredRows.map(r => String(r.namaIndikator || "").trim().toLowerCase())
+            );
+
+            const remainingDefaults = defaultComplianceDataset
+                .filter(def => !storedIndicatorNames.has(String(def.namaIndikator || "").trim().toLowerCase()))
+                .map(def => applyRejectStatusFromReview({ ...def }, decisionsStore));
+
+            complianceDataset = [...mappedStoredRows, ...remainingDefaults];
+        }
 
         function extractKodeUnit(unitName) {
             if (!unitName) return "UNIT";
@@ -519,6 +812,10 @@
         }
 
         function formatKodeKompetensi(item, unitName, tahunSingkat = "26", periodeKode = "Q1") {
+            if (item && item.isFromStorage && item.kodeKompetensi) {
+                return item.kodeKompetensi;
+            }
+
             const params = new URLSearchParams(window.location.search);
             const kodeUnit = extractKodeUnit(unitName || params.get("unit") || "Satuan Kerja Manajemen Risiko (SKMR)");
             const rawCode = String(item.kodeKompetensi || "").trim();
@@ -553,11 +850,22 @@
             const params = new URLSearchParams(window.location.search);
             const rocId = params.get("id");
             const unitName = params.get("unit");
+            const periodeParam = params.get("periode") || params.get("tahunPeriode");
+            const statusParam = params.get("status");
             const addBtn = document.getElementById("btnAddCompliance");
+            const statusFilter = document.getElementById("filterComplianceStatus");
+
+            if (statusParam && statusFilter) {
+                const normalizedParamStatus = normalizeAssessmentStatus(statusParam);
+                if (["Draft", "Submitted", "Reject"].includes(normalizedParamStatus)) {
+                    statusFilter.value = normalizedParamStatus;
+                }
+            }
 
             const query = new URLSearchParams();
             if (rocId) query.set("id", rocId);
             if (unitName) query.set("unit", unitName);
+            if (periodeParam) query.set("periode", periodeParam);
             const qs = query.toString();
 
             if (addBtn) {
@@ -567,7 +875,7 @@
             if (unitName) {
                 document.getElementById("rocContextUnit").textContent = unitName;
                 document.getElementById("rocSubtitle").textContent =
-                    `Daftar kepatuhan untuk unit ${unitName}${rocId ? ` (${rocId})` : ""} — pantau regulasi, indikator, dokumen sub-indikator, temuan audit, dan progress.`;
+                    `Daftar kepatuhan untuk unit ${unitName}${rocId ? ` (${rocId})` : ""} — pantau regulasi, indikator, dokumen sub-indikator, dan progress.`;
             }
         }
 
@@ -586,10 +894,18 @@
         }
 
         function renderStatusBadge(status) {
-            if (status === "Submitted") {
+            const normalized = normalizeAssessmentStatus(status);
+            if (normalized === "Submitted") {
                 return `
                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                         Submitted
+                    </span>
+                `;
+            }
+            if (normalized === "Reject") {
+                return `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                        Reject
                     </span>
                 `;
             }
@@ -598,6 +914,31 @@
                     Draft
                 </span>
             `;
+        }
+
+        function syncStoredRecordChanges(updatedRow) {
+            if (!updatedRow || !updatedRow.isFromStorage || !updatedRow.storageId) return;
+            const records = readStoredComplianceRecords();
+            const idx = records.findIndex(r => (r.id || `${r.tahunPeriode || "2026 - Q1"}__${r.unit || ""}__${r.kodeIndikator || ""}`) === updatedRow.storageId);
+            if (idx !== -1) {
+                records[idx] = {
+                    ...records[idx],
+                    kodeKompetensi: updatedRow.kodeKompetensi,
+                    namaIndikator: updatedRow.namaIndikator,
+                    uploadedCount: updatedRow.subTerupload,
+                    totalSubIndikator: updatedRow.totalSub,
+                    progress: updatedRow.progress,
+                    status: updatedRow.status
+                };
+                writeStoredComplianceRecords(records);
+            }
+        }
+
+        function removeStoredRecordById(storageId) {
+            if (!storageId) return;
+            const records = readStoredComplianceRecords();
+            const filtered = records.filter(r => (r.id || `${r.tahunPeriode || "2026 - Q1"}__${r.unit || ""}__${r.kodeIndikator || ""}`) !== storageId);
+            writeStoredComplianceRecords(filtered);
         }
 
         function updateSubmitComplianceButton() {
@@ -636,10 +977,12 @@
             const selectedItems = complianceDataset.filter(item => item.selected);
             if (selectedItems.length === 0) return;
 
-            complianceDataset = complianceDataset.map(item => item.selected
-                ? { ...item, status: "Submitted", selected: false }
-                : item
-            );
+            complianceDataset = complianceDataset.map(item => {
+                if (!item.selected) return item;
+                const updated = { ...item, status: "Submitted", selected: false };
+                syncStoredRecordChanges(updated);
+                return updated;
+            });
             renderComplianceTable();
         }
 
@@ -649,12 +992,19 @@
             const tbody = document.getElementById("complianceTableBody");
             const countEl = document.getElementById("totalComplianceCount");
             const keyword = (document.getElementById("searchCompliance")?.value || "").trim().toLowerCase();
+            const selectedStatus = document.getElementById("filterComplianceStatus")?.value || "";
             const selectedProgress = document.getElementById("filterComplianceProgress")?.value || "";
 
             const filtered = complianceDataset.filter(item => {
+                const formattedCode = formatKodeKompetensi(item, currentUnitName, "26").toLowerCase();
+                const itemStatus = normalizeAssessmentStatus(item.status);
                 const matchKeyword = !keyword ||
+                    formattedCode.includes(keyword) ||
                     String(item.namaRegulasi || "").toLowerCase().includes(keyword) ||
-                    String(item.namaIndikator || "").toLowerCase().includes(keyword);
+                    String(item.namaIndikator || "").toLowerCase().includes(keyword) ||
+                    itemStatus.toLowerCase().includes(keyword);
+
+                const matchStatus = !selectedStatus || itemStatus === selectedStatus;
 
                 let matchProgress = true;
                 if (selectedProgress === "complete") {
@@ -665,7 +1015,7 @@
                     matchProgress = item.progress === 0;
                 }
 
-                return matchKeyword && matchProgress;
+                return matchKeyword && matchStatus && matchProgress;
             });
 
             countEl.textContent = `${filtered.length} Data`;
@@ -673,7 +1023,7 @@
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="9" class="py-8 px-6 text-center text-slate-500">
+                        <td colspan="8" class="py-8 px-6 text-center text-slate-500">
                             Tidak ada data compliance yang sesuai dengan pencarian atau filter.
                         </td>
                     </tr>
@@ -686,9 +1036,9 @@
                 const pct = Math.max(0, Math.min(100, Number(item.progress) || 0));
                 const barColor = getProgressBarColor(pct);
                 const textColor = getProgressTextColor(pct);
-                const auditBadgeClass = item.jumlahTemuanAudit > 0
-                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30"
-                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
+                const formattedCode = formatKodeKompetensi(item, currentUnitName, "26");
+                const safeId = escapeHtml(item.id);
+                const normalizedStatus = normalizeAssessmentStatus(item.status);
 
                 return `
                     <tr class="${item.selected ? "bg-blue-500/10 dark:bg-blue-500/5" : "hover:bg-slate-50 dark:hover:bg-[#131a29]/60"} transition">
@@ -696,22 +1046,21 @@
                             <input
                                 type="checkbox"
                                 ${item.selected ? "checked" : ""}
-                                onchange="toggleSelectCompliance('${item.id}', this.checked)"
-                                aria-label="Pilih ${item.namaIndikator}"
+                                onchange="toggleSelectCompliance('${safeId}', this.checked)"
+                                aria-label="Pilih ${escapeHtml(item.namaIndikator)}"
                                 class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#131a29] text-blue-600 focus:ring-blue-500 cursor-pointer"
                             >
                         </td>
-                        <td class="py-4 px-6 font-mono text-blue-600 dark:text-blue-400 font-semibold whitespace-nowrap">${formatKodeKompetensi(item, currentUnitName, "26")}</td>
-                        <td class="py-4 px-6 font-semibold text-slate-900 dark:text-white">${item.namaRegulasi}</td>
-                        <td class="py-4 px-6 text-slate-700 dark:text-slate-200">${item.namaIndikator}</td>
+                        <td class="py-4 px-6 font-mono text-blue-600 dark:text-blue-400 font-semibold whitespace-nowrap">
+                            <span>${escapeHtml(formattedCode)}</span>
+                        </td>
+                        <td class="py-4 px-6 font-semibold text-slate-900 dark:text-white">${escapeHtml(item.namaRegulasi)}</td>
+                        <td class="py-4 px-6 text-slate-700 dark:text-slate-200">
+                            <div>${escapeHtml(item.namaIndikator)}</div>
+                        </td>
                         <td class="py-4 px-6 text-center">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                                 ${item.subTerupload} / ${item.totalSub} Sub
-                            </span>
-                        </td>
-                        <td class="py-4 px-6 text-center">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${auditBadgeClass}">
-                                ${item.jumlahTemuanAudit} Temuan
                             </span>
                         </td>
                         <td class="py-4 px-6">
@@ -725,34 +1074,34 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="py-4 px-6 text-center">${renderStatusBadge(item.status || "Draft")}</td>
+                        <td class="py-4 px-6 text-center">${renderStatusBadge(normalizedStatus)}</td>
                         <td class="py-4 px-6 text-center">
                             <div class="inline-flex items-center justify-center space-x-1.5">
                                 <button
                                     type="button"
-                                    onclick="openViewComplianceModal('${item.id}')"
+                                    onclick="openViewComplianceModal('${safeId}')"
                                     title="View"
                                     aria-label="View"
-                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-blue-500/15 dark:hover:bg-blue-500/20 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-300/70 dark:border-slate-700/60 transition"
+                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-blue-500/15 dark:hover:bg-blue-500/20 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-300/70 dark:border-slate-700/60 transition cursor-pointer"
                                 >
                                     <i class="fa-solid fa-eye text-xs"></i>
                                 </button>
-                                ${(item.status || "Draft") !== "Submitted" ? `
+                                ${normalizedStatus !== "Submitted" ? `
                                 <button
                                     type="button"
-                                    onclick="openEditComplianceModal('${item.id}')"
+                                    onclick="openEditComplianceModal('${safeId}')"
                                     title="Edit"
                                     aria-label="Edit"
-                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-500/15 dark:hover:bg-amber-500/20 text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 border border-slate-300/70 dark:border-slate-700/60 transition"
+                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-500/15 dark:hover:bg-amber-500/20 text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 border border-slate-300/70 dark:border-slate-700/60 transition cursor-pointer"
                                 >
                                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                                 </button>
                                 <button
                                     type="button"
-                                    onclick="openDeleteComplianceModal('${item.id}')"
+                                    onclick="openDeleteComplianceModal('${safeId}')"
                                     title="Delete"
                                     aria-label="Delete"
-                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-300/70 dark:border-slate-700/60 transition"
+                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-300/70 dark:border-slate-700/60 transition cursor-pointer"
                                 >
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
@@ -779,9 +1128,8 @@
             document.getElementById("inputNamaIndikator").value = item.namaIndikator;
             document.getElementById("inputSubTerupload").value = item.subTerupload;
             document.getElementById("inputTotalSub").value = item.totalSub;
-            document.getElementById("inputTemuanAudit").value = item.jumlahTemuanAudit;
             document.getElementById("inputProgressCompliance").value = item.progress;
-            document.getElementById("inputStatusCompliance").value = item.status || "Draft";
+            document.getElementById("inputStatusCompliance").value = normalizeAssessmentStatus(item.status || "Draft");
 
             document.getElementById("complianceFormModalTitle").innerHTML = `
                 <i class="fa-solid fa-pen-to-square text-amber-500 dark:text-amber-400"></i>
@@ -803,9 +1151,8 @@
             const namaIndikator = document.getElementById("inputNamaIndikator").value.trim();
             const totalSub = Math.max(1, parseInt(document.getElementById("inputTotalSub").value, 10) || 1);
             const subTerupload = Math.max(0, Math.min(totalSub, parseInt(document.getElementById("inputSubTerupload").value, 10) || 0));
-            const jumlahTemuanAudit = Math.max(0, parseInt(document.getElementById("inputTemuanAudit").value, 10) || 0);
             const progress = Math.max(0, Math.min(100, parseInt(document.getElementById("inputProgressCompliance").value, 10) || 0));
-            const status = document.getElementById("inputStatusCompliance").value || "Draft";
+            const status = normalizeAssessmentStatus(document.getElementById("inputStatusCompliance").value || "Draft");
 
             if (!namaRegulasi || !namaIndikator || !editId) return;
 
@@ -818,10 +1165,10 @@
                     namaIndikator,
                     subTerupload,
                     totalSub,
-                    jumlahTemuanAudit,
                     progress,
                     status
                 };
+                syncStoredRecordChanges(complianceDataset[idx]);
             }
 
             renderComplianceTable();
@@ -835,18 +1182,51 @@
             const pct = Math.max(0, Math.min(100, Number(item.progress) || 0));
             const barColor = getProgressBarColor(pct);
             const textColor = getProgressTextColor(pct);
+            const normalizedStatus = normalizeAssessmentStatus(item.status || "Draft");
 
             const params = new URLSearchParams(window.location.search);
             const currentUnitName = params.get("unit") || "Satuan Kerja Manajemen Risiko (SKMR)";
             const formattedKode = formatKodeKompetensi(item, currentUnitName, "26");
 
+            const subDetailsHTML = Array.isArray(item.subIndikatorDetails) && item.subIndikatorDetails.length > 0
+                ? `
+                    <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rincian Sub Indikator Tersimpan</span>
+                        <div class="space-y-2">
+                            ${item.subIndikatorDetails.map(sub => {
+                                const nilaiText = typeof sub.nilai === "number" ? `${sub.nilai} / 100` : "Belum Dinilai";
+                                const docText = sub.dokumen && sub.dokumen.name
+                                    ? `<span class="text-emerald-600 dark:text-emerald-400 font-medium"><i class="fa-solid fa-file-circle-check mr-1"></i>${escapeHtml(sub.dokumen.name)}</span>`
+                                    : `<span class="text-slate-400">Belum ada dokumen</span>`;
+                                return `
+                                    <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 space-y-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400">${escapeHtml(sub.kodeSub || "-")}</span>
+                                            <span class="font-mono text-[11px] font-semibold text-slate-800 dark:text-slate-200">Nilai: ${nilaiText}</span>
+                                        </div>
+                                        <p class="text-[11px] font-medium text-slate-800 dark:text-slate-200">${escapeHtml(sub.namaSub || "-")}</p>
+                                        <p class="text-[11px]">${docText}</p>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    </div>
+                `
+                : "";
+
+            const savedAtHTML = item.savedAt
+                ? `<p><span class="text-slate-500 dark:text-slate-400">Terakhir Disimpan:</span> <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(new Date(item.savedAt).toLocaleString("id-ID"))}</strong></p>`
+                : "";
+
+            const reviewNoteHTML = item.reviewNote
+                ? `<p><span class="text-slate-500 dark:text-slate-400">Catatan Review:</span> <strong class="text-rose-600 dark:text-rose-300">${escapeHtml(item.reviewNote)}</strong></p>`
+                : "";
+
             document.getElementById("viewComplianceModalBody").innerHTML = `
-                <p><span class="text-slate-500 dark:text-slate-400">Kode Kompetensi:</span> <strong class="font-mono text-blue-600 dark:text-blue-400">${formattedKode}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">ID:</span> <strong class="text-blue-600 dark:text-blue-400">${item.id}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Nama Regulasi:</span> <strong class="text-slate-900 dark:text-white">${item.namaRegulasi}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Nama Indikator:</span> <strong class="text-slate-800 dark:text-slate-200">${item.namaIndikator}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Kode Kompetensi:</span> <strong class="font-mono text-blue-600 dark:text-blue-400">${escapeHtml(formattedKode)}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Nama Regulasi:</span> <strong class="text-slate-900 dark:text-white">${escapeHtml(item.namaRegulasi)}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Nama Indikator:</span> <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(item.namaIndikator)}</strong></p>
                 <p><span class="text-slate-500 dark:text-slate-400">Sub Indikator Terupload Dokumen:</span> <strong class="text-blue-600 dark:text-blue-400">${item.subTerupload} dari ${item.totalSub} Sub Indikator</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Jumlah Temuan Audit:</span> <strong class="${item.jumlahTemuanAudit > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}">${item.jumlahTemuanAudit} Temuan</strong></p>
                 <div class="space-y-1.5 pt-1">
                     <div class="flex items-center justify-between text-[11px]">
                         <span class="text-slate-500 dark:text-slate-400">Progress:</span>
@@ -856,7 +1236,10 @@
                         <div class="${barColor} h-full rounded-full" style="width: ${pct}%"></div>
                     </div>
                 </div>
-                <p class="pt-1"><span class="text-slate-500 dark:text-slate-400">Status:</span> <strong class="text-slate-800 dark:text-slate-200">${item.status || "Draft"}</strong></p>
+                <p class="pt-1"><span class="text-slate-500 dark:text-slate-400">Status:</span> <strong class="${normalizedStatus === "Reject" ? "text-rose-600 dark:text-rose-300" : "text-slate-800 dark:text-slate-200"}">${escapeHtml(normalizedStatus)}</strong></p>
+                ${reviewNoteHTML}
+                ${savedAtHTML}
+                ${subDetailsHTML}
             `;
             document.getElementById("viewComplianceModal").classList.remove("hidden");
         }
@@ -870,7 +1253,7 @@
             if (!item) return;
             pendingDeleteComplianceId = id;
             document.getElementById("deleteComplianceMessage").innerHTML =
-                `Apakah Anda yakin ingin menghapus indikator <strong class="text-slate-900 dark:text-white">${item.namaIndikator}</strong> pada regulasi <strong class="text-blue-600 dark:text-blue-300">${item.namaRegulasi}</strong>?`;
+                `Apakah Anda yakin ingin menghapus indikator <strong class="text-slate-900 dark:text-white">${escapeHtml(item.namaIndikator)}</strong> pada regulasi <strong class="text-blue-600 dark:text-blue-300">${escapeHtml(item.namaRegulasi)}</strong>?`;
             document.getElementById("deleteComplianceModal").classList.remove("hidden");
         }
 
@@ -881,6 +1264,10 @@
 
         function confirmDeleteCompliance() {
             if (!pendingDeleteComplianceId) return;
+            const target = complianceDataset.find(row => row.id === pendingDeleteComplianceId);
+            if (target && target.isFromStorage && target.storageId) {
+                removeStoredRecordById(target.storageId);
+            }
             complianceDataset = complianceDataset.filter(row => row.id !== pendingDeleteComplianceId);
             renderComplianceTable();
             closeDeleteComplianceModal();
@@ -888,6 +1275,7 @@
 
         document.addEventListener("DOMContentLoaded", function () {
             initRocContext();
+            loadAndMergeComplianceDataset();
             renderComplianceTable();
         });
     </script>

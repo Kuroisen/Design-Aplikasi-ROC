@@ -144,7 +144,7 @@
                     <div>
                         <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Review Kepatuhan</h2>
                         <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                            Periksa dokumen sub-indikator terunggah, temuan audit, dan berikan keputusan review per unit kerja dan periode.
+                            Alur review: <strong>Waiting Review Kepala Bagian</strong> (Approve &rarr; <strong>Waiting Review Kepala Divisi</strong>, Reject &rarr; kembali ke <strong>tambah-assessment.html</strong> berstatus <strong>Reject</strong>) dan <strong>Waiting Review Kepala Divisi</strong> (Approve &rarr; <strong>Disetujui</strong>, Reject &rarr; kembali ke <strong>Waiting Review Kepala Bagian</strong>).
                         </p>
                     </div>
                 </div>
@@ -292,9 +292,10 @@
                         id="inputStatusReview"
                         class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
                     >
-                        <option value="Perlu Review">Perlu Review</option>
+                        <option value="Waiting Review Kepala Bagian">Waiting Review Kepala Bagian</option>
+                        <option value="Waiting Review Kepala Divisi">Waiting Review Kepala Divisi</option>
                         <option value="Disetujui">Disetujui</option>
-                        <option value="Perlu Revisi">Perlu Revisi</option>
+                        <option value="Reject">Reject</option>
                     </select>
                 </div>
 
@@ -385,6 +386,21 @@
                 }
             });
 
+            window.addEventListener('storage', function (event) {
+                if (event.key === 'ecompliance_theme' && typeof window.applyTheme === 'function') {
+                    window.applyTheme(event.newValue || 'dark');
+                }
+                if (
+                    event.key === 'ecompliance_saved_records_v1' ||
+                    event.key === 'ecompliance_saved_record' ||
+                    event.key === 'ecompliance_review_decisions'
+                ) {
+                    loadSubmittedReviewDataset();
+                    populateReviewFilters();
+                    renderReviewTable();
+                }
+            });
+
             document.addEventListener('DOMContentLoaded', function () {
                 if (typeof window.getSavedTheme === 'function' && typeof window.applyTheme === 'function') {
                     window.applyTheme(window.getSavedTheme(), { persist: false, emitEvent: true });
@@ -397,7 +413,12 @@
 
     <!-- Script Halaman Review -->
     <script>
-        let reviewDataset = [
+        const STORAGE_KEY_COMPLIANCE_RECORDS = "ecompliance_saved_records_v1";
+        const LEGACY_STORAGE_KEY_COMPLIANCE_RECORD = "ecompliance_saved_record";
+        const STORAGE_KEY_REVIEW_DECISIONS = "ecompliance_review_decisions";
+        const STORAGE_KEY_RETURNED_ASSESSMENTS = "ecompliance_returned_assessments_v1";
+
+        const defaultSubmittedDataset = [
             {
                 id: "001",
                 kodeKompetensi: "SKMR-26-Q1-001",
@@ -409,22 +430,10 @@
                 tahun: "2026",
                 periode: "Q1",
                 namaRegulasi: "POJK No. 17/POJK.03/2014 tentang Manajemen Risiko",
-                status: "Perlu Review",
-                catatan: "Menunggu verifikasi kelengkapan laporan profil risiko triwulanan."
-            },
-            {
-                id: "002",
-                kodeKompetensi: "DKTK-26-Q2-002",
-                namaUnit: "Divisi Kepatuhan & Tata Kelola (DKTK)",
-                namaIndikator: "Kelengkapan Dokumen Bukti (Evidence) Unit Kerja",
-                subTerupload: 3,
-                totalSub: 4,
-                jumlahTemuanAudit: 1,
-                tahun: "2026",
-                periode: "Q2",
-                namaRegulasi: "SEOJK No. 15/SEOJK.03/2015 tentang Tata Kelola & Kepatuhan",
-                status: "Perlu Revisi",
-                catatan: "1 sub-indikator belum melampirkan bukti dukung yang disahkan."
+                complianceStatus: "Submitted",
+                status: "Waiting Review Kepala Bagian",
+                catatan: "Menunggu review tahap 1 oleh Kepala Bagian.",
+                isFromStorage: false
             },
             {
                 id: "003",
@@ -437,24 +446,92 @@
                 tahun: "2026",
                 periode: "Q3",
                 namaRegulasi: "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi",
-                status: "Disetujui",
-                catatan: "Dokumen pengendalian akses lengkap dan temuan audit sudah dicatat."
-            },
-            {
-                id: "004",
-                kodeKompetensi: "SAI-25-Q4-004",
-                namaUnit: "Satuan Audit Internal (SAI)",
-                namaIndikator: "Monitoring Tindak Lanjut Rekomendasi Audit",
-                subTerupload: 3,
-                totalSub: 3,
-                jumlahTemuanAudit: 0,
-                tahun: "2025",
-                periode: "Q4",
-                namaRegulasi: "SOP Internal Kepatuhan & Tindak Lanjut Temuan Audit",
-                status: "Disetujui",
-                catatan: "Seluruh tindak lanjut rekomendasi audit periode Q4 2025 terpenuhi."
+                complianceStatus: "Submitted",
+                status: "Waiting Review Kepala Divisi",
+                catatan: "Lolos review Kepala Bagian, menunggu review Kepala Divisi.",
+                isFromStorage: false
             }
         ];
+
+        let reviewDataset = [];
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function readStoredComplianceRecords() {
+            const collected = [];
+            try {
+                const rawList = localStorage.getItem(STORAGE_KEY_COMPLIANCE_RECORDS);
+                if (rawList) {
+                    const parsed = JSON.parse(rawList);
+                    if (Array.isArray(parsed)) {
+                        collected.push(...parsed);
+                    } else if (parsed && typeof parsed === "object") {
+                        collected.push(parsed);
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const rawSingle = localStorage.getItem(LEGACY_STORAGE_KEY_COMPLIANCE_RECORD);
+                if (rawSingle) {
+                    const parsedSingle = JSON.parse(rawSingle);
+                    if (Array.isArray(parsedSingle)) {
+                        collected.push(...parsedSingle);
+                    } else if (parsedSingle && typeof parsedSingle === "object") {
+                        collected.push(parsedSingle);
+                    }
+                }
+            } catch (e) {}
+
+            return collected;
+        }
+
+        function writeStoredComplianceRecords(records) {
+            try {
+                localStorage.setItem(STORAGE_KEY_COMPLIANCE_RECORDS, JSON.stringify(records));
+            } catch (e) {}
+        }
+
+        function readReviewDecisionsStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_REVIEW_DECISIONS);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function writeReviewDecisionsStore(store) {
+            try {
+                localStorage.setItem(STORAGE_KEY_REVIEW_DECISIONS, JSON.stringify(store || {}));
+            } catch (e) {}
+        }
+
+        function readReturnedAssessmentsStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_RETURNED_ASSESSMENTS);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeReturnedAssessmentsStore(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY_RETURNED_ASSESSMENTS, JSON.stringify(list || []));
+            } catch (e) {}
+        }
 
         function extractKodeUnitReview(unitName) {
             if (!unitName) return "UNIT";
@@ -472,10 +549,16 @@
             return words.map(w => w[0]).join("").toUpperCase() || "UNIT";
         }
 
+        function normalizeTahunPenuhReview(tahunVal) {
+            const cleaned = String(tahunVal || "2026").trim().replace(/[^0-9]/g, "");
+            if (!cleaned) return "2026";
+            if (cleaned.length === 2) return `20${cleaned}`;
+            return cleaned.slice(0, 4);
+        }
+
         function normalizeTahunSingkatReview(tahunVal) {
-            const cleaned = String(tahunVal || "26").trim().replace(/[^0-9]/g, "");
-            if (!cleaned) return "26";
-            return cleaned.length >= 4 ? cleaned.slice(-2) : cleaned.slice(-2).padStart(2, "0");
+            const fullYear = normalizeTahunPenuhReview(tahunVal);
+            return fullYear.slice(-2);
         }
 
         function normalizePeriodeKodeReview(periodeVal) {
@@ -483,7 +566,312 @@
             return cleaned || "Q1";
         }
 
+        function parseTahunPeriodeReview(tahunPeriodeStr) {
+            const raw = String(tahunPeriodeStr || "2026 - Q1").trim();
+            const parts = raw.split("-").map(s => s.trim()).filter(Boolean);
+            return {
+                tahun: normalizeTahunPenuhReview(parts[0] || "2026"),
+                periode: normalizePeriodeKodeReview(parts[1] || "Q1")
+            };
+        }
+
+        function normalizeReviewStageStatus(rawStatus) {
+            const val = String(rawStatus || "").trim();
+            if (!val || val === "Perlu Review" || val === "Waiting Review Kabag") {
+                return "Waiting Review Kepala Bagian";
+            }
+            if (val === "Waiting Review Divisi" || val === "Waiting Review Kadiv") {
+                return "Waiting Review Kepala Divisi";
+            }
+            if (val.toLowerCase() === "perlu revisi" || val.toLowerCase() === "rejected") {
+                return "Reject";
+            }
+            return val;
+        }
+
+        function computeTransitionedReviewStatus(currentStatus, decisionType, explicitStatus) {
+            if (explicitStatus) {
+                return normalizeReviewStageStatus(explicitStatus);
+            }
+
+            const stage = normalizeReviewStageStatus(currentStatus);
+            const act = String(decisionType || "").toLowerCase();
+
+            if (stage === "Waiting Review Kepala Bagian") {
+                if (act === "approve") return "Waiting Review Kepala Divisi";
+                if (act === "reject") return "Reject";
+            }
+
+            if (stage === "Waiting Review Kepala Divisi") {
+                if (act === "approve") return "Disetujui";
+                if (act === "reject") return "Waiting Review Kepala Bagian";
+            }
+
+            if (act === "approve") {
+                return stage === "Waiting Review Kepala Divisi" ? "Disetujui" : "Waiting Review Kepala Divisi";
+            }
+            if (act === "reject") {
+                return stage === "Waiting Review Kepala Divisi" ? "Waiting Review Kepala Bagian" : "Reject";
+            }
+
+            return stage;
+        }
+
+        function returnItemToTambahAssessment(item, catatan) {
+            const returnedList = readReturnedAssessmentsStore();
+            const entry = {
+                id: item.storageId || item.id,
+                kodeKompetensi: formatKodeKompetensiReview(item),
+                namaUnit: item.namaUnit,
+                namaIndikator: item.namaIndikator,
+                namaRegulasi: item.namaRegulasi,
+                tahun: item.tahun,
+                periode: item.periode,
+                subTerupload: item.subTerupload,
+                totalSub: item.totalSub,
+                jumlahTemuanAudit: item.jumlahTemuanAudit,
+                status: "Reject",
+                catatan: catatan || "Dikembalikan karena di-reject pada tahap Waiting Review Kepala Bagian.",
+                targetPage: "tambah-assessment.html",
+                returnedAt: new Date().toISOString()
+            };
+
+            const filtered = returnedList.filter(r => r.id !== entry.id);
+            filtered.unshift(entry);
+            writeReturnedAssessmentsStore(filtered);
+
+            const records = readStoredComplianceRecords();
+            if (records.length > 0) {
+                const updatedRecords = records.map(rec => {
+                    const recKey = rec.id || `${rec.tahunPeriode || "2026 - Q1"}__${rec.unit || ""}__${rec.kodeIndikator || ""}`;
+                    const matchesId = item.storageId && recKey === item.storageId;
+                    const matchesUnitAndInd =
+                        rec.unit === item.namaUnit &&
+                        String(rec.namaIndikator || rec.kodeIndikator || "").toLowerCase() === String(item.namaIndikator || "").toLowerCase();
+                    if (matchesId || matchesUnitAndInd) {
+                        return {
+                            ...rec,
+                            status: "Reject",
+                            reviewStatus: "Reject",
+                            reviewCatatan: entry.catatan
+                        };
+                    }
+                    return rec;
+                });
+                writeStoredComplianceRecords(updatedRecords);
+            }
+        }
+
+        function findMatchingDecisionRecord(item, decisionsStore, urlParams) {
+            const periodeDash = `${item.tahun}-${item.periode}`;
+            const candidates = [
+                item.id ? `id:${item.id}` : null,
+                item.storageId ? `id:${item.storageId}` : null,
+                `key:${periodeDash}::${item.namaUnit}`,
+                `key:${item.tahun} - ${item.periode}::${item.namaUnit}`
+            ].filter(Boolean);
+
+            for (const k of candidates) {
+                if (decisionsStore[k]) {
+                    return { key: k, data: decisionsStore[k] };
+                }
+            }
+
+            const qId = urlParams.get("id");
+            const qUnit = urlParams.get("unit");
+            const qPeriode = urlParams.get("periode");
+            const qStatus = urlParams.get("status");
+            const qDecision = urlParams.get("decision");
+            const qNote = urlParams.get("note");
+
+            const matchesQuery =
+                (qId && (String(qId) === String(item.id) || String(qId) === String(item.storageId))) ||
+                (qUnit && qUnit === item.namaUnit && (!qPeriode || String(item.periode).toUpperCase() === String(qPeriode).toUpperCase()));
+
+            if (matchesQuery && (qStatus || qDecision)) {
+                return {
+                    key: candidates[0] || `query:${item.id}`,
+                    data: {
+                        status: qStatus || "",
+                        lastDecision: qDecision || "",
+                        note: qNote || ""
+                    }
+                };
+            }
+
+            return null;
+        }
+
+        function applyDecisionsFromLocalStorage(rows) {
+            const decisionsStore = readReviewDecisionsStore();
+            const urlParams = new URLSearchParams(window.location.search || "");
+            const activeRows = [];
+
+            for (const row of rows) {
+                const matched = findMatchingDecisionRecord(row, decisionsStore, urlParams);
+                if (!matched || !matched.data) {
+                    activeRows.push(row);
+                    continue;
+                }
+
+                const dec = matched.data;
+                const prevStatus = normalizeReviewStageStatus(row.status);
+                const nextStatus = computeTransitionedReviewStatus(prevStatus, dec.lastDecision, dec.status);
+                const nextCatatan = dec.note !== undefined && dec.note !== "" ? dec.note : row.catatan;
+
+                if (nextStatus === "Reject") {
+                    returnItemToTambahAssessment({ ...row, status: "Reject", catatan: nextCatatan }, nextCatatan);
+                    continue;
+                }
+
+                const updatedRow = {
+                    ...row,
+                    status: nextStatus,
+                    catatan: nextCatatan
+                };
+
+                decisionsStore[matched.key] = {
+                    ...dec,
+                    status: nextStatus,
+                    note: nextCatatan
+                };
+
+                syncReviewDecisionToStorage(updatedRow);
+                activeRows.push(updatedRow);
+            }
+
+            writeReviewDecisionsStore(decisionsStore);
+            return activeRows;
+        }
+
+        function mapSubmittedRecordToReviewRow(rec, index) {
+            const totalSub = Math.max(
+                1,
+                Number(rec.totalSubIndikator) ||
+                (Array.isArray(rec.subIndikator) ? rec.subIndikator.length : 1)
+            );
+            const uploadedCount = Math.max(
+                0,
+                Math.min(
+                    totalSub,
+                    typeof rec.uploadedCount === "number"
+                        ? rec.uploadedCount
+                        : (Array.isArray(rec.subIndikator)
+                            ? rec.subIndikator.filter(s => s && s.dokumen && s.dokumen.name).length
+                            : 0)
+                )
+            );
+
+            const temuanCount = typeof rec.jumlahTemuanAudit === "number"
+                ? Math.max(0, rec.jumlahTemuanAudit)
+                : (Array.isArray(rec.subIndikator)
+                    ? rec.subIndikator.filter(s => s && (s.temuanAudit || (typeof s.nilai === "number" && s.nilai < 75))).length
+                    : 0);
+
+            const { tahun, periode } = parseTahunPeriodeReview(rec.tahunPeriode);
+            const unitName = rec.unit || "Satuan Kerja Manajemen Risiko (SKMR)";
+            const kodeUnit = extractKodeUnitReview(unitName);
+            const kodeInd = String(rec.kodeIndikator || `IND-${String(index + 1).padStart(3, "0")}`).trim();
+            const kodeKompetensi = rec.kodeKompetensi || `${kodeUnit}-${normalizeTahunSingkatReview(tahun)}-${periode}-${kodeInd}`;
+            const regulasiLabel = rec.nomorRegulasi
+                ? `${rec.nomorRegulasi}${rec.regulasi ? ` — ${rec.regulasi}` : ""}`
+                : (rec.regulasi || "-");
+            const storageKeyId = rec.id || `${rec.tahunPeriode || "2026 - Q1"}__${unitName}__${kodeInd}`;
+
+            return {
+                id: `REV-${storageKeyId}`,
+                storageId: storageKeyId,
+                kodeKompetensi: kodeKompetensi,
+                namaUnit: unitName,
+                namaIndikator: rec.namaIndikator || kodeInd,
+                subTerupload: uploadedCount,
+                totalSub: totalSub,
+                jumlahTemuanAudit: temuanCount,
+                tahun: tahun,
+                periode: periode,
+                namaRegulasi: regulasiLabel,
+                complianceStatus: "Submitted",
+                status: normalizeReviewStageStatus(rec.reviewStatus),
+                catatan: rec.reviewCatatan || "",
+                isFromStorage: true
+            };
+        }
+
+        function loadSubmittedReviewDataset() {
+            const storedRecords = readStoredComplianceRecords();
+            const submittedStored = storedRecords.filter(rec => {
+                if (!rec || typeof rec !== "object") return false;
+                const st = String(rec.status || "").trim().toLowerCase();
+                return st === "submitted" || st === "waiting review kepala bagian" || st === "waiting review kepala divisi";
+            });
+
+            const mappedStoredRows = submittedStored.map((rec, idx) => mapSubmittedRecordToReviewRow(rec, idx));
+            const storedIndicators = new Set(
+                mappedStoredRows.map(r => String(r.namaIndikator || "").trim().toLowerCase())
+            );
+
+            const remainingDefaults = defaultSubmittedDataset
+                .filter(def => !storedIndicators.has(String(def.namaIndikator || "").trim().toLowerCase()))
+                .map(def => ({ ...def }));
+
+            const combined = [...mappedStoredRows, ...remainingDefaults];
+            reviewDataset = applyDecisionsFromLocalStorage(combined);
+        }
+
+        function populateReviewFilters() {
+            const tahunSelect = document.getElementById("filterTahun");
+            const unitSelect = document.getElementById("filterUnit");
+
+            if (tahunSelect) {
+                const currentTahun = tahunSelect.value;
+                const baseYears = ["2026", "2025"];
+                const dataYears = reviewDataset.map(item => String(item.tahun || "")).filter(Boolean);
+                const allYears = Array.from(new Set([...baseYears, ...dataYears])).sort((a, b) => b.localeCompare(a));
+
+                tahunSelect.innerHTML = `<option value="">Semua Tahun</option>` + allYears
+                    .map(yr => `<option value="${escapeHtml(yr)}">${escapeHtml(yr)}</option>`)
+                    .join("");
+                tahunSelect.value = currentTahun;
+            }
+
+            if (unitSelect) {
+                const currentUnit = unitSelect.value;
+                const baseUnits = [
+                    "Satuan Kerja Manajemen Risiko (SKMR)",
+                    "Divisi Kepatuhan & Tata Kelola (DKTK)",
+                    "Divisi Keamanan Informasi & Data (DKID)",
+                    "Satuan Audit Internal (SAI)"
+                ];
+                const dataUnits = reviewDataset.map(item => String(item.namaUnit || "")).filter(Boolean);
+                const allUnits = Array.from(new Set([...baseUnits, ...dataUnits]));
+
+                unitSelect.innerHTML = `<option value="">Semua Unit</option>` + allUnits
+                    .map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`)
+                    .join("");
+                unitSelect.value = currentUnit;
+            }
+        }
+
+        function syncReviewDecisionToStorage(updatedItem) {
+            if (!updatedItem || !updatedItem.isFromStorage || !updatedItem.storageId) return;
+            const records = readStoredComplianceRecords();
+            const idx = records.findIndex(r => (r.id || `${r.tahunPeriode || "2026 - Q1"}__${r.unit || ""}__${r.kodeIndikator || ""}`) === updatedItem.storageId);
+            if (idx !== -1) {
+                records[idx] = {
+                    ...records[idx],
+                    status: updatedItem.status === "Reject" ? "Reject" : records[idx].status,
+                    reviewStatus: updatedItem.status,
+                    reviewCatatan: updatedItem.catatan
+                };
+                writeStoredComplianceRecords(records);
+            }
+        }
+
         function formatKodeKompetensiReview(item) {
+            if (item && item.isFromStorage && item.kodeKompetensi) {
+                return item.kodeKompetensi;
+            }
+
             const kodeUnit = extractKodeUnitReview(item.namaUnit);
             const tahunPart = normalizeTahunSingkatReview(item.tahun);
             const periodePart = normalizePeriodeKodeReview(item.periode);
@@ -501,23 +889,31 @@
         }
 
         function renderReviewStatusBadge(status) {
-            if (status === "Disetujui") {
+            const normalizedStatus = normalizeReviewStageStatus(status);
+            if (normalizedStatus === "Disetujui") {
                 return `
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
                         Disetujui
                     </span>
                 `;
             }
-            if (status === "Perlu Revisi") {
+            if (normalizedStatus === "Reject" || normalizedStatus === "Perlu Revisi") {
                 return `
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
-                        Perlu Revisi
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 whitespace-nowrap">
+                        ${escapeHtml(normalizedStatus)}
+                    </span>
+                `;
+            }
+            if (normalizedStatus === "Waiting Review Kepala Divisi") {
+                return `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 whitespace-nowrap">
+                        Waiting Review Kepala Divisi
                     </span>
                 `;
             }
             return `
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                    Perlu Review
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap">
+                    Waiting Review Kepala Bagian
                 </span>
             `;
         }
@@ -532,12 +928,14 @@
 
             const filtered = reviewDataset.filter(item => {
                 const kodeFormatted = formatKodeKompetensiReview(item);
+                const statusLabel = normalizeReviewStageStatus(item.status).toLowerCase();
                 const matchKeyword = !keyword ||
                     kodeFormatted.toLowerCase().includes(keyword) ||
                     String(item.kodeKompetensi || "").toLowerCase().includes(keyword) ||
                     String(item.namaUnit || "").toLowerCase().includes(keyword) ||
                     String(item.namaIndikator || "").toLowerCase().includes(keyword) ||
-                    String(item.namaRegulasi || "").toLowerCase().includes(keyword);
+                    String(item.namaRegulasi || "").toLowerCase().includes(keyword) ||
+                    statusLabel.includes(keyword);
 
                 const matchTahun = !selectedTahun || String(item.tahun) === selectedTahun;
                 const matchPeriode = !selectedPeriode || String(item.periode) === selectedPeriode;
@@ -565,11 +963,13 @@
                     : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
 
                 const kodeFormatted = formatKodeKompetensiReview(item);
+                const safeId = escapeHtml(item.id);
+                const currentStatus = normalizeReviewStageStatus(item.status);
                 return `
                     <tr class="hover:bg-slate-50 dark:hover:bg-[#131a29]/60 transition">
-                        <td class="py-4 px-6 font-mono text-blue-600 dark:text-blue-400 font-semibold whitespace-nowrap">${kodeFormatted}</td>
-                        <td class="py-4 px-6 font-semibold text-slate-900 dark:text-white">${item.namaUnit}</td>
-                        <td class="py-4 px-6 text-slate-700 dark:text-slate-200">${item.namaIndikator}</td>
+                        <td class="py-4 px-6 font-mono text-blue-600 dark:text-blue-400 font-semibold whitespace-nowrap">${escapeHtml(kodeFormatted)}</td>
+                        <td class="py-4 px-6 font-semibold text-slate-900 dark:text-white">${escapeHtml(item.namaUnit)}</td>
+                        <td class="py-4 px-6 text-slate-700 dark:text-slate-200">${escapeHtml(item.namaIndikator)}</td>
                         <td class="py-4 px-6 text-center">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                                 ${item.subTerupload} / ${item.totalSub} Sub
@@ -580,11 +980,11 @@
                                 ${item.jumlahTemuanAudit} Temuan
                             </span>
                         </td>
-                        <td class="py-4 px-6 text-center">${renderReviewStatusBadge(item.status || "Perlu Review")}</td>
+                        <td class="py-4 px-6 text-center">${renderReviewStatusBadge(currentStatus)}</td>
                         <td class="py-4 px-6 text-center">
                             <div class="inline-flex items-center justify-center space-x-1.5">
                                 <a
-                                    href="detail-review.html?id=${encodeURIComponent(item.id)}&kode=${encodeURIComponent(kodeFormatted)}&unit=${encodeURIComponent(item.namaUnit)}&tahun=${encodeURIComponent(item.tahun)}&periode=${encodeURIComponent(item.periode)}"
+                                    href="detail-review.html?id=${encodeURIComponent(item.id)}&kode=${encodeURIComponent(kodeFormatted)}&unit=${encodeURIComponent(item.namaUnit)}&tahun=${encodeURIComponent(item.tahun)}&periode=${encodeURIComponent(item.periode)}&status=${encodeURIComponent(currentStatus)}"
                                     title="Review"
                                     aria-label="Review"
                                     class="inline-flex items-center justify-center p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-500/20 text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 border border-slate-300 dark:border-slate-700/60 transition"
@@ -593,10 +993,10 @@
                                 </a>
                                 <button
                                     type="button"
-                                    onclick="openDetailReviewModal('${item.id}')"
+                                    onclick="openDetailReviewModal('${safeId}')"
                                     title="Detail"
                                     aria-label="Detail"
-                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-blue-500/20 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-300 dark:border-slate-700/60 transition"
+                                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-blue-500/20 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-300 dark:border-slate-700/60 transition cursor-pointer"
                                 >
                                     <i class="fa-solid fa-eye text-xs"></i>
                                 </button>
@@ -615,7 +1015,7 @@
             document.getElementById("reviewModalKode").textContent = formatKodeKompetensiReview(item);
             document.getElementById("reviewModalUnit").textContent = item.namaUnit;
             document.getElementById("reviewModalIndikator").textContent = item.namaIndikator;
-            document.getElementById("inputStatusReview").value = item.status || "Perlu Review";
+            document.getElementById("inputStatusReview").value = normalizeReviewStageStatus(item.status);
             document.getElementById("inputCatatanReview").value = item.catatan || "";
             document.getElementById("reviewActionModal").classList.remove("hidden");
         }
@@ -627,16 +1027,25 @@
         function handleSaveReviewDecision(event) {
             event.preventDefault();
             const id = document.getElementById("reviewItemId").value;
-            const status = document.getElementById("inputStatusReview").value;
+            const selectedStatus = normalizeReviewStageStatus(document.getElementById("inputStatusReview").value);
             const catatan = document.getElementById("inputCatatanReview").value.trim();
 
             const idx = reviewDataset.findIndex(row => row.id === id);
             if (idx !== -1) {
-                reviewDataset[idx] = {
-                    ...reviewDataset[idx],
-                    status,
-                    catatan
-                };
+                const currentItem = reviewDataset[idx];
+                const finalStatus = computeTransitionedReviewStatus(currentItem.status, null, selectedStatus);
+
+                if (finalStatus === "Reject") {
+                    returnItemToTambahAssessment({ ...currentItem, status: "Reject", catatan }, catatan);
+                    reviewDataset.splice(idx, 1);
+                } else {
+                    reviewDataset[idx] = {
+                        ...currentItem,
+                        status: finalStatus,
+                        catatan
+                    };
+                    syncReviewDecisionToStorage(reviewDataset[idx]);
+                }
             }
 
             renderReviewTable();
@@ -647,16 +1056,18 @@
             const item = reviewDataset.find(row => row.id === id);
             if (!item) return;
 
+            const currentStatus = normalizeReviewStageStatus(item.status);
             document.getElementById("detailReviewModalBody").innerHTML = `
-                <p><span class="text-slate-500 dark:text-slate-400">Kode Kompetensi:</span> <strong class="font-mono text-blue-600 dark:text-blue-400">${formatKodeKompetensiReview(item)}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Nama Unit:</span> <strong class="text-slate-900 dark:text-white">${item.namaUnit}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Tahun / Periode:</span> <strong class="text-slate-800 dark:text-slate-200">${item.tahun} - ${item.periode}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Regulasi Acuan:</span> <strong class="text-slate-800 dark:text-slate-200">${item.namaRegulasi}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Nama Indikator:</span> <strong class="text-slate-800 dark:text-slate-200">${item.namaIndikator}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Kode Kompetensi:</span> <strong class="font-mono text-blue-600 dark:text-blue-400">${escapeHtml(formatKodeKompetensiReview(item))}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Nama Unit:</span> <strong class="text-slate-900 dark:text-white">${escapeHtml(item.namaUnit)}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Tahun / Periode:</span> <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(item.tahun)} - ${escapeHtml(item.periode)}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Regulasi Acuan:</span> <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(item.namaRegulasi)}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Nama Indikator:</span> <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(item.namaIndikator)}</strong></p>
                 <p><span class="text-slate-500 dark:text-slate-400">Sub Indikator Terupload:</span> <strong class="text-blue-600 dark:text-blue-400">${item.subTerupload} / ${item.totalSub} Sub</strong></p>
                 <p><span class="text-slate-500 dark:text-slate-400">Jumlah Temuan Audit:</span> <strong class="${item.jumlahTemuanAudit > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}">${item.jumlahTemuanAudit} Temuan</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Status:</span> <strong class="text-slate-800 dark:text-slate-200">${item.status}</strong></p>
-                <p><span class="text-slate-500 dark:text-slate-400">Catatan Reviewer:</span> <span class="text-slate-700 dark:text-slate-300">${item.catatan || "-"}</span></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Status Kepatuhan:</span> <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(item.complianceStatus || "Submitted")}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Status Review:</span> <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(currentStatus)}</strong></p>
+                <p><span class="text-slate-500 dark:text-slate-400">Catatan Reviewer:</span> <span class="text-slate-700 dark:text-slate-300">${escapeHtml(item.catatan || "-")}</span></p>
             `;
             document.getElementById("detailReviewModal").classList.remove("hidden");
         }
@@ -666,6 +1077,8 @@
         }
 
         document.addEventListener("DOMContentLoaded", function () {
+            loadSubmittedReviewDataset();
+            populateReviewFilters();
             renderReviewTable();
         });
     </script>

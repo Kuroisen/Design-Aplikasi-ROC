@@ -166,7 +166,7 @@
                     <div>
                         <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Early Warning System (EWS)</h2>
                         <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                            Daftar peringatan dini untuk indikator dengan nilai di bawah threshold yang memerlukan perhatian atau tindak lanjut.
+                            Daftar peringatan dini untuk indikator dengan kategori kepatuhan Tidak Patuh yang memerlukan perhatian atau tindak lanjut.
                         </p>
                     </div>
                     <button
@@ -189,12 +189,12 @@
                             </span>
                         </div>
                         <p id="kpiTotalAlert" class="text-2xl font-bold text-slate-900 dark:text-white mt-2">0</p>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Nilai di bawah threshold</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Kategori Tidak Patuh</p>
                     </div>
 
                     <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Risiko Kritis & Tinggi</span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tidak Patuh</span>
                             <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                                 <i class="fa-solid fa-triangle-exclamation text-xs"></i>
                             </span>
@@ -247,7 +247,7 @@
 
                         <div class="md:col-span-3">
                             <label for="filterLevel" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                                Level Risiko
+                                Level (Threshold Kepatuhan)
                             </label>
                             <select
                                 id="filterLevel"
@@ -255,9 +255,7 @@
                                 class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition cursor-pointer"
                             >
                                 <option value="">Semua Level</option>
-                                <option value="Kritis">Kritis</option>
-                                <option value="Tinggi">Tinggi</option>
-                                <option value="Sedang">Sedang</option>
+                                <option value="Tidak Patuh">Tidak Patuh</option>
                             </select>
                         </div>
 
@@ -307,7 +305,7 @@
                                     <th class="py-3.5 px-6 whitespace-nowrap">Kode</th>
                                     <th class="py-3.5 px-6">Indikator</th>
                                     <th class="py-3.5 px-6 whitespace-nowrap">Unit Kerja</th>
-                                    <th class="py-3.5 px-6 whitespace-nowrap">Nilai / Treshold</th>
+                                    <th class="py-3.5 px-6 whitespace-nowrap">Nilai</th>
                                     <th class="py-3.5 px-6 text-center whitespace-nowrap">Level</th>
                                     <th class="py-3.5 px-6 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
@@ -341,7 +339,7 @@
 
             <!-- Body Modal -->
             <div class="p-5 overflow-y-auto custom-scrollbar space-y-5 text-xs flex-1">
-                <!-- Ringkasan Total Nilai, Treshold Nilai, dan Status -->
+                <!-- Ringkasan Total Nilai, Level Kepatuhan, dan Status -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-3.5">
                         <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Nilai</span>
@@ -349,8 +347,8 @@
                     </div>
 
                     <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-3.5">
-                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Treshold Nilai</span>
-                        <span id="modalEwsTresholdNilai" class="font-mono text-lg font-bold text-indigo-600 dark:text-indigo-400 mt-1 block">0</span>
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Level Kepatuhan</span>
+                        <div id="modalEwsLevelBadge" class="mt-1.5">-</div>
                     </div>
 
                     <div class="bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg p-3.5">
@@ -438,11 +436,10 @@
             {
                 id: 'EWS-2026-01',
                 indicator: 'Ketercapaian Pelaporan Regulasi Berkala',
-                description: 'Akumulasi capaian pelaporan berkala yang berada di bawah batas ambang (threshold) yang ditetapkan.',
+                description: 'Indikator berada pada kategori kepatuhan Tidak Patuh dan memerlukan tindak lanjut segera.',
                 unit: 'Divisi Kepatuhan & Tata Kelola (DKTK)',
-                nilai: 64,
-                treshold: 80,
-                level: 'Kritis',
+                nilai: 14,
+                level: 'Tidak Patuh',
                 status: 'Terbuka',
                 detectedAt: '29 Nov 2026, 09:15 WIB',
                 subIndicators: [
@@ -450,24 +447,23 @@
                         code: 'SUB-EWS-01A',
                         name: 'Pelaporan Otoritas Bulanan',
                         description: 'Jumlah indikator laporan bulanan yang telah diserahkan sesuai jadwal regulator.',
-                        value: 34
+                        value: 8
                     },
                     {
                         code: 'SUB-EWS-01B',
                         name: 'Validasi Dokumen Kepatuhan',
                         description: 'Jumlah berkas kepatuhan yang telah diverifikasi dan dinyatakan lengkap.',
-                        value: 30
+                        value: 6
                     }
                 ]
             },
             {
                 id: 'EWS-2026-02',
                 indicator: 'Kelengkapan Dokumen Pendukung Self-Assessment',
-                description: 'Akumulasi poin kelengkapan dokumen pendukung yang masih di bawah target threshold.',
+                description: 'Indikator berada pada kategori kepatuhan Tidak Patuh dan sedang ditelaah oleh unit terkait.',
                 unit: 'Satuan Kerja Manajemen Risiko (SKMR)',
-                nilai: 72,
-                treshold: 85,
-                level: 'Tinggi',
+                nilai: 18,
+                level: 'Tidak Patuh',
                 status: 'Dalam Investigasi',
                 detectedAt: '28 Nov 2026, 14:20 WIB',
                 subIndicators: [
@@ -475,24 +471,23 @@
                         code: 'SUB-EWS-02A',
                         name: 'Bukti Dukung Kebijakan & SOP',
                         description: 'Jumlah dokumen prosedur standar yang telah diunggah dan dilampirkan.',
-                        value: 40
+                        value: 10
                     },
                     {
                         code: 'SUB-EWS-02B',
                         name: 'Berita Acara Evaluasi Unit',
                         description: 'Jumlah catatan evaluasi unit yang telah disahkan oleh penanggung jawab.',
-                        value: 32
+                        value: 8
                     }
                 ]
             },
             {
                 id: 'EWS-2026-03',
                 indicator: 'Kepatuhan Jadwal Tindak Lanjut Temuan',
-                description: 'Capaian penyelesaian tindak lanjut tepat waktu yang berada di bawah threshold.',
+                description: 'Indikator berada pada kategori kepatuhan Tidak Patuh terkait penyelesaian temuan.',
                 unit: 'Satuan Audit Internal (SAI)',
-                nilai: 58,
-                treshold: 75,
-                level: 'Sedang',
+                nilai: 12,
+                level: 'Tidak Patuh',
                 status: 'Terbuka',
                 detectedAt: '27 Nov 2026, 16:05 WIB',
                 subIndicators: [
@@ -500,24 +495,23 @@
                         code: 'SUB-EWS-03A',
                         name: 'Rencana Aksi Korektif (CAP)',
                         description: 'Jumlah rencana perbaikan yang telah diimplementasikan sesuai target waktu.',
-                        value: 33
+                        value: 7
                     },
                     {
                         code: 'SUB-EWS-03B',
                         name: 'Verifikasi Efektivitas Kontrol',
                         description: 'Jumlah kontrol internal yang telah dinyatakan efektif setelah pengujian ulang.',
-                        value: 25
+                        value: 5
                     }
                 ]
             },
             {
                 id: 'EWS-2026-04',
                 indicator: 'Cakupan Sertifikasi Kepatuhan Pegawai',
-                description: 'Jumlah pegawai yang lulus sertifikasi kepatuhan telah melampaui threshold.',
+                description: 'Indikator berada pada kategori kepatuhan Tidak Patuh dan telah ditindaklanjuti.',
                 unit: 'Divisi Sumber Daya Manusia (DSDM)',
-                nilai: 96,
-                treshold: 85,
-                level: 'Sedang',
+                nilai: 16,
+                level: 'Tidak Patuh',
                 status: 'Terselesaikan',
                 detectedAt: '25 Nov 2026, 10:30 WIB',
                 subIndicators: [
@@ -525,13 +519,13 @@
                         code: 'SUB-EWS-04A',
                         name: 'Sertifikasi Dasar Kepatuhan',
                         description: 'Jumlah peserta yang telah menyelesaikan ujian sertifikasi dasar.',
-                        value: 52
+                        value: 9
                     },
                     {
                         code: 'SUB-EWS-04B',
                         name: 'Sertifikasi Lanjutan Tata Kelola',
                         description: 'Jumlah peserta yang telah menyelesaikan pelatihan lanjutan tata kelola.',
-                        value: 44
+                        value: 7
                     }
                 ]
             }
@@ -539,26 +533,12 @@
 
         let activeModalAlertId = null;
 
-        function isBelowThreshold(item) {
-            return Number(item.nilai) < Number(item.treshold);
-        }
-
-        function getBelowThresholdAlerts() {
-            return ewsAlerts.filter(isBelowThreshold);
-        }
-
-        function formatNilaiTreshold(item) {
-            return `${Number(item.nilai)} / ${Number(item.treshold)}`;
+        function getEwsAlertsList() {
+            return ewsAlerts.filter(item => String(item.level || '').trim() === 'Tidak Patuh');
         }
 
         function getLevelBadge(level) {
-            if (level === 'Kritis') {
-                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">Kritis</span>';
-            }
-            if (level === 'Tinggi') {
-                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">Tinggi</span>';
-            }
-            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30">Sedang</span>';
+            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">Tidak Patuh</span>';
         }
 
         function getStatusBadge(status) {
@@ -572,11 +552,11 @@
         }
 
         function updateSummaryCards() {
-            const belowList = getBelowThresholdAlerts();
-            document.getElementById('kpiTotalAlert').textContent = belowList.length;
-            document.getElementById('kpiHighRisk').textContent = belowList.filter(a => a.level === 'Kritis' || a.level === 'Tinggi').length;
-            document.getElementById('kpiInvestigating').textContent = belowList.filter(a => a.status === 'Dalam Investigasi').length;
-            document.getElementById('kpiResolved').textContent = belowList.filter(a => a.status === 'Terselesaikan').length;
+            const alertList = getEwsAlertsList();
+            document.getElementById('kpiTotalAlert').textContent = alertList.length;
+            document.getElementById('kpiHighRisk').textContent = alertList.filter(a => a.level === 'Tidak Patuh').length;
+            document.getElementById('kpiInvestigating').textContent = alertList.filter(a => a.status === 'Dalam Investigasi').length;
+            document.getElementById('kpiResolved').textContent = alertList.filter(a => a.status === 'Terselesaikan').length;
         }
 
         function renderEwsTable() {
@@ -586,12 +566,13 @@
             const levelFilter = document.getElementById('filterLevel')?.value || '';
             const statusFilter = document.getElementById('filterStatus')?.value || '';
 
-            const filtered = getBelowThresholdAlerts().filter(item => {
+            const filtered = getEwsAlertsList().filter(item => {
                 const matchKeyword = !keyword ||
                     item.id.toLowerCase().includes(keyword) ||
                     item.indicator.toLowerCase().includes(keyword) ||
                     item.unit.toLowerCase().includes(keyword) ||
-                    formatNilaiTreshold(item).toLowerCase().includes(keyword);
+                    String(item.nilai).toLowerCase().includes(keyword) ||
+                    String(item.level).toLowerCase().includes(keyword);
                 const matchLevel = !levelFilter || item.level === levelFilter;
                 const matchStatus = !statusFilter || item.status === statusFilter;
                 return matchKeyword && matchLevel && matchStatus;
@@ -605,7 +586,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="6" class="py-8 px-6 text-center text-slate-500 dark:text-slate-400">
-                            Tidak ada indikator dengan nilai di bawah threshold yang sesuai dengan filter.
+                            Tidak ada indikator dengan level Tidak Patuh yang sesuai dengan filter.
                         </td>
                     </tr>
                 `;
@@ -617,7 +598,7 @@
                     <td class="py-4 px-6 font-mono font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">${item.id}</td>
                     <td class="py-4 px-6 font-semibold text-slate-900 dark:text-white">${item.indicator}</td>
                     <td class="py-4 px-6 text-slate-700 dark:text-slate-300 whitespace-nowrap">${item.unit}</td>
-                    <td class="py-4 px-6 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${formatNilaiTreshold(item)}</td>
+                    <td class="py-4 px-6 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${Number(item.nilai)}</td>
                     <td class="py-4 px-6 text-center whitespace-nowrap">${getLevelBadge(item.level)}</td>
                     <td class="py-4 px-6 text-right whitespace-nowrap">
                         <button
@@ -679,7 +660,7 @@
             document.getElementById('modalEwsTitle').textContent = target.indicator;
             document.getElementById('modalEwsCode').textContent = target.id;
             document.getElementById('modalEwsTotalNilai').textContent = Number(target.nilai);
-            document.getElementById('modalEwsTresholdNilai').textContent = Number(target.treshold);
+            document.getElementById('modalEwsLevelBadge').innerHTML = getLevelBadge(target.level);
             document.getElementById('modalEwsStatusBadge').innerHTML = getStatusBadge(target.status);
             document.getElementById('modalEwsUnit').textContent = target.unit;
             document.getElementById('modalEwsDate').textContent = target.detectedAt;

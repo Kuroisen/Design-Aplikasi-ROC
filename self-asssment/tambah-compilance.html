@@ -33,7 +33,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Global Theme Manager -->
     <script src="../theme.js"></script>
-    
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -67,13 +67,13 @@
 <body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
 
     <div class="flex h-screen overflow-hidden">
-        
+
         <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
         <div id="sidebar-container" class="shrink-0"></div>
 
         <!-- AREA KONTEN UTAMA -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            
+
             <!-- Top Header / Navbar -->
             <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-8 shrink-0 transition-colors duration-200">
                 <div class="flex items-center space-x-4">
@@ -81,7 +81,7 @@
                     <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
-                    
+
                     <!-- Breadcrumb / Judul Halaman -->
                     <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
                         <a href="self-assessment.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">Self-Assessment</a>
@@ -116,10 +116,10 @@
                 </div>
             </header>
 
-            <!-- Main Workspace (Flex Column Penuh Tinggi agar Container Atas & Tabbing Tetap, Hanya Isi Penilaian yang Di-scroll) -->
+            <!-- Main Workspace (Flex Column Penuh Tinggi agar Container Atas Tetap, Hanya Isi Compliance yang Di-scroll) -->
             <main class="flex-1 flex flex-col min-h-0 overflow-hidden p-8 gap-4">
-                
-                <!-- 1 Container Informasi Tambah Compliance (Memuat Label Kembali, Tahun-Periode & Unit, Posisi Tetap) -->
+
+                <!-- Container Informasi Tambah Compliance -->
                 <div id="tambahComplianceInfoContainer" class="shrink-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md dark:shadow-xl space-y-4">
                     <div class="space-y-2">
                         <!-- Label Dapat Diklik: Kembali ke List of Compliance -->
@@ -138,7 +138,7 @@
                             <div class="space-y-1.5">
                                 <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-wide">Tambah Compliance</h2>
                                 <p id="pageSubtitle" class="text-sm text-slate-600 dark:text-slate-400">
-                                    Isi indikator kepatuhan, dokumen sub-indikator, dan temuan finding audit.
+                                    Pilih indikator kepatuhan yang belum terdaftar, lengkapi nilai (1–100), dan unggah dokumen pada setiap sub-indikator.
                                 </p>
                             </div>
 
@@ -162,13 +162,13 @@
                             <i id="alertIcon" class="fa-solid fa-circle-check text-sm"></i>
                             <span id="alertText"></span>
                         </div>
-                        <button type="button" onclick="hideAlert()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                        <button type="button" onclick="hideAlert()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- Bar Tombol Simpan Tambah Compliance (1 Tombol Simpan Utama di Atas) -->
+                <!-- Bar Tombol Simpan Tambah Compliance -->
                 <div id="tambahComplianceSaveBar" class="shrink-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl px-6 py-3.5 shadow-sm flex items-center justify-end space-x-3 text-xs">
                     <a
                         id="btnCancelCompliance"
@@ -187,42 +187,10 @@
                     </button>
                 </div>
 
-                <!-- Container Utama Tabbing & Penilaian (Tabbing Tetap, Hanya Isi Penilaian yang Di-scroll) -->
+                <!-- Container Utama Isi Compliance (Langsung ke Isi Tanpa Tabbing, Hanya Isi yang Di-scroll) -->
                 <div class="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
-                    <!-- Bar Tabbing Tetap (Tidak Ikut Ke-scroll) -->
-                    <div class="shrink-0 bg-slate-50 dark:bg-[#131a29] px-6 pt-3 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2 overflow-x-auto">
-                        <button
-                            type="button"
-                            id="tabBtnCompliance"
-                            onclick="switchTab('compliance')"
-                            class="px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 bg-white/80 dark:bg-[#0b0f19]/70 transition inline-flex items-center space-x-2 whitespace-nowrap cursor-pointer"
-                        >
-                            <i class="fa-solid fa-clipboard-check text-xs"></i>
-                            <span>1. Compliance</span>
-                        </button>
-                        <button
-                            type="button"
-                            id="tabBtnFinding"
-                            onclick="switchTab('finding')"
-                            class="px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition inline-flex items-center space-x-2 whitespace-nowrap cursor-pointer"
-                        >
-                            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
-                            <span>2. Finding</span>
-                        </button>
-                        <button
-                            type="button"
-                            id="tabBtnRisk"
-                            onclick="switchTab('risk')"
-                            class="hidden px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition items-center space-x-2 whitespace-nowrap cursor-pointer"
-                        >
-                            <i class="fa-solid fa-shield-halved text-xs"></i>
-                            <span>3. Risiko</span>
-                        </button>
-                    </div>
+                    <div id="complianceContentContainer" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6">
 
-                    <!-- ==================== TABING 1: COMPLIANCE (Isi Penilaian yang Di-scroll) ==================== -->
-                    <div id="tabPanelCompliance" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6">
-                        
                         <!-- Pemilihan Indikator -->
                         <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-5">
                             <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-3">
@@ -230,49 +198,76 @@
                                     <i class="fa-solid fa-list-check text-blue-600 dark:text-blue-400 text-sm"></i>
                                     <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Pemilihan Indikator Kepatuhan</h3>
                                 </div>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Pilih indikator untuk memuat detail regulasi & sub-indikator</span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Hanya menampilkan indikator yang belum ada di List of Compliance</span>
                             </div>
 
                             <div class="space-y-1.5 text-xs">
-                                <label for="selectIndikator" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                                <label for="indikatorPickerTrigger" class="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                                     <i class="fa-solid fa-bullseye text-blue-600 dark:text-blue-400 text-[11px]"></i>
                                     <span>Indikator <span class="text-rose-500 dark:text-rose-400">*</span></span>
                                 </label>
-                                <select
-                                    id="selectIndikator"
-                                    onchange="handleIndikatorChange()"
-                                    class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
-                                >
-                                    <option value="">-- Pilih Indikator --</option>
-                                </select>
-                            </div>
 
-                            <!-- Checkbox Potensi Risiko Kepatuhan (Muncul setelah memilih indikator) -->
-                            <div id="complianceRiskToggleBox" class="hidden pt-1 text-xs">
-                                <label
-                                    for="chkPotensiRisikoKepatuhan"
-                                    class="flex items-start sm:items-center justify-between gap-4 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-xl p-4 cursor-pointer transition"
-                                >
-                                    <div class="flex items-start sm:items-center space-x-3">
-                                        <input
-                                            type="checkbox"
-                                            id="chkPotensiRisikoKepatuhan"
-                                            onchange="handlePotensiRisikoChange()"
-                                            class="mt-0.5 sm:mt-0 w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-amber-600 focus:ring-amber-500 cursor-pointer"
-                                        >
-                                        <div>
-                                            <span class="font-semibold text-slate-900 dark:text-white block">
-                                                Berpotensi Menimbulkan Risiko Kepatuhan?
-                                            </span>
-                                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
-                                                Jika dicentang, tab <strong class="text-amber-600 dark:text-amber-400">Risiko</strong> akan ditampilkan untuk pengisian detail risiko kepatuhan.
-                                            </span>
+                                <!-- Field Pemilihan Indikator (Dropdown Card dengan Pencarian Kode / Nama Indikator) -->
+                                <div id="indikatorPickerWrapper" class="relative">
+                                    <button
+                                        type="button"
+                                        id="indikatorPickerTrigger"
+                                        onclick="toggleIndikatorDropdown()"
+                                        aria-expanded="false"
+                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 hover:border-blue-500 rounded-lg px-3.5 py-2.5 text-xs text-left flex items-center justify-between gap-3 transition cursor-pointer focus:outline-none focus:border-blue-500"
+                                    >
+                                        <div id="indikatorSelectedDisplay" class="flex items-center gap-2 min-w-0">
+                                            <span class="text-slate-500 dark:text-slate-400">-- Pilih Indikator --</span>
                                         </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <span
+                                                id="clearSelectedIndikatorBtn"
+                                                role="button"
+                                                tabindex="0"
+                                                onclick="clearSelectedIndikator(event)"
+                                                onkeydown="if (event.key === 'Enter' || event.key === ' ') clearSelectedIndikator(event);"
+                                                title="Reset pilihan indikator"
+                                                class="hidden px-1.5 py-0.5 rounded text-[11px] text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                            >
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </span>
+                                            <i id="indikatorChevronIcon" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-150"></i>
+                                        </div>
+                                    </button>
+
+                                    <!-- Panel Dropdown Pencarian & Pilihan Indikator -->
+                                    <div
+                                        id="indikatorDropdownPanel"
+                                        class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 rounded-xl shadow-2xl p-3 space-y-2.5 z-30"
+                                    >
+                                        <div class="relative flex items-center">
+                                            <i class="fa-solid fa-magnifying-glass absolute left-3 text-slate-400 text-xs pointer-events-none"></i>
+                                            <input
+                                                type="text"
+                                                id="indikatorSearchInput"
+                                                oninput="handleIndikatorSearch(this.value)"
+                                                placeholder="Cari berdasarkan kode indikator atau nama indikator..."
+                                                class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg pl-8 pr-8 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                            >
+                                            <button
+                                                type="button"
+                                                id="indikatorSearchClearBtn"
+                                                onclick="resetIndikatorSearch()"
+                                                title="Hapus kata kunci pencarian"
+                                                class="hidden absolute right-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer"
+                                            >
+                                                <i class="fa-solid fa-xmark text-xs"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                            <span>Klik item untuk memilih indikator</span>
+                                            <span id="indikatorDropdownResultMeta" class="font-medium">0 indikator tersedia</span>
+                                        </div>
+
+                                        <div id="indikatorDropdownOptionsList" class="max-h-60 overflow-y-auto custom-scrollbar space-y-1.5 pr-0.5"></div>
                                     </div>
-                                    <span id="riskToggleBadge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
-                                        Tidak Aktif
-                                    </span>
-                                </label>
+                                </div>
                             </div>
 
                             <!-- Info Otomatis: Kode Indikator, Regulasi, dan Nomor Regulasi -->
@@ -311,7 +306,9 @@
                                         <i class="fa-solid fa-layer-group text-indigo-600 dark:text-indigo-400 text-sm"></i>
                                         <span>List Sub Indikator</span>
                                     </h3>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Setiap sub indikator tampil 1 baris 1 card lengkap dengan kode, nama, deskripsi, serta upload/replace dokumen.</p>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Setiap sub indikator tampil 1 baris 1 card lengkap dengan kode, nama, deskripsi, pengisian nilai (1–100), serta upload/replace dokumen.
+                                    </p>
                                 </div>
                                 <span id="subIndicatorCountBadge" class="text-xs text-slate-500 dark:text-slate-400">0 Sub Indikator</span>
                             </div>
@@ -324,546 +321,10 @@
                         </div>
 
                     </div>
-
-                    <!-- ==================== TABING 2: FINDING (Isi Penilaian yang Di-scroll) ==================== -->
-                    <div id="tabPanelFinding" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6 hidden">
-                        
-                        <!-- Header & Tombol Tambah Finding -->
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                            <div>
-                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Daftar Finding</h3>
-                                <p id="findingAuditContext" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Penugasan Audit: Belum memilih indikator spesifik</p>
-                            </div>
-                            <button
-                                type="button"
-                                onclick="addFindingItem()"
-                                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-indigo-600/20 inline-flex items-center space-x-2 w-fit"
-                            >
-                                <i class="fa-solid fa-plus text-[11px]"></i>
-                                <span>Tambah Finding</span>
-                            </button>
-                        </div>
-
-                        <!-- Container List Finding -->
-                        <div id="findingListContainer" class="space-y-4">
-                            <!-- Di-render otomatis oleh JavaScript -->
-                        </div>
-
-                    </div>
-
-                    <!-- ==================== TABING 3: RISIKO (Isi Penilaian yang Di-scroll) ==================== -->
-                    <div id="tabPanelRisk" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6 hidden">
-
-                        <!-- Header Tab Risiko -->
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800/90 pb-4">
-                            <div>
-                                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-                                    <i class="fa-solid fa-shield-halved text-amber-600 dark:text-amber-400 text-sm"></i>
-                                    <span>Pengelolaan Risiko Kepatuhan</span>
-                                </h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                    Lengkapi tahapan mulai dari konteks kepatuhan, identifikasi &amp; heat map risiko, mitigasi, hingga dokumen evidance.
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- ==================== CONTAINER 1: KETERKAITAN KONTEKS DAN SUMBER KEPATUHAN ==================== -->
-                        <div id="riskContainer1" class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-5 text-xs">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-[11px] flex items-center justify-center border border-blue-500/30">1</span>
-                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Keterkaitan Konteks dan Sumber Kepatuhan</h4>
-                                </div>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Kode risiko otomatis & informasi regulasi/indikator terpilih</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div class="space-y-1.5">
-                                    <label for="c1KodeRisiko" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Kode Risiko Kepatuhan (Otomatis)
-                                    </label>
-                                    <div class="relative flex items-center">
-                                        <input
-                                            type="text"
-                                            id="c1KodeRisiko"
-                                            readonly
-                                            class="w-full bg-slate-100 dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 pr-10 font-mono font-semibold text-blue-600 dark:text-blue-400 focus:outline-none cursor-default"
-                                        >
-                                        <button
-                                            type="button"
-                                            onclick="regenerateRiskCode()"
-                                            title="Generate ulang kode risiko"
-                                            class="absolute right-2.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer"
-                                        >
-                                            <i class="fa-solid fa-rotate text-xs"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="space-y-1.5">
-                                    <label for="c1Tahun" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Tahun <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c1Tahun"
-                                        onchange="syncRiskContainer1State()"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
-                                    >
-                                        <option value="2024">2024</option>
-                                        <option value="2025">2025</option>
-                                        <option value="2026" selected>2026</option>
-                                        <option value="2027">2027</option>
-                                    </select>
-                                </div>
-
-                                <div class="space-y-1.5">
-                                    <label for="c1IsuPemicu" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Isu Internal / External Pemicu <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c1IsuPemicu"
-                                        onchange="syncRiskContainer1State()"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition"
-                                    >
-                                        <option value="">-- Pilih Isu Internal / External Pemicu --</option>
-                                        <option value="Internal - Perubahan Proses Bisnis & SOP">Internal - Perubahan Proses Bisnis &amp; SOP</option>
-                                        <option value="Internal - Kesiapan Sistem & Infrastruktur TI">Internal - Kesiapan Sistem &amp; Infrastruktur TI</option>
-                                        <option value="Internal - Kompetensi & Beban Kerja SDM">Internal - Kompetensi &amp; Beban Kerja SDM</option>
-                                        <option value="External - Pembaruan Ketentuan / Regulasi Regulator">External - Pembaruan Ketentuan / Regulasi Regulator</option>
-                                        <option value="External - Dinamika Pasar & Risiko Siber Eksternal">External - Dinamika Pasar &amp; Risiko Siber Eksternal</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Kewajiban Terkait (Otomatis dari Indikator Terpilih di Tab Compliance) -->
-                            <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
-                                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-2">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
-                                        <i class="fa-solid fa-link text-blue-600 dark:text-blue-400"></i>
-                                        <span>Kewajiban Terkait (Dari Indikator Tab Compliance)</span>
-                                    </span>
-                                    <span id="c1IndicatorStatusBadge" class="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                                        Menunggu pemilihan indikator
-                                    </span>
-                                </div>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                                    <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/80 rounded-lg p-3 space-y-1">
-                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nomor Regulasi</span>
-                                        <p id="c1NomorRegulasi" class="font-semibold text-emerald-600 dark:text-emerald-400">-</p>
-                                    </div>
-                                    <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/80 rounded-lg p-3 space-y-1">
-                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nama Regulasi</span>
-                                        <p id="c1NamaRegulasi" class="font-semibold text-slate-900 dark:text-white leading-relaxed">-</p>
-                                    </div>
-                                    <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/80 rounded-lg p-3 space-y-1">
-                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nomor Indikator</span>
-                                        <p id="c1NomorIndikator" class="font-mono font-bold text-blue-600 dark:text-blue-400">-</p>
-                                    </div>
-                                    <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/80 rounded-lg p-3 space-y-1">
-                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Indikator Terpilih</span>
-                                        <p id="c1NamaIndikator" class="font-semibold text-slate-900 dark:text-white leading-relaxed">-</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ==================== CONTAINER 2: IDENTIFIKASI RISIKO ==================== -->
-                        <div id="riskContainer2" class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-5 text-xs">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] flex items-center justify-center border border-indigo-500/30">2</span>
-                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Identifikasi Risiko</h4>
-                                </div>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Pemetaan risiko kepatuhan, penyebab, dampak, heat map risiko, PIC owner, dan skenario</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="space-y-1.5">
-                                    <label for="c2RisikoKepatuhan" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Risiko Kepatuhan <span class="text-rose-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        id="c2RisikoKepatuhan"
-                                        oninput="riskState.identifikasi.risikoKepatuhan = this.value"
-                                        placeholder="Tuliskan nama / judul risiko kepatuhan..."
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
-                                    >
-                                </div>
-
-                                <div class="space-y-1.5">
-                                    <label for="c2KategoriKepatuhan" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Kategori Kepatuhan <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c2KategoriKepatuhan"
-                                        onchange="riskState.identifikasi.kategoriKepatuhan = this.value"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
-                                    >
-                                        <option value="">-- Pilih Kategori Kepatuhan --</option>
-                                        <option value="Kepatuhan Pelaporan & Transparansi">Kepatuhan Pelaporan &amp; Transparansi</option>
-                                        <option value="Kepatuhan Tata Kelola & Manajemen Risiko">Kepatuhan Tata Kelola &amp; Manajemen Risiko</option>
-                                        <option value="Kepatuhan Pelindungan Data & Keamanan Informasi">Kepatuhan Pelindungan Data &amp; Keamanan Informasi</option>
-                                        <option value="Kepatuhan Operasional & Prosedur Unit">Kepatuhan Operasional &amp; Prosedur Unit</option>
-                                    </select>
-                                </div>
-
-                                <!-- Penyebab Terjadinya Risiko (Dapat Menambah / Menghapus Penyebab) -->
-                                <div class="md:col-span-2 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div>
-                                            <label class="block text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                                                Penyebab Terjadinya Risiko
-                                            </label>
-                                            <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                                                Tambahkan satu atau lebih penyebab risiko. Daftar ini juga akan muncul pada pilihan Penyebab Risiko di Container 3.
-                                            </p>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onclick="addRiskCause()"
-                                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-[11px] font-semibold transition inline-flex items-center space-x-1.5 shrink-0 cursor-pointer"
-                                        >
-                                            <i class="fa-solid fa-plus text-[10px]"></i>
-                                            <span>Tambah Penyebab</span>
-                                        </button>
-                                    </div>
-
-                                    <div id="c2CauseListContainer" class="space-y-2.5"></div>
-                                </div>
-
-                                <!-- Dampak Potensial (Jika Terjadi) - Full Kiri Kanan -->
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="c2DampakPotensial" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Dampak Potensial (Jika Terjadi)
-                                    </label>
-                                    <textarea
-                                        id="c2DampakPotensial"
-                                        rows="3"
-                                        oninput="riskState.identifikasi.dampakPotensial = this.value"
-                                        placeholder="Uraikan dampak sanksi regulator, finansial, reputasi, atau operasional..."
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
-                                    ></textarea>
-                                </div>
-
-                                <!-- Baris 1: Level Kemungkinan (1-5) -->
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="c2LevelKemungkinan" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Level Kemungkinan <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c2LevelKemungkinan"
-                                        onchange="handleHeatMapSelectionChange()"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
-                                    >
-                                        <option value="">-- Pilih Level Kemungkinan (1-5) --</option>
-                                        <option value="1">1 - Sangat Rendah</option>
-                                        <option value="2">2 - Rendah</option>
-                                        <option value="3">3 - Sedang</option>
-                                        <option value="4">4 - Tinggi</option>
-                                        <option value="5">5 - Sangat Tinggi</option>
-                                    </select>
-                                </div>
-
-                                <!-- Baris 2: Level Dampak (1-5) -->
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="c2LevelDampak" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Level Dampak <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c2LevelDampak"
-                                        onchange="handleHeatMapSelectionChange()"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
-                                    >
-                                        <option value="">-- Pilih Level Dampak (1-5) --</option>
-                                        <option value="1">1 - Tidak Signifikan</option>
-                                        <option value="2">2 - Minor</option>
-                                        <option value="3">3 - Moderat</option>
-                                        <option value="4">4 - Signifikan</option>
-                                        <option value="5">5 - Sangat Signifikan</option>
-                                    </select>
-                                </div>
-
-                                <!-- Baris 3: Label Level Risiko di bawah Level Dampak, dengan nilai level di bawah label -->
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <span class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Level Risiko
-                                    </span>
-                                    <div id="c2LevelRisikoRow" class="w-full rounded-lg px-3.5 py-2.5 transition-colors duration-200">
-                                        <div id="c2LevelRisikoText" class="text-xs font-bold"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Sasaran / Objek Terkait - Berada di Bawah Dampak Potensial (Full Kiri Kanan) -->
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="c2SasaranObjek" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Sasaran / Objek Terkait <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select
-                                        id="c2SasaranObjek"
-                                        onchange="riskState.identifikasi.sasaranObjek = this.value"
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
-                                    >
-                                        <option value="">-- Pilih Sasaran / Objek Terkait --</option>
-                                        <option value="Ketepatan & Kualitas Pelaporan Berkala">Ketepatan &amp; Kualitas Pelaporan Berkala</option>
-                                        <option value="Keandalan Dokumen Bukti (Evidence) Kepatuhan">Keandalan Dokumen Bukti (Evidence) Kepatuhan</option>
-                                        <option value="Keamanan Akses & Pelindungan Data Unit">Keamanan Akses &amp; Pelindungan Data Unit</option>
-                                        <option value="Kepatuhan Proses Bisnis & Pengendalian Internal">Kepatuhan Proses Bisnis &amp; Pengendalian Internal</option>
-                                    </select>
-                                </div>
-
-                                <!-- PIC Risk Owner (Dropdown Card dengan Pencarian NIP, Nama, Unit) -->
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        PIC Risk Owner <span class="text-rose-500">*</span>
-                                    </label>
-                                    <div id="c2OwnerPickerMount"></div>
-                                </div>
-
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="c2SkenarioCatatan" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                        Skenario / Catatan Risiko
-                                    </label>
-                                    <textarea
-                                        id="c2SkenarioCatatan"
-                                        rows="3"
-                                        oninput="riskState.identifikasi.skenarioCatatan = this.value"
-                                        placeholder="Jelaskan skenario terjadinya risiko atau catatan identifikasi tambahan..."
-                                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
-                                    ></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ==================== CONTAINER 3: MITIGASI RISIKO ==================== -->
-                        <div id="riskContainer3" class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-5 text-xs">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 pb-3">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] flex items-center justify-center border border-emerald-500/30">3</span>
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900 dark:text-white">Mitigasi Risiko</h4>
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Kelola daftar mitigasi risiko (tambah, edit, hapus) melalui popup form lengkap dengan penyebab risiko, biaya, PIC, rencana output realisasi, dan dokumen biaya.</p>
-                                    </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onclick="openAddMitigationForm()"
-                                    class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition shadow-lg shadow-emerald-600/20 inline-flex items-center space-x-1.5 shrink-0 w-fit cursor-pointer"
-                                >
-                                    <i class="fa-solid fa-plus text-[11px]"></i>
-                                    <span>Tambah Mitigasi Risiko</span>
-                                </button>
-                            </div>
-
-                            <!-- Daftar List Mitigasi Risiko -->
-                            <div id="mitigationListContainer" class="space-y-3"></div>
-                        </div>
-
-                        <!-- ==================== CONTAINER 4: DOKUMEN PENDUKUNG RISIKO ==================== -->
-                        <div id="riskContainer4" class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-4 text-xs">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="w-6 h-6 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-[11px] flex items-center justify-center border border-rose-500/30">4</span>
-                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Dokumen Pendukung Risiko</h4>
-                                </div>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Unggah dokumen evidance pendukung risiko kepatuhan</span>
-                            </div>
-
-                            <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                    Ungga Dokumen Evidance
-                                </label>
-
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-3">
-                                    <div id="c5EvidenceInfo" class="flex items-center space-x-2.5 min-w-0">
-                                        <i class="fa-solid fa-file-arrow-up text-slate-400 dark:text-slate-500 text-sm shrink-0"></i>
-                                        <span class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                                            Belum ada dokumen evidance diunggah.
-                                        </span>
-                                    </div>
-
-                                    <div class="flex items-center space-x-2 shrink-0">
-                                        <label
-                                            for="c5EvidenceFileInput"
-                                            class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold cursor-pointer transition inline-flex items-center space-x-1.5"
-                                        >
-                                            <i class="fa-solid fa-upload text-[11px]"></i>
-                                            <span id="c5UploadBtnLabel">Ungga Dokumen Evidance</span>
-                                        </label>
-                                        <button
-                                            type="button"
-                                            id="c5RemoveEvidenceBtn"
-                                            onclick="removeRiskEvidenceDoc()"
-                                            class="hidden px-3 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 rounded-lg text-xs font-medium transition cursor-pointer"
-                                        >
-                                            Hapus
-                                        </button>
-                                    </div>
-
-                                    <input
-                                        type="file"
-                                        id="c5EvidenceFileInput"
-                                        class="hidden"
-                                        onchange="handleRiskEvidenceChange(this)"
-                                    >
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
                 </div>
 
             </main>
 
-        </div>
-    </div>
-
-    <!-- ==================== POPUP MODAL TAMBAH / EDIT MITIGASI RISIKO ==================== -->
-    <div
-        id="mitigationEditorModal"
-        onclick="if (event.target === this) closeMitigationForm();"
-        class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-    >
-        <div class="w-full max-w-4xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-xs">
-            <!-- Header Modal -->
-            <div class="shrink-0 flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-[#131a29] border-b border-slate-200 dark:border-slate-800">
-                <div class="flex items-center space-x-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-                        <i class="fa-solid fa-shield-virus text-xs"></i>
-                    </span>
-                    <div>
-                        <h5 id="mitigationFormTitle" class="text-sm font-bold text-slate-900 dark:text-white">
-                            Form Tambah Mitigasi Risiko
-                        </h5>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                            Lengkapi detail rencana dan realisasi mitigasi risiko kepatuhan.
-                        </p>
-                    </div>
-                </div>
-                <button
-                    type="button"
-                    onclick="closeMitigationForm()"
-                    class="w-8 h-8 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer"
-                    title="Tutup Popup"
-                >
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
-            </div>
-
-            <!-- Body Modal (Scrollable) -->
-            <div class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label for="mitPenyebabSelect" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            Penyebab Risiko <span class="text-rose-500">*</span>
-                        </label>
-                        <select
-                            id="mitPenyebabSelect"
-                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-emerald-500 transition"
-                        ></select>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label for="mitBiaya" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            Biaya Mitigasi (Rp)
-                        </label>
-                        <input
-                            type="number"
-                            id="mitBiaya"
-                            min="0"
-                            step="1000"
-                            placeholder="Contoh: 15000000"
-                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                        >
-                    </div>
-
-                    <div class="md:col-span-2 space-y-1.5">
-                        <label for="mitDeskripsi" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            Deskripsi Mitigasi <span class="text-rose-500">*</span>
-                        </label>
-                        <textarea
-                            id="mitDeskripsi"
-                            rows="2"
-                            placeholder="Jelaskan tindakan mitigasi risiko yang akan/telah dilakukan..."
-                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                        ></textarea>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label for="mitRencanaOutputRealisasi" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            Rencana Output Realisasi
-                        </label>
-                        <input
-                            type="text"
-                            id="mitRencanaOutputRealisasi"
-                            placeholder="Tuliskan rencana output realisasi mitigasi (free text)..."
-                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
-                        >
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label for="mitTanggalWaktuRealisasi" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            Tanggal Waktu Realisasi
-                        </label>
-                        <input
-                            type="datetime-local"
-                            id="mitTanggalWaktuRealisasi"
-                            class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-emerald-500 transition"
-                        >
-                    </div>
-
-                    <div class="md:col-span-2 space-y-1.5">
-                        <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            Upload Dokumen Biaya Mitigasi
-                        </label>
-                        <div class="flex items-center justify-between gap-3 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2">
-                            <span id="mitDocLabel" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                Belum ada dokumen biaya dipilih
-                            </span>
-                            <label
-                                for="mitDocFileInput"
-                                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-[11px] font-semibold cursor-pointer transition shrink-0"
-                            >
-                                <i class="fa-solid fa-upload mr-1"></i>Pilih File
-                            </label>
-                            <input
-                                type="file"
-                                id="mitDocFileInput"
-                                class="hidden"
-                                onchange="handleMitigationDocSelect(this)"
-                            >
-                        </div>
-                    </div>
-
-                    <!-- PIC Mitigasi (Dropdown Card dengan Pencarian NIP, Nama, Unit) -->
-                    <div class="md:col-span-2 space-y-1.5">
-                        <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            PIC Mitigasi <span class="text-rose-500">*</span>
-                        </label>
-                        <div id="mitPicPickerMount"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer Modal -->
-            <div class="shrink-0 flex items-center justify-end space-x-2.5 px-6 py-4 bg-slate-50 dark:bg-[#131a29] border-t border-slate-200 dark:border-slate-800">
-                <button
-                    type="button"
-                    onclick="closeMitigationForm()"
-                    class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition cursor-pointer"
-                >
-                    Batal
-                </button>
-                <button
-                    type="button"
-                    onclick="saveMitigationItem()"
-                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition inline-flex items-center space-x-1.5 shadow-lg shadow-emerald-600/20 cursor-pointer"
-                >
-                    <i class="fa-solid fa-check text-xs"></i>
-                    <span>Simpan</span>
-                </button>
-            </div>
         </div>
     </div>
 
@@ -879,14 +340,38 @@
         });
     </script>
 
-    <!-- Script Tambah Compliance, Finding & Risiko -->
+    <!-- Script Tambah Compliance -->
     <script>
+        const STORAGE_KEY_COMPLIANCE_RECORDS = "ecompliance_saved_records_v1";
+        const LEGACY_STORAGE_KEY_COMPLIANCE_RECORD = "ecompliance_saved_record";
+
         const complianceContextMeta = {
             tahunPeriode: "2026 - Q1",
             unit: "Satuan Kerja Manajemen Risiko (SKMR)",
             rocCode: "ROC-01"
         };
 
+        // Indikator yang sudah tampil pada tabel tambah-assessment.html secara bawaan
+        const existingAssessmentIndicators = [
+            {
+                kodeIndikator: "IND-MR-01",
+                namaIndikator: "Pelaporan Profil Risiko & Kepatuhan Berkala"
+            },
+            {
+                kodeIndikator: "IND-KP-02",
+                namaIndikator: "Kelengkapan Dokumen Bukti (Evidence) Unit Kerja"
+            },
+            {
+                kodeIndikator: "IND-PDP-03",
+                namaIndikator: "Pengendalian Akses & Keamanan Dokumen Kepatuhan"
+            },
+            {
+                kodeIndikator: "IND-AUD-04",
+                namaIndikator: "Monitoring Tindak Lanjut Rekomendasi Audit"
+            }
+        ];
+
+        // Katalog lengkap indikator kepatuhan yang dapat dipilih untuk ditambahkan ke assessment
         const indicatorCatalog = [
             {
                 id: "IND-001",
@@ -949,80 +434,96 @@
                         deskripsi: "Tersedia catatan pemantauan akses atau pengamanan berkas sesuai standar keamanan informasi."
                     }
                 ]
+            },
+            {
+                id: "IND-004",
+                kodeIndikator: "IND-AUD-04",
+                namaIndikator: "Monitoring Tindak Lanjut Rekomendasi Audit",
+                regulasi: "Standar Operasional Prosedur Internal Kepatuhan & Audit",
+                nomorRegulasi: "SOP-CMP-04/2025",
+                subIndikator: [
+                    {
+                        kodeSub: "SUB-AUD-04.1",
+                        namaSub: "Pemetaan Rekomendasi & PIC Tindak Lanjut",
+                        deskripsi: "Setiap rekomendasi audit memiliki penanggung jawab unit dan target waktu penyelesaian yang terukur."
+                    },
+                    {
+                        kodeSub: "SUB-AUD-04.2",
+                        namaSub: "Bukti Penyelesaian Tindak Lanjut",
+                        deskripsi: "Dokumen pendukung penyelesaian tindak lanjut terunggah dan terverifikasi sesuai tenggat waktu."
+                    }
+                ]
+            },
+            {
+                id: "IND-005",
+                kodeIndikator: "IND-APU-05",
+                namaIndikator: "Penerapan Program APU, PPT & PPPSPM",
+                regulasi: "Peraturan Otoritas Jasa Keuangan tentang Penerapan Program Anti Pencucian Uang, Pencegahan Pendanaan Terorisme, dan Pencegahan Pendanaan Proliferasi Senjata Pemusnah Massal",
+                nomorRegulasi: "POJK No. 8 Tahun 2023",
+                subIndikator: [
+                    {
+                        kodeSub: "SUB-APU-05.1",
+                        namaSub: "Customer Due Diligence (CDD) & Enhanced Due Diligence (EDD)",
+                        deskripsi: "Pelaksanaan verifikasi identitas nasabah/pengguna jasa serta pendalaman profil risiko tinggi secara konsisten."
+                    },
+                    {
+                        kodeSub: "SUB-APU-05.2",
+                        namaSub: "Penyaringan Daftar Terduga Teroris & Proliferasi",
+                        deskripsi: "Pemeriksaan berkala terhadap daftar sanksi dan dokumentasi hasil penyaringan sebelum transaksi diproses."
+                    },
+                    {
+                        kodeSub: "SUB-APU-05.3",
+                        namaSub: "Pelaporan Transaksi Keuangan Mencurigakan / Rutin",
+                        deskripsi: "Kesiapan bukti pelaporan dan pencatatan internal sesuai ketentuan regulator."
+                    }
+                ]
+            },
+            {
+                id: "IND-006",
+                kodeIndikator: "IND-TI-06",
+                namaIndikator: "Manajemen Risiko Teknologi Informasi & Ketahanan Siber",
+                regulasi: "Peraturan Otoritas Jasa Keuangan tentang Penyelenggaraan Teknologi Informasi oleh Bank Umum",
+                nomorRegulasi: "POJK No. 11/POJK.03/2022",
+                subIndikator: [
+                    {
+                        kodeSub: "SUB-TI-06.1",
+                        namaSub: "Pengujian Keamanan & Rencana Pemulihan Bencana (DRP)",
+                        deskripsi: "Ketersediaan hasil uji kerentanan/keamanan serta dokumen pengujian rencana kesinambungan bisnis/pemulihan TI."
+                    },
+                    {
+                        kodeSub: "SUB-TI-06.2",
+                        namaSub: "Pelaporan Insiden Siber & Gangguan Layanan",
+                        deskripsi: "Pencatatan dan pelaporan insiden operasional/siber tepat waktu beserta analisis akar masalah."
+                    }
+                ]
+            },
+            {
+                id: "IND-007",
+                kodeIndikator: "IND-KONS-07",
+                namaIndikator: "Perlindungan Konsumen & Penanganan Pengaduan",
+                regulasi: "Peraturan Otoritas Jasa Keuangan tentang Perlindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+                nomorRegulasi: "POJK No. 22 Tahun 2023",
+                subIndikator: [
+                    {
+                        kodeSub: "SUB-KONS-07.1",
+                        namaSub: "Keterbukaan Informasi Produk & Layanan",
+                        deskripsi: "Ringkasan informasi produk dan layanan memuat fitur, biaya, risiko, dan hak konsumen secara jelas dan transparan."
+                    },
+                    {
+                        kodeSub: "SUB-KONS-07.2",
+                        namaSub: "SLA Penyelesaian Pengaduan Konsumen",
+                        deskripsi: "Seluruh pengaduan tercatat dalam register dan diselesaikan sesuai batas waktu layanan (SLA) yang ditetapkan."
+                    }
+                ]
             }
         ];
-
-        const employeeDirectory = [
-            { nip: "19880412001", nama: "Rina Kusuma Wardhani", unit: "Satuan Kerja Manajemen Risiko (SKMR)" },
-            { nip: "19900723002", nama: "Budi Santoso Pratama", unit: "Divisi Kepatuhan & Tata Kelola" },
-            { nip: "19861105003", nama: "Dewi Anggraini Putri", unit: "Divisi Teknologi Informasi" },
-            { nip: "19920318004", nama: "Hendra Wijaya Kusuma", unit: "Divisi Keuangan & Akuntansi" },
-            { nip: "19890914005", nama: "Siti Nurhaliza", unit: "Divisi Hukum & Kesekretariatan" }
-        ];
-
-        const riskState = {
-            konteks: {
-                kodeRisiko: "",
-                tahun: "2026",
-                isuPemicu: ""
-            },
-            identifikasi: {
-                risikoKepatuhan: "",
-                kategoriKepatuhan: "",
-                penyebabList: [
-                    { id: "CAUSE-1", text: "Pembaruan prosedur internal belum diikuti penyesuaian checklist kepatuhan unit" }
-                ],
-                dampakPotensial: "",
-                levelKemungkinan: "",
-                levelDampak: "",
-                skorRisiko: null,
-                levelRisiko: "",
-                picRiskOwnerNip: "",
-                sasaranObjek: "",
-                skenarioCatatan: ""
-            },
-            mitigasiList: [
-                {
-                    id: "MIT-1",
-                    penyebabText: "Pembaruan prosedur internal belum diikuti penyesuaian checklist kepatuhan unit",
-                    deskripsi: "Sosialisasi pembaruan checklist kepatuhan dan verifikasi berkala sebelum batas waktu pelaporan.",
-                    biaya: 7500000,
-                    picNip: "19900723002",
-                    tanggalWaktuRealisasi: "2026-03-20T14:00",
-                    rencanaOutputRealisasi: "Berita acara sosialisasi & checklist kepatuhan unit yang telah divalidasi",
-                    dokumenBiaya: null
-                }
-            ],
-            dokumenEvidance: null
-        };
-
-        let activeTabName = "compliance";
-        let editingMitigationId = null;
-        let tempMitigationDoc = null;
-        let tempMitigationPicNip = "";
-        const pickerDropdownState = {
-            owner: { open: false, search: "" },
-            mitPic: { open: false, search: "" }
-        };
 
         const uploadedDocsMap = {}; // { [kodeSub]: { name, size, updatedAt } }
+        const subIndicatorScoresMap = {}; // { [kodeSub]: number (1-100) | null }
 
-        let findingsList = [
-            {
-                uid: "FND-1",
-                judulTemuan: "Keterlambatan pengunggahan bukti dukung pada salah satu sub-indikator",
-                catatan: "Dokumen diunggah melewati batas waktu internal unit sebelum reviu kepatuhan.",
-                severity: "Medium",
-                dokumen: null
-            },
-            {
-                uid: "FND-2",
-                judulTemuan: "Catatan tindak lanjut temuan periode sebelumnya belum seluruhnya terlampir",
-                catatan: "Diperlukan lampiran bukti perbaikan lanjutan pada tindak lanjut audit.",
-                severity: "High",
-                dokumen: null
-            }
-        ];
+        let selectedIndikatorId = "";
+        let indikatorDropdownOpen = false;
+        let indikatorSearchTerm = "";
 
         function escapeAttr(str) {
             return String(str || "")
@@ -1033,110 +534,53 @@
                 .replace(/>/g, "&gt;");
         }
 
-        /**
-         * Matriks Risk Map (Kemungkinan [1..5] -> Dampak [1..5]):
-         * Baris Kemungkinan 1: [1, 5, 10, 15, 20]
-         * Baris Kemungkinan 2: [2, 6, 11, 16, 21]
-         * Baris Kemungkinan 3: [3, 8, 13, 18, 23]
-         * Baris Kemungkinan 4: [4, 9, 14, 19, 24]
-         * Baris Kemungkinan 5: [7, 12, 17, 22, 25]
-         */
-        const RISK_MAP_MATRIX = {
-            1: { 1: 1, 2: 5,  3: 10, 4: 15, 5: 20 },
-            2: { 1: 2, 2: 6,  3: 11, 4: 16, 5: 21 },
-            3: { 1: 3, 2: 8,  3: 13, 4: 18, 5: 23 },
-            4: { 1: 4, 2: 9,  3: 14, 4: 19, 5: 24 },
-            5: { 1: 7, 2: 12, 3: 17, 4: 22, 5: 25 }
-        };
+        function readStoredComplianceRecords() {
+            const collected = [];
+            try {
+                const rawList = localStorage.getItem(STORAGE_KEY_COMPLIANCE_RECORDS);
+                if (rawList) {
+                    const parsed = JSON.parse(rawList);
+                    if (Array.isArray(parsed)) {
+                        collected.push(...parsed);
+                    } else if (parsed && typeof parsed === "object") {
+                        collected.push(parsed);
+                    }
+                }
+            } catch (e) {}
 
-        function evaluateRiskHeatMap(likelihoodVal, impactVal) {
-            const l = Number(likelihoodVal);
-            const d = Number(impactVal);
+            try {
+                const rawSingle = localStorage.getItem(LEGACY_STORAGE_KEY_COMPLIANCE_RECORD);
+                if (rawSingle) {
+                    const parsedSingle = JSON.parse(rawSingle);
+                    if (Array.isArray(parsedSingle)) {
+                        collected.push(...parsedSingle);
+                    } else if (parsedSingle && typeof parsedSingle === "object") {
+                        collected.push(parsedSingle);
+                    }
+                }
+            } catch (e) {}
 
-            if (!l || !d || !RISK_MAP_MATRIX[l] || !RISK_MAP_MATRIX[l][d]) {
-                return {
-                    score: null,
-                    level: "",
-                    formattedLabel: "",
-                    rowClass: ""
-                };
-            }
+            return collected;
+        }
 
-            const score = RISK_MAP_MATRIX[l][d];
+        function writeStoredComplianceRecords(records) {
+            localStorage.setItem(STORAGE_KEY_COMPLIANCE_RECORDS, JSON.stringify(records));
+        }
 
-            if (score >= 20) {
-                const level = "High";
-                return {
-                    score,
-                    level,
-                    formattedLabel: `${level} (${score})`,
-                    rowClass: "bg-red-600/25 text-red-900 dark:text-red-100"
-                };
-            }
-            if (score >= 16) {
-                const level = "Medium to High";
-                return {
-                    score,
-                    level,
-                    formattedLabel: `${level} (${score})`,
-                    rowClass: "bg-amber-500/25 text-amber-950 dark:text-amber-100"
-                };
-            }
-            if (score >= 13) {
-                const level = "Medium";
-                return {
-                    score,
-                    level,
-                    formattedLabel: `${level} (${score})`,
-                    rowClass: "bg-yellow-300/45 text-yellow-950 dark:text-yellow-100"
-                };
-            }
-            if (score >= 6) {
-                const level = "Low to Medium";
-                return {
-                    score,
-                    level,
-                    formattedLabel: `${level} (${score})`,
-                    rowClass: "bg-lime-400/30 text-lime-950 dark:text-lime-100"
-                };
-            }
-            const level = "Low";
+        function getActiveContextValues() {
+            const periodeEl = document.getElementById("infoTahunPeriode");
+            const unitEl = document.getElementById("infoUnitKerja");
+            const params = new URLSearchParams(window.location.search);
+
             return {
-                score,
-                level,
-                formattedLabel: `${level} (${score})`,
-                rowClass: "bg-emerald-600/25 text-emerald-950 dark:text-emerald-100"
+                rocId: params.get("id") || "",
+                rocCode: complianceContextMeta.rocCode,
+                tahunPeriode: (periodeEl && periodeEl.textContent.trim()) || complianceContextMeta.tahunPeriode,
+                unit: (unitEl && unitEl.textContent.trim()) || complianceContextMeta.unit
             };
         }
 
-        function handleHeatMapSelectionChange() {
-            const lSelect = document.getElementById("c2LevelKemungkinan");
-            const dSelect = document.getElementById("c2LevelDampak");
-            const rowEl = document.getElementById("c2LevelRisikoRow");
-            const textEl = document.getElementById("c2LevelRisikoText");
-
-            const lVal = lSelect ? lSelect.value : "";
-            const dVal = dSelect ? dSelect.value : "";
-
-            riskState.identifikasi.levelKemungkinan = lVal;
-            riskState.identifikasi.levelDampak = dVal;
-
-            const result = evaluateRiskHeatMap(lVal, dVal);
-            riskState.identifikasi.skorRisiko = result.score;
-            riskState.identifikasi.levelRisiko = result.formattedLabel;
-
-            const baseRowClass = "w-full rounded-lg px-3.5 py-2.5 transition-colors duration-200";
-            if (rowEl) {
-                rowEl.className = result.formattedLabel
-                    ? `${baseRowClass} ${result.rowClass}`
-                    : baseRowClass;
-            }
-            if (textEl) {
-                textEl.textContent = result.formattedLabel || "";
-            }
-        }
-
-        function initContextLinks() {
+        function buildAssessmentTargetUrl() {
             const params = new URLSearchParams(window.location.search);
             const rocId = params.get("id");
             const unitName = params.get("unit");
@@ -1147,7 +591,15 @@
             if (unitName) query.set("unit", unitName);
             if (periodeParam) query.set("periode", periodeParam);
             const qs = query.toString();
-            const targetUrl = qs ? `tambah-assessment.html?${qs}` : "tambah-assessment.html";
+
+            return qs ? `tambah-assessment.html?${qs}` : "tambah-assessment.html";
+        }
+
+        function initContextLinks() {
+            const params = new URLSearchParams(window.location.search);
+            const unitName = params.get("unit");
+            const periodeParam = params.get("periode") || params.get("tahunPeriode");
+            const targetUrl = buildAssessmentTargetUrl();
 
             document.getElementById("breadcrumbAssessment").href = targetUrl;
             document.getElementById("btnBackAssessment").href = targetUrl;
@@ -1160,688 +612,233 @@
             document.getElementById("infoUnitKerja").textContent = activeUnit;
             document.getElementById("rocContextUnit").textContent = activeUnit;
             document.getElementById("pageSubtitle").textContent =
-                "Isi indikator kepatuhan, dokumen sub-indikator, dan temuan finding audit.";
+                "Pilih indikator kepatuhan yang belum terdaftar, lengkapi nilai (1–100), dan unggah dokumen pada setiap sub-indikator.";
         }
 
-        function populateIndikatorDropdown() {
-            const select = document.getElementById("selectIndikator");
-            select.innerHTML = `<option value="">-- Pilih Indikator --</option>` + indicatorCatalog.map(ind =>
-                `<option value="${escapeAttr(ind.id)}">${escapeAttr(ind.kodeIndikator)} — ${escapeAttr(ind.namaIndikator)}</option>`
-            ).join("");
+        // Mengambil daftar indikator yang belum ada di tambah-assessment.html
+        function getAvailableIndikators() {
+            const ctx = getActiveContextValues();
+            const storedRecords = readStoredComplianceRecords();
+
+            const existingKeys = new Set();
+
+            existingAssessmentIndicators.forEach(item => {
+                if (item.kodeIndikator) {
+                    existingKeys.add(`kode:${String(item.kodeIndikator).trim().toLowerCase()}`);
+                }
+                if (item.namaIndikator) {
+                    existingKeys.add(`nama:${String(item.namaIndikator).trim().toLowerCase()}`);
+                }
+            });
+
+            storedRecords.forEach(rec => {
+                if (!rec || typeof rec !== "object") return;
+                const sameUnit = !ctx.unit || !rec.unit || String(rec.unit).trim().toLowerCase() === ctx.unit.trim().toLowerCase();
+                if (!sameUnit) return;
+
+                if (rec.kodeIndikator) {
+                    existingKeys.add(`kode:${String(rec.kodeIndikator).trim().toLowerCase()}`);
+                }
+                if (rec.namaIndikator) {
+                    existingKeys.add(`nama:${String(rec.namaIndikator).trim().toLowerCase()}`);
+                }
+            });
+
+            return indicatorCatalog.filter(ind => {
+                const byKode = ind.kodeIndikator && existingKeys.has(`kode:${String(ind.kodeIndikator).trim().toLowerCase()}`);
+                const byNama = ind.namaIndikator && existingKeys.has(`nama:${String(ind.namaIndikator).trim().toLowerCase()}`);
+                return !byKode && !byNama;
+            });
         }
 
-        function generateRiskCode(yearVal) {
-            const yr = yearVal || document.getElementById("c1Tahun")?.value || "2026";
-            const randNum = Math.floor(100 + Math.random() * 900);
-            return `RSK-KP-${yr}-${randNum}`;
+        function getFilteredIndikators() {
+            const available = getAvailableIndikators();
+            const q = String(indikatorSearchTerm || "").trim().toLowerCase();
+            if (!q) return available;
+            return available.filter(ind =>
+                String(ind.kodeIndikator || "").toLowerCase().includes(q) ||
+                String(ind.namaIndikator || "").toLowerCase().includes(q)
+            );
         }
 
-        function regenerateRiskCode() {
-            const code = generateRiskCode();
-            riskState.konteks.kodeRisiko = code;
-            const inputEl = document.getElementById("c1KodeRisiko");
-            if (inputEl) inputEl.value = code;
-        }
+        function renderIndikatorTriggerDisplay() {
+            const displayEl = document.getElementById("indikatorSelectedDisplay");
+            const clearBtn = document.getElementById("clearSelectedIndikatorBtn");
+            const available = getAvailableIndikators();
+            const indikator = available.find(item => item.id === selectedIndikatorId);
 
-        function syncRiskContainer1State() {
-            const yearEl = document.getElementById("c1Tahun");
-            const isuEl = document.getElementById("c1IsuPemicu");
-            if (yearEl) riskState.konteks.tahun = yearEl.value;
-            if (isuEl) riskState.konteks.isuPemicu = isuEl.value;
-        }
-
-        function syncRiskObligationFromIndicator(indikator) {
-            const badge = document.getElementById("c1IndicatorStatusBadge");
-            const noReg = document.getElementById("c1NomorRegulasi");
-            const namaReg = document.getElementById("c1NamaRegulasi");
-            const noInd = document.getElementById("c1NomorIndikator");
-            const namaInd = document.getElementById("c1NamaIndikator");
+            if (!displayEl) return;
 
             if (!indikator) {
-                if (badge) {
-                    badge.textContent = "Menunggu pemilihan indikator";
-                    badge.className = "text-[11px] font-medium text-amber-600 dark:text-amber-400";
-                }
-                if (noReg) noReg.textContent = "-";
-                if (namaReg) namaReg.textContent = "-";
-                if (noInd) noInd.textContent = "-";
-                if (namaInd) namaInd.textContent = "-";
+                displayEl.innerHTML = `<span class="text-slate-500 dark:text-slate-400">-- Pilih Indikator --</span>`;
+                if (clearBtn) clearBtn.classList.add("hidden");
                 return;
             }
 
-            if (badge) {
-                badge.textContent = "Tersambung Indikator Compliance";
-                badge.className = "text-[11px] font-semibold text-emerald-600 dark:text-emerald-400";
-            }
-            if (noReg) noReg.textContent = indikator.nomorRegulasi || "-";
-            if (namaReg) namaReg.textContent = indikator.regulasi || "-";
-            if (noInd) noInd.textContent = indikator.kodeIndikator || "-";
-            if (namaInd) namaInd.textContent = indikator.namaIndikator || "-";
+            displayEl.innerHTML = `
+                <span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[11px] font-bold border border-blue-500/30 shrink-0">
+                    ${escapeAttr(indikator.kodeIndikator)}
+                </span>
+                <span class="font-semibold text-slate-900 dark:text-white truncate">
+                    ${escapeAttr(indikator.namaIndikator)}
+                </span>
+            `;
+            if (clearBtn) clearBtn.classList.remove("hidden");
         }
 
-        function renderRiskCauseList() {
-            const container = document.getElementById("c2CauseListContainer");
-            if (!container) return;
+        function renderIndikatorDropdownOptions() {
+            const listEl = document.getElementById("indikatorDropdownOptionsList");
+            const metaEl = document.getElementById("indikatorDropdownResultMeta");
+            const searchClearBtn = document.getElementById("indikatorSearchClearBtn");
 
-            const causes = riskState.identifikasi.penyebabList;
-            if (!causes.length) {
-                container.innerHTML = `
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-3 text-center">
-                        Belum ada penyebab risiko. Klik <strong>Tambah Penyebab</strong> untuk menambahkan.
+            const trimmed = String(indikatorSearchTerm || "").trim();
+            if (searchClearBtn) {
+                searchClearBtn.classList.toggle("hidden", trimmed.length === 0);
+            }
+
+            const available = getAvailableIndikators();
+            const filtered = getFilteredIndikators();
+
+            if (metaEl) {
+                metaEl.textContent = trimmed
+                    ? `${filtered.length} dari ${available.length} indikator baru cocok`
+                    : `${available.length} indikator baru tersedia`;
+            }
+
+            if (!listEl) return;
+
+            if (available.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-6 px-3 text-center text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-800 rounded-lg">
+                        Semua indikator pada katalog sudah terdaftar di <strong class="text-slate-700 dark:text-slate-200">List of Compliance</strong>.
                     </div>
                 `;
-                populateMitigationCauseOptions();
                 return;
             }
 
-            container.innerHTML = causes.map((cause, idx) => `
-                <div class="flex items-center space-x-2">
-                    <span class="px-2 py-1 rounded bg-slate-100 dark:bg-[#131a29] border border-slate-200 dark:border-slate-700 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
-                        P-${idx + 1}
-                    </span>
-                    <input
-                        type="text"
-                        value="${escapeAttr(cause.text || "")}"
-                        oninput="updateRiskCauseText('${escapeAttr(cause.id)}', this.value)"
-                        placeholder="Tuliskan penyebab terjadinya risiko..."
-                        class="flex-1 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
-                    >
-                    ${causes.length > 1 ? `
-                        <button
-                            type="button"
-                            onclick="removeRiskCause('${escapeAttr(cause.id)}')"
-                            title="Hapus Penyebab"
-                            class="px-2.5 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs transition cursor-pointer"
-                        >
-                            <i class="fa-solid fa-trash-can text-[11px]"></i>
-                        </button>
-                    ` : ""}
-                </div>
-            `).join("");
-
-            populateMitigationCauseOptions();
-        }
-
-        function addRiskCause() {
-            riskState.identifikasi.penyebabList.push({
-                id: `CAUSE-${Date.now()}`,
-                text: ""
-            });
-            renderRiskCauseList();
-        }
-
-        function removeRiskCause(causeId) {
-            riskState.identifikasi.penyebabList = riskState.identifikasi.penyebabList.filter(c => c.id !== causeId);
-            renderRiskCauseList();
-        }
-
-        function updateRiskCauseText(causeId, val) {
-            const target = riskState.identifikasi.penyebabList.find(c => c.id === causeId);
-            if (target) {
-                target.text = val;
-            }
-            populateMitigationCauseOptions();
-        }
-
-        function getValidCauseTexts() {
-            return riskState.identifikasi.penyebabList
-                .map(c => (c.text || "").trim())
-                .filter(Boolean);
-        }
-
-        function populateMitigationCauseOptions(selectedVal) {
-            const selectEl = document.getElementById("mitPenyebabSelect");
-            if (!selectEl) return;
-
-            const current = selectedVal !== undefined ? selectedVal : selectEl.value;
-            const list = getValidCauseTexts();
-
-            if (!list.length) {
-                selectEl.innerHTML = `<option value="">-- Isi Penyebab Risiko di Container 2 terlebih dahulu --</option>`;
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-6 px-3 text-center text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-800 rounded-lg">
+                        Tidak ada indikator yang cocok dengan kata kunci "<strong class="text-slate-700 dark:text-slate-200">${escapeAttr(trimmed)}</strong>".
+                    </div>
+                `;
                 return;
             }
 
-            selectEl.innerHTML = `<option value="">-- Pilih Penyebab Risiko --</option>` + list.map(txt =>
-                `<option value="${escapeAttr(txt)}" ${current === txt ? "selected" : ""}>${escapeAttr(txt)}</option>`
-            ).join("");
-        }
-
-        function findEmployeeByNip(nip) {
-            return employeeDirectory.find(emp => emp.nip === nip) || null;
-        }
-
-        function renderSearchableUserPicker(config) {
-            const {
-                key,
-                mountId,
-                selectedNip,
-                placeholderText,
-                onSelectFnName
-            } = config;
-
-            const mountEl = document.getElementById(mountId);
-            if (!mountEl) return;
-
-            const state = pickerDropdownState[key];
-            const selectedEmp = findEmployeeByNip(selectedNip);
-            const q = (state.search || "").trim().toLowerCase();
-
-            const filteredUsers = employeeDirectory.filter(emp =>
-                !q ||
-                emp.nip.toLowerCase().includes(q) ||
-                emp.nama.toLowerCase().includes(q) ||
-                emp.unit.toLowerCase().includes(q)
-            );
-
-            mountEl.innerHTML = `
-                <div class="relative">
+            listEl.innerHTML = filtered.map(ind => {
+                const isSelected = ind.id === selectedIndikatorId;
+                return `
                     <button
                         type="button"
-                        onclick="toggleUserPicker('${key}')"
-                        class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 hover:border-blue-500 rounded-lg px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition cursor-pointer"
+                        onclick="selectIndikatorItem('${escapeAttr(ind.id)}')"
+                        class="w-full text-left px-3.5 py-2.5 rounded-lg border transition flex items-start justify-between gap-3 cursor-pointer ${
+                            isSelected
+                                ? "bg-blue-500/10 border-blue-500/50"
+                                : "bg-slate-50/70 dark:bg-[#101624] border-slate-200 dark:border-slate-800/90 hover:border-blue-500/40 hover:bg-blue-500/5"
+                        }"
                     >
-                        ${selectedEmp ? `
-                            <div class="flex flex-wrap items-center gap-2 min-w-0">
-                                <span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-bold border border-blue-500/30">
-                                    NIP: ${escapeAttr(selectedEmp.nip)}
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-bold border border-blue-500/30 shrink-0">
+                                    ${escapeAttr(ind.kodeIndikator)}
                                 </span>
-                                <span class="font-semibold text-slate-900 dark:text-white truncate">${escapeAttr(selectedEmp.nama)}</span>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">• ${escapeAttr(selectedEmp.unit)}</span>
+                                <span class="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                                    ${escapeAttr(ind.namaIndikator)}
+                                </span>
                             </div>
-                        ` : `
-                            <span class="text-slate-400 dark:text-slate-500 text-xs">${escapeAttr(placeholderText)}</span>
-                        `}
-                        <i class="fa-solid ${state.open ? "fa-chevron-up" : "fa-chevron-down"} text-slate-400 text-xs shrink-0"></i>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate pl-0.5">
+                                ${escapeAttr(ind.nomorRegulasi)} • ${(ind.subIndikator || []).length} Sub Indikator
+                            </p>
+                        </div>
+                        ${
+                            isSelected
+                                ? `<i class="fa-solid fa-check text-blue-600 dark:text-blue-400 text-xs mt-1 shrink-0"></i>`
+                                : ""
+                        }
                     </button>
-
-                    ${state.open ? `
-                        <div class="mt-2 bg-white dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 rounded-xl shadow-xl p-3 space-y-2.5 z-20 relative">
-                            <div class="relative">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                                <input
-                                    type="text"
-                                    value="${escapeAttr(state.search)}"
-                                    oninput="handleUserPickerSearch('${key}', this.value)"
-                                    placeholder="Cari berdasarkan NIP, Nama, atau Unit..."
-                                    class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-blue-500"
-                                >
-                            </div>
-
-                            <div class="max-h-56 overflow-y-auto custom-scrollbar space-y-2 pr-0.5">
-                                ${filteredUsers.length ? filteredUsers.map(emp => {
-                                    const isSelected = emp.nip === selectedNip;
-                                    return `
-                                        <button
-                                            type="button"
-                                            onclick="${onSelectFnName}('${escapeAttr(emp.nip)}')"
-                                            class="w-full text-left p-3 rounded-lg border transition cursor-pointer ${
-                                                isSelected
-                                                    ? "bg-blue-500/10 border-blue-500/50"
-                                                    : "bg-slate-50 dark:bg-[#101624] border-slate-200 dark:border-slate-800 hover:border-blue-500/40"
-                                            }"
-                                        >
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400">NIP: ${escapeAttr(emp.nip)}</span>
-                                                ${isSelected ? `<span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Terpilih</span>` : ""}
-                                            </div>
-                                            <div class="font-semibold text-xs text-slate-900 dark:text-white mt-0.5">${escapeAttr(emp.nama)}</div>
-                                            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Unit: ${escapeAttr(emp.unit)}</div>
-                                        </button>
-                                    `;
-                                }).join("") : `
-                                    <div class="text-center py-4 text-xs text-slate-500 dark:text-slate-400">
-                                        Data pegawai tidak ditemukan.
-                                    </div>
-                                `}
-                            </div>
-                        </div>
-                    ` : ""}
-                </div>
-            `;
-        }
-
-        function refreshAllUserPickers() {
-            renderSearchableUserPicker({
-                key: "owner",
-                mountId: "c2OwnerPickerMount",
-                selectedNip: riskState.identifikasi.picRiskOwnerNip,
-                placeholderText: "-- Pilih PIC Risk Owner (Card NIP, Nama, Unit) --",
-                onSelectFnName: "selectOwnerPic"
-            });
-
-            renderSearchableUserPicker({
-                key: "mitPic",
-                mountId: "mitPicPickerMount",
-                selectedNip: tempMitigationPicNip,
-                placeholderText: "-- Pilih PIC Mitigasi (Card NIP, Nama, Unit) --",
-                onSelectFnName: "selectMitigationPic"
-            });
-        }
-
-        function toggleUserPicker(key) {
-            pickerDropdownState[key].open = !pickerDropdownState[key].open;
-            refreshAllUserPickers();
-        }
-
-        function handleUserPickerSearch(key, val) {
-            pickerDropdownState[key].search = val;
-            if (key === "owner") {
-                renderSearchableUserPicker({
-                    key: "owner",
-                    mountId: "c2OwnerPickerMount",
-                    selectedNip: riskState.identifikasi.picRiskOwnerNip,
-                    placeholderText: "-- Pilih PIC Risk Owner (Card NIP, Nama, Unit) --",
-                    onSelectFnName: "selectOwnerPic"
-                });
-            } else {
-                renderSearchableUserPicker({
-                    key: "mitPic",
-                    mountId: "mitPicPickerMount",
-                    selectedNip: tempMitigationPicNip,
-                    placeholderText: "-- Pilih PIC Mitigasi (Card NIP, Nama, Unit) --",
-                    onSelectFnName: "selectMitigationPic"
-                });
-            }
-        }
-
-        function selectOwnerPic(nip) {
-            riskState.identifikasi.picRiskOwnerNip = nip;
-            pickerDropdownState.owner.open = false;
-            pickerDropdownState.owner.search = "";
-            refreshAllUserPickers();
-        }
-
-        function selectMitigationPic(nip) {
-            tempMitigationPicNip = nip;
-            pickerDropdownState.mitPic.open = false;
-            pickerDropdownState.mitPic.search = "";
-            refreshAllUserPickers();
-        }
-
-        function formatRupiah(amount) {
-            const num = Number(amount || 0);
-            return "Rp " + num.toLocaleString("id-ID");
-        }
-
-        function openAddMitigationForm() {
-            editingMitigationId = null;
-            tempMitigationDoc = null;
-            tempMitigationPicNip = "";
-            pickerDropdownState.mitPic.open = false;
-            pickerDropdownState.mitPic.search = "";
-
-            document.getElementById("mitigationFormTitle").textContent = "Form Tambah Mitigasi Risiko";
-            populateMitigationCauseOptions("");
-            document.getElementById("mitDeskripsi").value = "";
-            document.getElementById("mitBiaya").value = "";
-            document.getElementById("mitRencanaOutputRealisasi").value = "";
-            document.getElementById("mitTanggalWaktuRealisasi").value = "";
-            document.getElementById("mitDocLabel").textContent = "Belum ada dokumen biaya dipilih";
-            document.getElementById("mitDocFileInput").value = "";
-
-            document.getElementById("mitigationEditorModal").classList.remove("hidden");
-            refreshAllUserPickers();
-        }
-
-        function openEditMitigationForm(mitId) {
-            const target = riskState.mitigasiList.find(m => m.id === mitId);
-            if (!target) return;
-
-            editingMitigationId = mitId;
-            tempMitigationDoc = target.dokumenBiaya ? { ...target.dokumenBiaya } : null;
-            tempMitigationPicNip = target.picNip || "";
-            pickerDropdownState.mitPic.open = false;
-            pickerDropdownState.mitPic.search = "";
-
-            document.getElementById("mitigationFormTitle").textContent = "Form Edit Mitigasi Risiko";
-            populateMitigationCauseOptions(target.penyebabText || "");
-            document.getElementById("mitDeskripsi").value = target.deskripsi || "";
-            document.getElementById("mitBiaya").value = target.biaya !== undefined ? target.biaya : "";
-            document.getElementById("mitRencanaOutputRealisasi").value = target.rencanaOutputRealisasi || "";
-            document.getElementById("mitTanggalWaktuRealisasi").value = target.tanggalWaktuRealisasi || "";
-            document.getElementById("mitDocLabel").textContent = tempMitigationDoc
-                ? `${tempMitigationDoc.name} (${tempMitigationDoc.size})`
-                : "Belum ada dokumen biaya dipilih";
-            document.getElementById("mitDocFileInput").value = "";
-
-            document.getElementById("mitigationEditorModal").classList.remove("hidden");
-            refreshAllUserPickers();
-        }
-
-        function closeMitigationForm() {
-            editingMitigationId = null;
-            tempMitigationDoc = null;
-            tempMitigationPicNip = "";
-            pickerDropdownState.mitPic.open = false;
-            pickerDropdownState.mitPic.search = "";
-            document.getElementById("mitigationEditorModal").classList.add("hidden");
-        }
-
-        function handleMitigationDocSelect(inputEl) {
-            const file = inputEl.files && inputEl.files[0];
-            if (!file) return;
-            tempMitigationDoc = {
-                name: file.name,
-                size: formatFileSize(file.size)
-            };
-            document.getElementById("mitDocLabel").textContent = `${tempMitigationDoc.name} (${tempMitigationDoc.size})`;
-        }
-
-        function saveMitigationItem() {
-            const penyebabText = (document.getElementById("mitPenyebabSelect")?.value || "").trim();
-            const deskripsi = (document.getElementById("mitDeskripsi")?.value || "").trim();
-            const biaya = Number(document.getElementById("mitBiaya")?.value || 0);
-            const rencanaOutputRealisasi = (document.getElementById("mitRencanaOutputRealisasi")?.value || "").trim();
-            const tanggalWaktuRealisasi = document.getElementById("mitTanggalWaktuRealisasi")?.value || "";
-
-            if (!deskripsi) {
-                showAlert("error", "Silakan isi Deskripsi Mitigasi terlebih dahulu.");
-                return;
-            }
-            if (!tempMitigationPicNip) {
-                showAlert("error", "Silakan pilih PIC Mitigasi terlebih dahulu.");
-                return;
-            }
-
-            const payload = {
-                id: editingMitigationId || `MIT-${Date.now()}`,
-                penyebabText,
-                deskripsi,
-                biaya,
-                picNip: tempMitigationPicNip,
-                rencanaOutputRealisasi,
-                tanggalWaktuRealisasi,
-                dokumenBiaya: tempMitigationDoc
-            };
-
-            if (editingMitigationId) {
-                const idx = riskState.mitigasiList.findIndex(m => m.id === editingMitigationId);
-                if (idx !== -1) {
-                    riskState.mitigasiList[idx] = payload;
-                }
-                showAlert("success", "Item mitigasi risiko berhasil diperbarui.");
-            } else {
-                riskState.mitigasiList.push(payload);
-                showAlert("success", "Item mitigasi risiko baru berhasil ditambahkan.");
-            }
-
-            closeMitigationForm();
-            renderMitigationList();
-        }
-
-        function deleteMitigationItem(mitId) {
-            riskState.mitigasiList = riskState.mitigasiList.filter(m => m.id !== mitId);
-            if (editingMitigationId === mitId) {
-                closeMitigationForm();
-            }
-            renderMitigationList();
-            showAlert("success", "Item mitigasi risiko telah dihapus.");
-        }
-
-        function renderMitigationList() {
-            const container = document.getElementById("mitigationListContainer");
-            if (!container) return;
-
-            if (!riskState.mitigasiList.length) {
-                container.innerHTML = `
-                    <div class="bg-white dark:bg-[#0b0f19] border border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                        Belum ada data mitigasi risiko. Klik <strong>Tambah Mitigasi Risiko</strong> untuk menambahkan.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = riskState.mitigasiList.map((mit, idx) => {
-                const picEmp = findEmployeeByNip(mit.picNip);
-                return `
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-                            <div class="flex items-center space-x-2">
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                                    Mitigasi #${idx + 1}
-                                </span>
-                                <span class="font-semibold text-slate-900 dark:text-white">${escapeAttr(mit.deskripsi)}</span>
-                            </div>
-                            <div class="flex items-center space-x-1.5">
-                                <button
-                                    type="button"
-                                    onclick="openEditMitigationForm('${escapeAttr(mit.id)}')"
-                                    class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-medium transition inline-flex items-center space-x-1 cursor-pointer"
-                                >
-                                    <i class="fa-solid fa-pen-to-square text-[10px]"></i>
-                                    <span>Edit</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onclick="deleteMitigationItem('${escapeAttr(mit.id)}')"
-                                    class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[11px] font-medium transition inline-flex items-center space-x-1 cursor-pointer"
-                                >
-                                    <i class="fa-solid fa-trash-can text-[10px]"></i>
-                                    <span>Hapus</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block">Penyebab Risiko</span>
-                                <strong class="text-slate-800 dark:text-slate-200">${escapeAttr(mit.penyebabText || "-")}</strong>
-                            </div>
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block">Biaya Mitigasi</span>
-                                <strong class="text-emerald-600 dark:text-emerald-400">${formatRupiah(mit.biaya)}</strong>
-                            </div>
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block">PIC Mitigasi</span>
-                                <strong class="text-slate-800 dark:text-slate-200">
-                                    ${picEmp ? `${escapeAttr(picEmp.nama)} (${escapeAttr(picEmp.nip)} • ${escapeAttr(picEmp.unit)})` : "-"}
-                                </strong>
-                            </div>
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block">Rencana Output Realisasi</span>
-                                <strong class="text-slate-800 dark:text-slate-200">${escapeAttr(mit.rencanaOutputRealisasi || "-")}</strong>
-                            </div>
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block">Tanggal Waktu Realisasi</span>
-                                <strong class="text-slate-800 dark:text-slate-200">${escapeAttr(mit.tanggalWaktuRealisasi ? mit.tanggalWaktuRealisasi.replace("T", " ") : "-")}</strong>
-                            </div>
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block">Dokumen Biaya Mitigasi</span>
-                                <strong class="text-blue-600 dark:text-blue-400">
-                                    ${mit.dokumenBiaya ? `${escapeAttr(mit.dokumenBiaya.name)} (${escapeAttr(mit.dokumenBiaya.size)})` : "Belum ada file"}
-                                </strong>
-                            </div>
-                        </div>
-                    </div>
                 `;
             }).join("");
         }
 
-        function handleRiskEvidenceChange(inputEl) {
-            const file = inputEl.files && inputEl.files[0];
-            if (!file) return;
+        function setIndikatorDropdownOpen(open) {
+            indikatorDropdownOpen = Boolean(open);
+            const panel = document.getElementById("indikatorDropdownPanel");
+            const trigger = document.getElementById("indikatorPickerTrigger");
+            const chevron = document.getElementById("indikatorChevronIcon");
+            const searchInput = document.getElementById("indikatorSearchInput");
 
-            const now = new Date();
-            const jamMenit = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            if (panel) panel.classList.toggle("hidden", !indikatorDropdownOpen);
+            if (trigger) trigger.setAttribute("aria-expanded", String(indikatorDropdownOpen));
+            if (chevron) chevron.classList.toggle("rotate-180", indikatorDropdownOpen);
 
-            riskState.dokumenEvidance = {
-                name: file.name,
-                size: formatFileSize(file.size),
-                updatedAt: `pukul ${jamMenit}`
-            };
-
-            renderRiskEvidenceUI();
-            showAlert("success", `Dokumen evidance "${file.name}" berhasil diunggah.`);
-        }
-
-        function removeRiskEvidenceDoc() {
-            riskState.dokumenEvidance = null;
-            const inputEl = document.getElementById("c5EvidenceFileInput");
-            if (inputEl) inputEl.value = "";
-            renderRiskEvidenceUI();
-        }
-
-        function renderRiskEvidenceUI() {
-            const infoEl = document.getElementById("c5EvidenceInfo");
-            const btnLabel = document.getElementById("c5UploadBtnLabel");
-            const removeBtn = document.getElementById("c5RemoveEvidenceBtn");
-            if (!infoEl) return;
-
-            const doc = riskState.dokumenEvidance;
-            if (!doc) {
-                infoEl.innerHTML = `
-                    <i class="fa-solid fa-file-arrow-up text-slate-400 dark:text-slate-500 text-sm shrink-0"></i>
-                    <span class="text-xs text-slate-500 dark:text-slate-400 truncate">Belum ada dokumen evidance diunggah.</span>
-                `;
-                if (btnLabel) btnLabel.textContent = "Ungga Dokumen Evidance";
-                if (removeBtn) removeBtn.classList.add("hidden");
-                return;
-            }
-
-            infoEl.innerHTML = `
-                <i class="fa-solid fa-file-circle-check text-emerald-600 dark:text-emerald-400 text-sm shrink-0"></i>
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 truncate">${escapeAttr(doc.name)}</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeAttr(doc.size)} • Diunggah ${escapeAttr(doc.updatedAt)}</p>
-                </div>
-            `;
-            if (btnLabel) btnLabel.textContent = "Ganti Dokumen Evidance";
-            if (removeBtn) removeBtn.classList.remove("hidden");
-        }
-
-        function initRiskTabContainers() {
-            if (!riskState.konteks.kodeRisiko) {
-                riskState.konteks.kodeRisiko = generateRiskCode(riskState.konteks.tahun);
-            }
-            const codeInput = document.getElementById("c1KodeRisiko");
-            if (codeInput) codeInput.value = riskState.konteks.kodeRisiko;
-
-            const yearSelect = document.getElementById("c1Tahun");
-            if (yearSelect) yearSelect.value = riskState.konteks.tahun;
-
-            const lSelect = document.getElementById("c2LevelKemungkinan");
-            const dSelect = document.getElementById("c2LevelDampak");
-            if (lSelect) lSelect.value = riskState.identifikasi.levelKemungkinan || "";
-            if (dSelect) dSelect.value = riskState.identifikasi.levelDampak || "";
-            handleHeatMapSelectionChange();
-
-            const selectedId = document.getElementById("selectIndikator")?.value || "";
-            const indikator = indicatorCatalog.find(item => item.id === selectedId) || null;
-            syncRiskObligationFromIndicator(indikator);
-
-            renderRiskCauseList();
-            refreshAllUserPickers();
-            renderMitigationList();
-            renderRiskEvidenceUI();
-        }
-
-        function isRiskTabEnabled() {
-            const chk = document.getElementById("chkPotensiRisikoKepatuhan");
-            return Boolean(chk && chk.checked);
-        }
-
-        function syncRiskTabVisibility() {
-            const btnRisk = document.getElementById("tabBtnRisk");
-            const panelRisk = document.getElementById("tabPanelRisk");
-            const badge = document.getElementById("riskToggleBadge");
-            const enabled = isRiskTabEnabled();
-
-            if (!btnRisk || !panelRisk) return;
-
-            if (enabled) {
-                btnRisk.classList.remove("hidden");
-                btnRisk.classList.add("inline-flex");
-                initRiskTabContainers();
-                if (badge) {
-                    badge.textContent = "Tab Risiko Aktif";
-                    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0";
+            if (indikatorDropdownOpen) {
+                renderIndikatorDropdownOptions();
+                if (searchInput) {
+                    setTimeout(() => searchInput.focus(), 10);
                 }
-            } else {
-                btnRisk.classList.add("hidden");
-                btnRisk.classList.remove("inline-flex");
-                panelRisk.classList.add("hidden");
-                if (badge) {
-                    badge.textContent = "Tidak Aktif";
-                    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0";
-                }
-                switchTab("compliance");
             }
         }
 
-        function handlePotensiRisikoChange() {
-            const enabled = isRiskTabEnabled();
-            syncRiskTabVisibility();
-            if (enabled) {
-                showAlert("success", 'Opsi "Berpotensi Menimbulkan Risiko Kepatuhan?" dipilih. Tab Risiko telah ditampilkan.');
-            }
+        function toggleIndikatorDropdown() {
+            setIndikatorDropdownOpen(!indikatorDropdownOpen);
         }
 
-        function switchTab(tabName) {
-            if (tabName === "risk" && !isRiskTabEnabled()) {
-                tabName = "compliance";
+        function handleIndikatorSearch(value) {
+            indikatorSearchTerm = value || "";
+            renderIndikatorDropdownOptions();
+        }
+
+        function resetIndikatorSearch() {
+            indikatorSearchTerm = "";
+            const searchInput = document.getElementById("indikatorSearchInput");
+            if (searchInput) {
+                searchInput.value = "";
+                searchInput.focus();
             }
+            renderIndikatorDropdownOptions();
+        }
 
-            activeTabName = tabName;
+        function resetSubInputsForSelection() {
+            Object.keys(uploadedDocsMap).forEach(k => delete uploadedDocsMap[k]);
+            Object.keys(subIndicatorScoresMap).forEach(k => delete subIndicatorScoresMap[k]);
+        }
 
-            const btnCompliance = document.getElementById("tabBtnCompliance");
-            const btnFinding = document.getElementById("tabBtnFinding");
-            const btnRisk = document.getElementById("tabBtnRisk");
-            const panelCompliance = document.getElementById("tabPanelCompliance");
-            const panelFinding = document.getElementById("tabPanelFinding");
-            const panelRisk = document.getElementById("tabPanelRisk");
+        function selectIndikatorItem(indId) {
+            selectedIndikatorId = indId || "";
+            resetSubInputsForSelection();
+            renderIndikatorTriggerDisplay();
+            renderIndikatorDropdownOptions();
+            setIndikatorDropdownOpen(false);
+            handleIndikatorChange();
+        }
 
-            const activeComplianceClasses = ["border-blue-500", "text-blue-600", "dark:text-blue-400", "bg-white/80", "dark:bg-[#0b0f19]/70"];
-            const activeFindingClasses = ["border-indigo-500", "text-indigo-600", "dark:text-indigo-400", "bg-white/80", "dark:bg-[#0b0f19]/70"];
-            const activeRiskClasses = ["border-amber-500", "text-amber-600", "dark:text-amber-400", "bg-white/80", "dark:bg-[#0b0f19]/70"];
-            const inactiveClasses = ["border-transparent", "text-slate-500", "dark:text-slate-400"];
-
-            [btnCompliance, btnFinding, btnRisk].forEach(btn => {
-                if (!btn) return;
-                btn.classList.remove(...activeComplianceClasses, ...activeFindingClasses, ...activeRiskClasses);
-                btn.classList.add(...inactiveClasses);
-            });
-
-            panelCompliance.classList.add("hidden");
-            panelFinding.classList.add("hidden");
-            if (panelRisk) panelRisk.classList.add("hidden");
-
-            if (tabName === "compliance") {
-                btnCompliance.classList.remove(...inactiveClasses);
-                btnCompliance.classList.add(...activeComplianceClasses);
-                panelCompliance.classList.remove("hidden");
-            } else if (tabName === "finding") {
-                btnFinding.classList.remove(...inactiveClasses);
-                btnFinding.classList.add(...activeFindingClasses);
-                panelFinding.classList.remove("hidden");
-                renderFindingsList();
-            } else if (tabName === "risk" && panelRisk) {
-                btnRisk.classList.remove(...inactiveClasses);
-                btnRisk.classList.add(...activeRiskClasses);
-                panelRisk.classList.remove("hidden");
-                initRiskTabContainers();
+        function clearSelectedIndikator(event) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
             }
+            selectedIndikatorId = "";
+            indikatorSearchTerm = "";
+            resetSubInputsForSelection();
+            const searchInput = document.getElementById("indikatorSearchInput");
+            if (searchInput) searchInput.value = "";
+            renderIndikatorTriggerDisplay();
+            renderIndikatorDropdownOptions();
+            handleIndikatorChange();
         }
 
         function handleIndikatorChange() {
-            const selectedId = document.getElementById("selectIndikator").value;
             const metaCard = document.getElementById("indicatorMetaCard");
-            const riskToggleBox = document.getElementById("complianceRiskToggleBox");
-            const chkRisk = document.getElementById("chkPotensiRisikoKepatuhan");
             const container = document.getElementById("subIndicatorListContainer");
             const countBadge = document.getElementById("subIndicatorCountBadge");
-            const auditContext = document.getElementById("findingAuditContext");
 
-            const indikator = indicatorCatalog.find(item => item.id === selectedId);
-            syncRiskObligationFromIndicator(indikator || null);
+            const available = getAvailableIndikators();
+            const indikator = available.find(item => item.id === selectedIndikatorId);
 
             if (!indikator) {
                 metaCard.classList.add("hidden");
                 metaCard.classList.remove("grid");
-                if (riskToggleBox) riskToggleBox.classList.add("hidden");
-                if (chkRisk) chkRisk.checked = false;
-                syncRiskTabVisibility();
                 countBadge.textContent = "0 Sub Indikator";
-                auditContext.textContent = "Penugasan Audit: Belum memilih indikator spesifik";
                 container.innerHTML = `
                     <div class="bg-slate-50 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
                         Silakan pilih <strong class="text-slate-700 dark:text-slate-300">Indikator</strong> terlebih dahulu untuk menampilkan daftar sub indikator.
@@ -1856,12 +853,45 @@
             metaCard.classList.remove("hidden");
             metaCard.classList.add("grid");
 
-            if (riskToggleBox) riskToggleBox.classList.remove("hidden");
-            syncRiskTabVisibility();
-
-            auditContext.textContent = `Penugasan Audit: ${indikator.kodeIndikator} — ${indikator.namaIndikator} (${indikator.nomorRegulasi})`;
-
             renderSubIndikatorCards(indikator);
+        }
+
+        function handleSubNilaiChange(kodeSub, rawValue, inputEl) {
+            const badge = document.getElementById(`nilaiBadge_${kodeSub}`);
+            const trimmed = String(rawValue ?? "").trim();
+
+            if (trimmed === "") {
+                subIndicatorScoresMap[kodeSub] = null;
+                if (badge) {
+                    badge.textContent = "Belum Dinilai";
+                    badge.className = "text-[11px] font-medium text-slate-500 dark:text-slate-400";
+                }
+                return;
+            }
+
+            let parsed = parseInt(trimmed, 10);
+            if (Number.isNaN(parsed)) {
+                subIndicatorScoresMap[kodeSub] = null;
+                if (inputEl) inputEl.value = "";
+                if (badge) {
+                    badge.textContent = "Belum Dinilai";
+                    badge.className = "text-[11px] font-medium text-slate-500 dark:text-slate-400";
+                }
+                return;
+            }
+
+            if (parsed < 1) parsed = 1;
+            if (parsed > 100) parsed = 100;
+
+            subIndicatorScoresMap[kodeSub] = parsed;
+            if (inputEl && String(inputEl.value) !== String(parsed)) {
+                inputEl.value = String(parsed);
+            }
+
+            if (badge) {
+                badge.textContent = `${parsed} / 100`;
+                badge.className = "text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-300";
+            }
         }
 
         function renderSubIndikatorCards(indikator) {
@@ -1883,6 +913,15 @@
             container.innerHTML = subs.map((sub, idx) => {
                 const doc = uploadedDocsMap[sub.kodeSub];
                 const fileInputId = `fileInput_${idx}`;
+                const nilaiInputId = `nilaiInput_${idx}`;
+
+                const currentNilai = subIndicatorScoresMap[sub.kodeSub];
+                const hasNilai = currentNilai !== null && currentNilai !== undefined && currentNilai !== "";
+                const nilaiInputVal = hasNilai ? Number(currentNilai) : "";
+                const nilaiBadgeText = hasNilai ? `${Number(currentNilai)} / 100` : "Belum Dinilai";
+                const nilaiBadgeClass = hasNilai
+                    ? "text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-300"
+                    : "text-[11px] font-medium text-slate-500 dark:text-slate-400";
 
                 const docSectionHTML = doc
                     ? `
@@ -1925,7 +964,7 @@
                     <div class="w-full bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700/80 rounded-xl p-5 space-y-4 transition">
                         <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 pb-3.5">
                             <div class="space-y-1">
-                                <div class="flex items-center space-x-2.5">
+                                <div class="flex flex-wrap items-center gap-2.5">
                                     <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
                                         ${escapeAttr(sub.kodeSub)}
                                     </span>
@@ -1934,6 +973,25 @@
                                 <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
                                     <span class="text-slate-500 font-medium">Deskripsi Indikator:</span> ${escapeAttr(sub.deskripsi)}
                                 </p>
+                            </div>
+
+                            <!-- Pengisian Nilai Sub Indikator (1 - 100) -->
+                            <div class="flex items-center gap-2.5 shrink-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs">
+                                <label for="${nilaiInputId}" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                    Nilai (1–100):
+                                </label>
+                                <input
+                                    type="number"
+                                    id="${nilaiInputId}"
+                                    min="1"
+                                    max="100"
+                                    step="1"
+                                    placeholder="1-100"
+                                    value="${escapeAttr(nilaiInputVal)}"
+                                    oninput="handleSubNilaiChange('${escapeAttr(sub.kodeSub)}', this.value, this)"
+                                    class="w-20 rounded bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs font-mono font-semibold text-slate-900 dark:text-white text-right placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                >
+                                <span id="nilaiBadge_${escapeAttr(sub.kodeSub)}" class="${nilaiBadgeClass}">${nilaiBadgeText}</span>
                             </div>
                         </div>
 
@@ -1972,184 +1030,13 @@
                 updatedAt: `pukul ${jamMenit}`
             };
 
-            const selectedId = document.getElementById("selectIndikator").value;
-            const indikator = indicatorCatalog.find(item => item.id === selectedId);
+            const available = getAvailableIndikators();
+            const indikator = available.find(item => item.id === selectedIndikatorId);
             if (indikator) {
                 renderSubIndikatorCards(indikator);
             }
 
             showAlert("success", `Dokumen "${file.name}" berhasil ${isReplace ? "diperbarui (replace)" : "diunggah"} untuk ${kodeSub}.`);
-        }
-
-        function renderFindingsList() {
-            const container = document.getElementById("findingListContainer");
-            if (!container) return;
-
-            if (findingsList.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-slate-50 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
-                        Belum ada finding. Klik <strong class="text-slate-700 dark:text-slate-300">Tambah Finding</strong> untuk menambahkan finding.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = findingsList.map((fnd, index) => {
-                const docInputId = `findingDocInput_${fnd.uid}`;
-                const docSectionHTML = fnd.dokumen
-                    ? `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-emerald-500/30 rounded-lg px-4 py-3">
-                            <div class="flex items-start sm:items-center space-x-3 min-w-0">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                                    <i class="fa-solid fa-file-circle-check text-xs"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 truncate">${escapeAttr(fnd.dokumen.name)}</p>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeAttr(fnd.dokumen.size)} • Diunggah ${escapeAttr(fnd.dokumen.updatedAt)}</p>
-                                </div>
-                            </div>
-                            <label
-                                for="${docInputId}"
-                                class="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-lg text-xs font-semibold cursor-pointer transition inline-flex items-center space-x-1.5 shrink-0 w-fit"
-                            >
-                                <i class="fa-solid fa-arrows-rotate text-[11px]"></i>
-                                <span>Replace Dokumen</span>
-                            </label>
-                        </div>
-                    `
-                    : `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-3">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center space-x-2">
-                                <i class="fa-solid fa-file-arrow-up text-slate-400 dark:text-slate-500"></i>
-                                <span>Belum ada dokumen terunggah untuk finding ini.</span>
-                            </span>
-                            <label
-                                for="${docInputId}"
-                                class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold cursor-pointer transition shadow-lg shadow-indigo-600/20 inline-flex items-center space-x-1.5 shrink-0 w-fit"
-                            >
-                                <i class="fa-solid fa-upload text-[11px]"></i>
-                                <span>Upload Dokumen</span>
-                            </label>
-                        </div>
-                    `;
-
-                return `
-                    <div class="w-full bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-3">
-                            <div class="flex items-center space-x-2">
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-                                    Finding #${index + 1}
-                                </span>
-                                <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Detail Finding</span>
-                            </div>
-                            <button
-                                type="button"
-                                onclick="removeFindingItem('${escapeAttr(fnd.uid)}')"
-                                title="Hapus Finding"
-                                class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[11px] font-medium transition inline-flex items-center space-x-1"
-                            >
-                                <i class="fa-solid fa-trash-can text-[10px]"></i>
-                                <span>Hapus</span>
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
-                            <div class="md:col-span-8 space-y-1.5">
-                                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                    Uraian / Judul Finding <span class="text-rose-500 dark:text-rose-400">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    value="${escapeAttr(fnd.judulTemuan)}"
-                                    oninput="updateFindingField('${escapeAttr(fnd.uid)}', 'judulTemuan', this.value)"
-                                    placeholder="Tuliskan temuan audit..."
-                                    class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
-                                >
-                            </div>
-
-                            <div class="md:col-span-4 space-y-1.5">
-                                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                    Severity <span class="text-rose-500 dark:text-rose-400">*</span>
-                                </label>
-                                <select
-                                    onchange="updateFindingField('${escapeAttr(fnd.uid)}', 'severity', this.value)"
-                                    class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
-                                >
-                                    <option value="Low" ${fnd.severity === "Low" ? "selected" : ""}>Low</option>
-                                    <option value="Medium" ${fnd.severity === "Medium" ? "selected" : ""}>Medium</option>
-                                    <option value="High" ${fnd.severity === "High" ? "selected" : ""}>High</option>
-                                    <option value="Critical" ${fnd.severity === "Critical" ? "selected" : ""}>Critical</option>
-                                </select>
-                            </div>
-
-                            <div class="md:col-span-12 space-y-1.5">
-                                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                    Catatan / Rencana Tindak Lanjut
-                                </label>
-                                <textarea
-                                    rows="2"
-                                    oninput="updateFindingField('${escapeAttr(fnd.uid)}', 'catatan', this.value)"
-                                    placeholder="Tambahkan catatan kondisi aktual atau rencana perbaikan..."
-                                    class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3.5 py-2 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
-                                >${escapeAttr(fnd.catatan)}</textarea>
-                            </div>
-                        </div>
-
-                        <input
-                            type="file"
-                            id="${docInputId}"
-                            class="hidden"
-                            onchange="handleFindingDocumentChange('${escapeAttr(fnd.uid)}', this)"
-                        >
-
-                        ${docSectionHTML}
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function handleFindingDocumentChange(uid, inputEl) {
-            const file = inputEl.files && inputEl.files[0];
-            if (!file) return;
-
-            const target = findingsList.find(item => item.uid === uid);
-            if (!target) return;
-
-            const isReplace = Boolean(target.dokumen);
-            const now = new Date();
-            const jamMenit = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-
-            target.dokumen = {
-                name: file.name,
-                size: formatFileSize(file.size),
-                updatedAt: `pukul ${jamMenit}`
-            };
-
-            renderFindingsList();
-            showAlert("success", `Dokumen "${file.name}" berhasil ${isReplace ? "diperbarui (replace)" : "diunggah"} untuk finding.`);
-        }
-
-        function addFindingItem() {
-            findingsList.push({
-                uid: `FND-${Date.now()}`,
-                judulTemuan: "",
-                catatan: "",
-                severity: "Medium",
-                dokumen: null
-            });
-            renderFindingsList();
-        }
-
-        function removeFindingItem(uid) {
-            findingsList = findingsList.filter(item => item.uid !== uid);
-            renderFindingsList();
-        }
-
-        function updateFindingField(uid, field, value) {
-            const target = findingsList.find(item => item.uid === uid);
-            if (target) {
-                target[field] = value;
-            }
         }
 
         function showAlert(type, message) {
@@ -2179,62 +1066,131 @@
         }
 
         function handleSaveComplianceData() {
-            if (activeTabName === "finding") {
-                const validCount = findingsList.filter(f => f.judulTemuan.trim().length > 0).length;
-                const docCount = findingsList.filter(f => Boolean(f.dokumen)).length;
-                showAlert(
-                    "success",
-                    `Tersimpan ${findingsList.length} finding (${validCount} uraian terisi lengkap beserta severity, ${docCount} dokumen finding terunggah).`
-                );
-                return;
-            }
-
-            if (activeTabName === "risk") {
-                const kode = riskState.konteks.kodeRisiko || generateRiskCode();
-                const risikoNama = (document.getElementById("c2RisikoKepatuhan")?.value || "").trim();
-
-                if (!risikoNama) {
-                    showAlert("error", "Silakan isi Risiko Kepatuhan pada Container 2 (Identifikasi Risiko) sebelum menyimpan.");
-                    return;
-                }
-
-                const levelLabel = riskState.identifikasi.levelRisiko || "Belum dihitung";
-                showAlert(
-                    "success",
-                    `Data risiko ${kode} ("${risikoNama}") berhasil disimpan dengan ${riskState.mitigasiList.length} mitigasi risiko & level risiko ${levelLabel}.`
-                );
-                return;
-            }
-
-            const selectedId = document.getElementById("selectIndikator").value;
-            const indikator = indicatorCatalog.find(item => item.id === selectedId);
+            const available = getAvailableIndikators();
+            const indikator = available.find(item => item.id === selectedIndikatorId);
 
             if (!indikator) {
                 showAlert("error", "Silakan pilih Indikator terlebih dahulu sebelum menyimpan.");
                 return;
             }
 
-            const uploadedCount = (indikator.subIndikator || []).filter(sub => Boolean(uploadedDocsMap[sub.kodeSub])).length;
-            showAlert(
-                "success",
-                `Data compliance untuk ${indikator.kodeIndikator} (${indikator.nomorRegulasi}) disimpan dengan ${uploadedCount}/${indikator.subIndikator.length} dokumen sub indikator terunggah.`
-            );
+            const ctx = getActiveContextValues();
+            const subs = indikator.subIndikator || [];
+            const uploadedCount = subs.filter(sub => Boolean(uploadedDocsMap[sub.kodeSub])).length;
+            const scoredCount = subs.filter(sub => {
+                const v = subIndicatorScoresMap[sub.kodeSub];
+                return typeof v === "number" && v >= 1 && v <= 100;
+            }).length;
+
+            const subPayload = subs.map(sub => {
+                const rawScore = subIndicatorScoresMap[sub.kodeSub];
+                const validScore = typeof rawScore === "number" && rawScore >= 1 && rawScore <= 100 ? rawScore : null;
+                const doc = uploadedDocsMap[sub.kodeSub] || null;
+
+                return {
+                    kodeSub: sub.kodeSub,
+                    namaSub: sub.namaSub,
+                    nilai: validScore,
+                    dokumen: doc
+                        ? {
+                            name: doc.name,
+                            size: doc.size,
+                            updatedAt: doc.updatedAt
+                        }
+                        : null
+                };
+            });
+
+            const scoresOnly = subPayload.map(item => item.nilai).filter(n => typeof n === "number");
+            const rataRataNilai = scoresOnly.length > 0
+                ? Number((scoresOnly.reduce((acc, n) => acc + n, 0) / scoresOnly.length).toFixed(2))
+                : null;
+
+            const completedUnits = Math.max(uploadedCount, scoredCount);
+            const progress = subs.length > 0 ? Math.round((completedUnits / subs.length) * 100) : 0;
+
+            const nowIso = new Date().toISOString();
+            const recordId = `${ctx.tahunPeriode}__${ctx.unit}__${indikator.kodeIndikator}`;
+
+            const recordPayload = {
+                id: recordId,
+                rocId: ctx.rocId,
+                rocCode: ctx.rocCode,
+                tahunPeriode: ctx.tahunPeriode,
+                unit: ctx.unit,
+                indikatorId: indikator.id,
+                kodeIndikator: indikator.kodeIndikator,
+                namaIndikator: indikator.namaIndikator,
+                regulasi: indikator.regulasi,
+                nomorRegulasi: indikator.nomorRegulasi,
+                rataRataNilai: rataRataNilai,
+                scoredCount: scoredCount,
+                uploadedCount: uploadedCount,
+                totalSubIndikator: subs.length,
+                progress: progress,
+                status: "Draft",
+                subIndikator: subPayload,
+                savedAt: nowIso
+            };
+
+            try {
+                const existingRecords = readStoredComplianceRecords();
+                const idx = existingRecords.findIndex(r => r.id === recordId);
+                if (idx >= 0) {
+                    existingRecords[idx] = recordPayload;
+                } else {
+                    existingRecords.push(recordPayload);
+                }
+                writeStoredComplianceRecords(existingRecords);
+            } catch (err) {
+                showAlert("error", "Gagal menyimpan ke localStorage. Pastikan penyimpanan browser aktif dan kuota tidak penuh.");
+                return;
+            }
+
+            window.location.href = buildAssessmentTargetUrl();
         }
 
+        function resetFormToEmptyState() {
+            selectedIndikatorId = "";
+            indikatorSearchTerm = "";
+            indikatorDropdownOpen = false;
+            resetSubInputsForSelection();
+
+            const searchInput = document.getElementById("indikatorSearchInput");
+            if (searchInput) searchInput.value = "";
+            hideAlert();
+        }
+
+        document.addEventListener("click", function (event) {
+            if (!indikatorDropdownOpen) return;
+            const wrapper = document.getElementById("indikatorPickerWrapper");
+            if (wrapper && !wrapper.contains(event.target)) {
+                setIndikatorDropdownOpen(false);
+            }
+        });
+
         document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") {
-                const mitModal = document.getElementById("mitigationEditorModal");
-                if (mitModal && !mitModal.classList.contains("hidden")) {
-                    closeMitigationForm();
-                }
+            if (event.key === "Escape" && indikatorDropdownOpen) {
+                setIndikatorDropdownOpen(false);
             }
         });
 
         document.addEventListener("DOMContentLoaded", function () {
+            resetFormToEmptyState();
             initContextLinks();
-            populateIndikatorDropdown();
+            renderIndikatorTriggerDisplay();
+            renderIndikatorDropdownOptions();
             handleIndikatorChange();
-            renderFindingsList();
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted) {
+                resetFormToEmptyState();
+                initContextLinks();
+                renderIndikatorTriggerDisplay();
+                renderIndikatorDropdownOptions();
+                handleIndikatorChange();
+            }
         });
     </script>
 </body>

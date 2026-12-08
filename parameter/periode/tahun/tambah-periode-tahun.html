@@ -168,8 +168,8 @@
                 <!-- Header Title & Tombol Kembali -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Form Tambah Periode Tahun &amp; Komponen Penilaian</h2>
-                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Isikan tahun, status Default &amp; Active, serta rincian bobot untuk komponen Regulasi dan Audit Finding.</p>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Form Tambah Periode Tahun, Komponen &amp; Threshold</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Isikan tahun, status Default &amp; Active, bobot komponen penilaian, serta threshold kepatuhan (0–100).</p>
                     </div>
                     <a href="periode-tahun.html" class="px-4 py-2 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-xs font-medium transition flex items-center space-x-2 w-fit shrink-0">
                         <i class="fa-solid fa-arrow-left text-[11px]"></i>
@@ -218,7 +218,7 @@
                         </div>
                     </div>
 
-                    <!-- Container 2 (Di luar container Informasi Tahun): Daftar Komponen Penilaian -->
+                    <!-- Container 2: Daftar Komponen Penilaian -->
                     <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl p-6 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div class="flex items-center space-x-2">
@@ -266,6 +266,57 @@
                         </div>
                     </div>
 
+                    <!-- Container 3: Threshold Kepatuhan -->
+                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div class="space-y-0.5">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fa-solid fa-sliders text-indigo-600 dark:text-indigo-400 text-sm"></i>
+                                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Threshold Kepatuhan</h3>
+                                </div>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    Atur kategori kepatuhan dan nilai batas bawah (Min) serta batas atas (Max) dengan acuan rentang 0–100 (contoh jarak 20: 0–20, 21–40, 41–60, 61–80, 81–100).
+                                </p>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <button
+                                    type="button"
+                                    onclick="resetDefaultThresholdRows()"
+                                    class="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/70 rounded-lg text-[11px] font-medium transition cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>
+                                    <span>Default (0–100)</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="addThresholdRow()"
+                                    class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[11px] font-semibold transition shadow-sm inline-flex items-center space-x-1.5 cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                    <span>Tambah Kategori</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 dark:bg-[#131a29] border-y border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                                        <th class="py-3 px-4">Kategori Kepatuhan</th>
+                                        <th class="py-3 px-4 w-36 text-right">Min</th>
+                                        <th class="py-3 px-4 w-36 text-right">Max</th>
+                                        <th class="py-3 px-4 w-20 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="thresholdTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/70">
+                                    <!-- Di-render otomatis oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p id="thresholdValidationError" class="text-[11px] text-rose-600 dark:text-rose-400 hidden"></p>
+                    </div>
+
                     <!-- Tombol Aksi di Bawah -->
                     <div class="flex items-center justify-end space-x-3 pt-1">
                         <a href="periode-tahun.html" class="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
@@ -273,7 +324,7 @@
                         </a>
                         <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center space-x-2 cursor-pointer">
                             <i class="fa-solid fa-floppy-disk"></i>
-                            <span>Simpan Periode &amp; Komponen</span>
+                            <span>Simpan Periode, Komponen &amp; Threshold</span>
                         </button>
                     </div>
 
@@ -302,7 +353,7 @@
         })();
     </script>
 
-    <!-- Script Checkbox Label & Submit Form -->
+    <!-- Script Checkbox Label, Threshold Kepatuhan & Submit Form -->
     <script>
         const STORAGE_KEY = "ecompliance_periode_tahun_v1";
 
@@ -315,6 +366,13 @@
                 komponen: [
                     { nama: "Regulasi", bobot: 50 },
                     { nama: "Audit Finding", bobot: 50 }
+                ],
+                thresholdKepatuhan: [
+                    { kategori: "Tidak Patuh", min: 0, max: 20 },
+                    { kategori: "Kurang Patuh", min: 21, max: 40 },
+                    { kategori: "Cukup Patuh", min: 41, max: 60 },
+                    { kategori: "Patuh", min: 61, max: 80 },
+                    { kategori: "Sangat Patuh", min: 81, max: 100 }
                 ]
             },
             {
@@ -325,6 +383,13 @@
                 komponen: [
                     { nama: "Regulasi", bobot: 50 },
                     { nama: "Audit Finding", bobot: 50 }
+                ],
+                thresholdKepatuhan: [
+                    { kategori: "Tidak Patuh", min: 0, max: 20 },
+                    { kategori: "Kurang Patuh", min: 21, max: 40 },
+                    { kategori: "Cukup Patuh", min: 41, max: 60 },
+                    { kategori: "Patuh", min: 61, max: 80 },
+                    { kategori: "Sangat Patuh", min: 81, max: 100 }
                 ]
             },
             {
@@ -335,9 +400,228 @@
                 komponen: [
                     { nama: "Regulasi", bobot: 50 },
                     { nama: "Audit Finding", bobot: 50 }
+                ],
+                thresholdKepatuhan: [
+                    { kategori: "Tidak Patuh", min: 0, max: 20 },
+                    { kategori: "Kurang Patuh", min: 21, max: 40 },
+                    { kategori: "Cukup Patuh", min: 41, max: 60 },
+                    { kategori: "Patuh", min: 61, max: 80 },
+                    { kategori: "Sangat Patuh", min: 81, max: 100 }
                 ]
             }
         ];
+
+        const defaultThresholdCategories = [
+            { kategori: "Tidak Patuh", min: 0, max: 20 },
+            { kategori: "Kurang Patuh", min: 21, max: 40 },
+            { kategori: "Cukup Patuh", min: 41, max: 60 },
+            { kategori: "Patuh", min: 61, max: 80 },
+            { kategori: "Sangat Patuh", min: 81, max: 100 }
+        ];
+
+        let thresholdRows = defaultThresholdCategories.map(item => ({ ...item }));
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getCategoryBadgeStyle(kategori) {
+            const lower = String(kategori || "").trim().toLowerCase();
+            if (lower.includes("sangat patuh")) {
+                return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
+            }
+            if (lower.includes("tidak patuh")) {
+                return "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30";
+            }
+            if (lower.includes("kurang patuh")) {
+                return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30";
+            }
+            if (lower.includes("cukup patuh")) {
+                return "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30";
+            }
+            if (lower.includes("patuh")) {
+                return "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30";
+            }
+            return "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30";
+        }
+
+        function renderThresholdRows() {
+            const tbody = document.getElementById("thresholdTableBody");
+            if (!tbody) return;
+
+            if (thresholdRows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-6 px-4 text-center text-slate-500 dark:text-slate-400">
+                            Belum ada kategori threshold. Klik <strong>Tambah Kategori</strong> untuk menambahkan.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = thresholdRows.map((row, idx) => {
+                const badgeClass = getCategoryBadgeStyle(row.kategori);
+                const minVal = row.min === "" || row.min === null ? "" : row.min;
+                const maxVal = row.max === "" || row.max === null ? "" : row.max;
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition">
+                        <td class="py-3 px-4">
+                            <div class="flex items-center space-x-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full border shrink-0 ${badgeClass}"></span>
+                                <input
+                                    type="text"
+                                    id="thresholdKategori-${idx}"
+                                    value="${escapeHtml(row.kategori)}"
+                                    required
+                                    placeholder="Nama kategori kepatuhan"
+                                    oninput="updateThresholdField(${idx}, 'kategori', this.value)"
+                                    class="w-full bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
+                                >
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <input
+                                type="number"
+                                id="thresholdMin-${idx}"
+                                value="${escapeHtml(String(minVal))}"
+                                min="0"
+                                max="100"
+                                step="1"
+                                required
+                                placeholder="Min"
+                                oninput="updateThresholdField(${idx}, 'min', this.value)"
+                                class="w-24 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 text-xs text-right font-mono text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
+                            >
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <input
+                                type="number"
+                                id="thresholdMax-${idx}"
+                                value="${escapeHtml(String(maxVal))}"
+                                min="0"
+                                max="100"
+                                step="1"
+                                required
+                                placeholder="Max"
+                                oninput="updateThresholdField(${idx}, 'max', this.value)"
+                                class="w-24 bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 text-xs text-right font-mono text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition"
+                            >
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <button
+                                type="button"
+                                onclick="removeThresholdRow(${idx})"
+                                title="Hapus Kategori"
+                                class="p-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
+                            >
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function updateThresholdField(index, field, value) {
+            if (!thresholdRows[index]) return;
+            if (field === "kategori") {
+                thresholdRows[index].kategori = value;
+                renderThresholdRows();
+                return;
+            }
+            if (field === "min" || field === "max") {
+                thresholdRows[index][field] = value === "" ? "" : Number(value);
+            }
+        }
+
+        function addThresholdRow() {
+            const lastRow = thresholdRows[thresholdRows.length - 1];
+            let nextMin = 0;
+            let nextMax = 20;
+
+            if (lastRow && typeof lastRow.max === "number" && !Number.isNaN(lastRow.max)) {
+                nextMin = Math.min(100, lastRow.max + 1);
+                nextMax = Math.min(100, nextMin + 19);
+                if (nextMin > 100) {
+                    nextMin = 0;
+                    nextMax = 20;
+                }
+            }
+
+            thresholdRows.push({
+                kategori: "",
+                min: nextMin,
+                max: nextMax
+            });
+
+            renderThresholdRows();
+            const newInput = document.getElementById(`thresholdKategori-${thresholdRows.length - 1}`);
+            if (newInput) newInput.focus();
+        }
+
+        function removeThresholdRow(index) {
+            if (thresholdRows.length <= 1) {
+                alert("Minimal harus ada 1 kategori threshold kepatuhan.");
+                return;
+            }
+            thresholdRows.splice(index, 1);
+            renderThresholdRows();
+        }
+
+        function resetDefaultThresholdRows() {
+            thresholdRows = defaultThresholdCategories.map(item => ({ ...item }));
+            const errorEl = document.getElementById("thresholdValidationError");
+            if (errorEl) errorEl.classList.add("hidden");
+            renderThresholdRows();
+        }
+
+        function collectThresholdData() {
+            const errorEl = document.getElementById("thresholdValidationError");
+            const showError = (msg) => {
+                if (errorEl) {
+                    errorEl.textContent = msg;
+                    errorEl.classList.remove("hidden");
+                }
+            };
+
+            if (thresholdRows.length === 0) {
+                showError("Silakan tambahkan minimal satu kategori threshold kepatuhan.");
+                return null;
+            }
+
+            const cleaned = [];
+            for (let i = 0; i < thresholdRows.length; i++) {
+                const row = thresholdRows[i];
+                const kategori = String(row.kategori || "").trim();
+                const min = Number(row.min);
+                const max = Number(row.max);
+
+                if (!kategori) {
+                    showError(`Nama kategori pada baris ke-${i + 1} wajib diisi.`);
+                    return null;
+                }
+                if (Number.isNaN(min) || Number.isNaN(max) || min < 0 || max > 100) {
+                    showError(`Nilai Min dan Max pada kategori "${kategori}" harus berada di rentang 0 sampai 100.`);
+                    return null;
+                }
+                if (min > max) {
+                    showError(`Nilai Min (${min}) tidak boleh lebih besar dari nilai Max (${max}) pada kategori "${kategori}".`);
+                    return null;
+                }
+
+                cleaned.push({ kategori, min, max });
+            }
+
+            if (errorEl) errorEl.classList.add("hidden");
+            return cleaned;
+        }
 
         function collectKomponenData() {
             const rows = [];
@@ -367,6 +651,7 @@
 
             const nama = document.getElementById("inputNamaTahun").value.trim();
             const komponen = collectKomponenData();
+            const thresholdKepatuhan = collectThresholdData();
             const isDefault = document.getElementById("checkboxDefaultTahun").checked;
             const isActive = document.getElementById("checkboxActiveTahun").checked;
 
@@ -375,6 +660,10 @@
 
             if (!nama) {
                 alert("Silakan isikan Tahun terlebih dahulu.");
+                return;
+            }
+
+            if (!thresholdKepatuhan) {
                 return;
             }
 
@@ -405,7 +694,8 @@
                 nama,
                 defaultStatus,
                 activeStatus,
-                komponen
+                komponen,
+                thresholdKepatuhan
             });
 
             localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
@@ -414,17 +704,25 @@
                 .map(k => `- ${k.nama}: ${k.bobot}%`)
                 .join("\n");
 
+            const ringkasanThreshold = thresholdKepatuhan
+                .map(t => `- ${t.kategori}: ${t.min} - ${t.max}`)
+                .join("\n");
+
             alert(
-                `Data Periode Tahun & Komponen berhasil disimpan!\n\n` +
+                `Data Periode Tahun, Komponen & Threshold berhasil disimpan!\n\n` +
                 `Tahun: ${nama}\n` +
                 `Default: ${defaultStatus}\n` +
                 `Active: ${activeStatus}\n` +
-                `Komponen:\n${ringkasanKomponen}`
+                `Komponen:\n${ringkasanKomponen}\n\n` +
+                `Threshold Kepatuhan:\n${ringkasanThreshold}`
             );
 
             window.location.href = "periode-tahun.html";
         }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            renderThresholdRows();
+        });
     </script>
 </body>
 </html>
-```[cite: 15]

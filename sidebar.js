@@ -77,8 +77,6 @@ function getRootPrefix() {
         cleanPath.includes('/self-assessment/') ||
         cleanPath.includes('/self-asssment/') ||
         cleanPath.includes('/review/') ||
-        cleanPath.includes('/compilance-risk-control/') ||
-        cleanPath.includes('/compliance-risk-control/') ||
         cleanPath.includes('/early-warning-system/') ||
         cleanPath.includes('/survei-kebudayaan/')
     ) {
@@ -99,7 +97,6 @@ function renderSidebar() {
         index: `${prefix}index.html`,
         selfAssessment: `${prefix}self-asssment/self-assessment.html`,
         review: `${prefix}review/review.html`,
-        complianceRiskControl: `${prefix}compilance-risk-control/risk-control.html`,
         earlyWarningSystem: `${prefix}early-warning-system/early-warning-system.html`,
         surveiKebudayaan: `${prefix}survei-kebudayaan/survei-kebudayaan.html`,
         report: `${prefix}report.html`,
@@ -163,11 +160,6 @@ function renderSidebar() {
                     <a href="${links.review}" id="menu-review" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
                         <i class="fa-solid fa-magnifying-glass-chart w-5 mr-3 text-slate-400"></i>
                         <span>Review</span>
-                    </a>
-
-                    <a href="${links.complianceRiskControl}" id="menu-compliance-risk-control" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
-                        <i class="fa-solid fa-shield-halved w-5 mr-3 text-slate-400"></i>
-                        <span>Compliance Risk Control</span>
                     </a>
 
                     <a href="${links.earlyWarningSystem}" id="menu-early-warning-system" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
@@ -339,7 +331,6 @@ function setActiveNavigation() {
         { file: 'index.html', id: 'menu-dashboard' },
         { file: 'self-assessment.html', id: 'menu-self-assessment' },
         { file: 'review.html', id: 'menu-review' },
-        { file: 'risk-control.html', id: 'menu-compliance-risk-control' },
         { file: 'early-warning-system.html', id: 'menu-early-warning-system' },
         { file: 'survei-kebudayaan.html', id: 'menu-survei-kebudayaan' },
         { file: 'report.html', id: 'menu-report' },
