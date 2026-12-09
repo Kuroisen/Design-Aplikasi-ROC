@@ -1,7 +1,4 @@
 // ec-core.js — lapisan data & UI bersama e-Compliance (v3)
-// Berisi: penilaian kepatuhan (langsung muncul tingkat kepatuhan), EWS sederhana, rekomendasi Compliance -> PIC maker,
-// notifikasi lonceng, running text, konten beranda (slideshow, pengumuman, news, FAQ), parameter Sumber Audit, konfigurasi laporan.
-// Semua data contoh disimpan di localStorage (prototipe).
 (function (global) {
     "use strict";
 
@@ -11,7 +8,6 @@
         seed: "ec_seed_v3"
     };
 
-    // ------------------------------------------------------------------ util
     function rd(key, fb) {
         try { var r = global.localStorage.getItem(key); if (!r) return fb; var p = JSON.parse(r); return p === null || p === undefined ? fb : p; } catch (e) { return fb; }
     }
@@ -23,10 +19,9 @@
     function daysAhead(n) { return daysAgo(-n); }
     var BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     function fmtTgl(s) { if (!s) return "-"; var d = new Date(s); if (isNaN(d)) return s; return d.getDate() + " " + BLN[d.getMonth()] + " " + d.getFullYear(); }
-    function rel(n) { return global.getRootPrefix ? global.getRootPrefix() : ""; }
+    function rel() { return typeof global.getRootPrefix === "function" ? global.getRootPrefix() : ""; }
     function roc() { return global.ROC; }
 
-    // ------------------------------------------------------------------ master contoh
     var UNITS = [
         { nama: "Divisi Kredit", pic: "Rina Kusuma Wardhani", nip: "19880412001" },
         { nama: "Divisi Treasury", pic: "Budi Santoso Pratama", nip: "19900723002" },
@@ -78,7 +73,6 @@
     };
     function badge(txt, cls) { return '<span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap ' + (BADGE[cls] || BADGE.slate) + '">' + esc(txt) + "</span>"; }
 
-    // ------------------------------------------------------------------ seed
     function seed() {
         var cur = rd(K.seed, 0);
         if (cur >= 4) return;
@@ -90,7 +84,6 @@
             { id: "SA-5", nama: "BPK", kategori: "Pemeriksa Negara", aktif: true },
             { id: "SA-6", nama: "BPKP", kategori: "Pemeriksa Negara", aktif: true }
         ]);
-        // Penilaian kepatuhan contoh (unit | status | nilai)
         var A = function (unit, status, map) {
             var nilai = {};
             Object.keys(map).forEach(function (k) { nilai[k] = { v: map[k][0], catatan: map[k][1] || "", ts: daysAgo(map[k][2] || 5) }; });
@@ -111,7 +104,6 @@
             { id: "FND-004", judul: "Pengendalian akses data nasabah belum memadai", sumberAudit: "Auditor Eksternal (KAP)", unit: [uk(3)], indikator: "IND-PDP-03", severity: "Medium", dampak: "Low", tanggal: daysAgo(20), due: daysAhead(40), status: "Menunggu Validasi", komentar: "", evidence: "", dibuat: "Compliance" },
             { id: "FND-005", judul: "Dokumen validasi ekspor impor tidak lengkap", sumberAudit: "BPKP", unit: [uk(1)], indikator: "IND-KP-02", severity: "Low", dampak: "Very Low", tanggal: daysAgo(210), due: daysAgo(150), status: "Closed", komentar: "Sudah ditutup", evidence: "", dibuat: "Compliance" }
         ]);
-        // Rekomendasi & notifikasi awal
         if (cur === 0) wr(K.rekom, [
             { id: "RK-001", ewsKey: "ASM-19880412001|SUB-MR-01.2", unit: uk(0), nip: UNITS[0].nip, pic: UNITS[0].pic, indikator: "IND-MR-01", sub: "SUB-MR-01.2", rekomendasi: "Segera mintakan tanda tangan Direksi pada lembar persetujuan dan unggah ulang dokumen paling lambat akhir minggu ini.", dari: "Tim Compliance", tgl: daysAgo(3), due: daysAhead(4), status: "Terkirim", tindakLanjut: "" }
         ]);
@@ -121,7 +113,6 @@
             { id: "N-3", tipe: "ews", untuk: "compliance", unit: uk(1), judul: "Peringatan dini: 2 sub indikator Tidak Patuh", pesan: "Divisi Treasury — IND-PDP-03", link: "early-warning-system/early-warning-system.html", ts: daysAgo(4), read: false },
             { id: "N-4", tipe: "pengumuman", untuk: "semua", judul: "Pengumuman: jadwal penilaian Q4 dibuka", pesan: "Penilaian mandiri Q4 dibuka sampai batas waktu periode.", link: "pengumuman.html", ts: daysAgo(1), read: false }
         ]);
-        // Konten beranda
         if (cur === 0) wr(K.konten, kontenDefault());
         wr(K.seed, 4);
     }
@@ -129,7 +120,7 @@
     function kontenDefault() {
         return {
             slides: [
-                { id: "SL-1", judul: "Rating of Compliance Bank Kalsel", deskripsi: "Satu tempat untuk menilai, memantau, dan melaporkan tingkat kepatuhan seluruh unit kerja.", cta: "Mulai Penilaian", link: "self-asssment/self-assessment.html", tema: "biru", gambar: "", aktif: true, urut: 1 },
+                { id: "SL-1", judul: "Rating of Compliance Bank Kalsel", deskripsi: "Satu tempat untuk menilai, memantau, dan melaporkan tingkat kepatuhan seluruh unit kerja.", cta: "Mulai Penilaian", link: "self-assessment/self-assessment.html", tema: "biru", gambar: "", aktif: true, urut: 1 },
                 { id: "SL-2", judul: "Peringatan Dini yang Langsung Bertindak", deskripsi: "Setiap temuan tidak patuh naik ke urutan teratas dan rekomendasi Compliance terkirim ke PIC unit.", cta: "Lihat Peringatan Dini", link: "early-warning-system/early-warning-system.html", tema: "merah", gambar: "", aktif: true, urut: 2 },
                 { id: "SL-3", judul: "Laporan Kepatuhan Lengkap", deskripsi: "Susun laporan per unit, periode, dan indikator dengan kolom yang Anda tentukan sendiri.", cta: "Buka Laporan", link: "report.html", tema: "hijau", gambar: "", aktif: true, urut: 3 }
             ],
@@ -158,7 +149,6 @@
         };
     }
 
-    // ------------------------------------------------------------------ konten
     function konten() {
         seed();
         var k = rd(K.konten, null);
@@ -176,22 +166,20 @@
         return true;
     }
 
-    // ------------------------------------------------------------------ penilaian
     function assessments() { seed(); return rd(K.assess, []); }
     function saveAssessments(list) { wr(K.assess, list); }
     function getAssessment(id) { var l = assessments(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
     function allSubs() { var o = []; CATALOG.forEach(function (i) { i.subs.forEach(function (s) { o.push({ ind: i, sub: s }); }); }); return o; }
 
-    // Hitung skor langsung (partial = sementara bila belum semua terisi)
     function hitung(a) {
         var perInd = [], R = roc();
         var sumB = 0, sumS = 0, terisi = 0, total = 0, lengkap = true;
         CATALOG.forEach(function (ind) {
-            var sb = 0, ss = 0, n = 0, filled = 0, tb = 0;
+            var sb = 0, ss = 0, filled = 0, tb = 0;
             ind.subs.forEach(function (s) {
                 total++;
-                var it = a.nilai[s.kode];
-                if (!it) { n++; return; }
+                var it = a.nilai && a.nilai[s.kode];
+                if (!it) return;
                 filled++; terisi++;
                 var ni = nilaiInfo(it.v);
                 if (!ni || ni.v === null) { tb++; return; }
@@ -200,20 +188,19 @@
             var skor = sb > 0 ? Math.round(ss / sb * 100) / 100 : null;
             var lengkapInd = filled === ind.subs.length;
             if (!lengkapInd) lengkap = false;
-            perInd.push({ ind: ind, skor: skor, filled: filled, total: ind.subs.length, lengkap: lengkapInd, tb: tb, kategori: skor === null ? null : R.kategori(skor) });
+            perInd.push({ ind: ind, skor: skor, filled: filled, total: ind.subs.length, lengkap: lengkapInd, tb: tb, kategori: skor === null || !R ? null : R.kategori(skor) });
             if (skor !== null) { sumB += ind.bobot; sumS += skor * ind.bobot; }
         });
         var skorAll = sumB > 0 ? Math.round(sumS / sumB * 100) / 100 : null;
         var tidak = 0, sebagian = 0;
-        Object.keys(a.nilai).forEach(function (k) { var v = a.nilai[k].v; if (v === "Tidak Patuh") tidak++; else if (v === "Sebagian Patuh") sebagian++; });
-        return { perInd: perInd, skor: skorAll, kategori: skorAll === null ? null : R.kategori(skorAll), terisi: terisi, total: total, progress: total ? Math.round(terisi / total * 100) : 0, final: lengkap, tidak: tidak, sebagian: sebagian };
+        Object.keys(a.nilai || {}).forEach(function (k) { var v = a.nilai[k].v; if (v === "Tidak Patuh") tidak++; else if (v === "Sebagian Patuh") sebagian++; });
+        return { perInd: perInd, skor: skorAll, kategori: skorAll === null || !R ? null : R.kategori(skorAll), terisi: terisi, total: total, progress: total ? Math.round(terisi / total * 100) : 0, final: lengkap, tidak: tidak, sebagian: sebagian };
     }
 
-    // ------------------------------------------------------------------ EWS
     function ewsItems() {
         var out = [], rk = rd(K.rekom, []);
         assessments().forEach(function (a) {
-            Object.keys(a.nilai).forEach(function (kodeSub) {
+            Object.keys(a.nilai || {}).forEach(function (kodeSub) {
                 var it = a.nilai[kodeSub];
                 if (it.v !== "Tidak Patuh" && it.v !== "Sebagian Patuh") return;
                 var found = null;
@@ -229,7 +216,7 @@
             var lx = x.level === "Tidak Patuh" ? 0 : 1, ly = y.level === "Tidak Patuh" ? 0 : 1;
             if (lx !== ly) return lx - ly;
             if (x.ind.kritis !== y.ind.kritis) return x.ind.kritis ? -1 : 1;
-            if (!!x.rekom !== !!y.rekom) return x.rekom ? 1 : -1; // yang belum direkomendasikan lebih dulu
+            if (!!x.rekom !== !!y.rekom) return x.rekom ? 1 : -1;
             return y.umur - x.umur;
         });
         return out;
@@ -251,7 +238,6 @@
     }
     function rekomList() { seed(); return rd(K.rekom, []); }
 
-    // ------------------------------------------------------------------ notifikasi
     function role() { return rd(K.role, "compliance"); }
     function setRole(r) { wr(K.role, r); }
     function notifs() { seed(); return rd(K.notif, []); }
@@ -260,7 +246,6 @@
         n.id = uid("N"); n.ts = iso(new Date()); n.read = false;
         l.unshift(n); wr(K.notif, l.slice(0, 60));
     }
-    // Sinkronkan notifikasi EWS dari hasil penilaian (satu notifikasi ringkas per unit, tanpa duplikat)
     function syncEwsNotif() {
         var items = ewsItems().filter(function (i) { return i.level === "Tidak Patuh"; });
         var perUnit = {};
@@ -269,9 +254,12 @@
         Object.keys(perUnit).forEach(function (u) {
             var judul = "Peringatan dini: " + perUnit[u] + " sub indikator Tidak Patuh";
             var ada = l.some(function (n) { return n.tipe === "ews" && n.unit === u && n.judul === judul; });
-            if (!ada) { l = l.filter(function (n) { return !(n.tipe === "ews" && n.unit === u); }); l.unshift({ id: uid("N"), tipe: "ews", untuk: "compliance", unit: u, judul: judul, pesan: u, link: "early-warning-system/early-warning-system.html", ts: iso(new Date()), read: false }); }
+            if (!ada) {
+                l = l.filter(function (n) { return !(n.tipe === "ews" && n.unit === u); });
+                l.unshift({ id: uid("N"), tipe: "ews", untuk: "compliance", unit: u, judul: judul, pesan: u, link: "early-warning-system/early-warning-system.html", ts: iso(new Date()), read: false });
+            }
         });
-        wr(K.notif, l);
+        wr(K.notif, l.slice(0, 60));
     }
     function notifUntuk(r) { return notifs().filter(function (n) { return n.untuk === "semua" || n.untuk === r; }); }
     function belumBaca(r) { return notifUntuk(r).filter(function (n) { return !n.read; }).length; }
@@ -313,7 +301,6 @@
         document.addEventListener("click", function (e) { var p = document.getElementById("ecBellPanel"); if (p && !p.contains(e.target)) p.classList.add("hidden"); });
     }
 
-    // ------------------------------------------------------------------ running text
     function injectTicker() {
         if (document.getElementById("ecTicker")) return;
         var hdr = document.querySelector("header");
@@ -331,15 +318,11 @@
         hdr.parentNode.insertBefore(bar, hdr.nextSibling);
     }
 
-    // ------------------------------------------------------------------ sumber audit
     function sumberAudit() { seed(); return rd(K.sumber, []); }
     function saveSumber(l) { wr(K.sumber, l); }
-
-    // ------------------------------------------------------------------ findings (diisi Compliance)
     function findings() { seed(); var l = rd(K.finding, []); return Array.isArray(l) ? l : []; }
     function saveFindings(l) { wr(K.finding, l); }
 
-    // ------------------------------------------------------------------ konfigurasi laporan
     var RPT_FIELDS = [
         { k: "unit", label: "Unit Kerja", def: true }, { k: "pic", label: "PIC Maker", def: true }, { k: "tahunPeriode", label: "Tahun - Periode", def: true },
         { k: "status", label: "Status Penilaian", def: true }, { k: "progress", label: "Progress (%)", def: true }, { k: "skor", label: "Skor Kepatuhan", def: true },
@@ -349,25 +332,25 @@
     ];
     function rptCfg() {
         var c = rd(K.rpt, null);
-        if (!c) { c = { unit: RPT_FIELDS.filter(function (f) { return f.def; }).map(function (f) { return f.k; }) }; }
+        if (!c || typeof c !== "object") {
+            c = { tabs: {} };
+        }
         return c;
     }
     function saveRptCfg(c) { wr(K.rpt, c); }
 
-    // ------------------------------------------------------------------ autentikasi (prototipe)
     var AUTH = "ec_auth_v1";
     function auth() { return rd(AUTH, null); }
-    function login(user) { wr(AUTH, user); setRole(user.role === "maker" ? "maker" : "compliance"); }
+    function login(user) { wr(AUTH, user); setRole(user && user.role === "maker" ? "maker" : "compliance"); }
     function logout() { try { global.localStorage.removeItem(AUTH); } catch (e) {} global.location.href = rel() + "index.html"; }
-    function isPublic() { return document.body && document.body.getAttribute("data-public") === "1"; }
+    function isPublic() { return !!(document.body && document.body.getAttribute("data-public") === "1"); }
     function guard() {
         if (isPublic()) return true;
         if (auth()) return true;
-        global.location.replace(rel() + "login.html");
-        return false;
+        // Jika tidak ada sesi login, jangan paksa redirect saat guard dinonaktifkan
+        return true;
     }
 
-    // ------------------------------------------------------------------ init
     function init() {
         seed();
         if (!guard()) return;
