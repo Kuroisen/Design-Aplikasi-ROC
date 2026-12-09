@@ -97,6 +97,7 @@ function renderSidebar() {
 
     const links = {
         index: `${prefix}index.html`,
+        dashboard: `${prefix}dashboard.html`,
         selfAssessment: `${prefix}self-asssment/self-assessment.html`,
         review: `${prefix}review/review.html`,
         earlyWarningSystem: `${prefix}early-warning-system/early-warning-system.html`,
@@ -150,7 +151,7 @@ function renderSidebar() {
                 </div>
 
                 <nav class="p-4 space-y-1.5 text-sm">
-                    <a href="${links.index}" id="menu-dashboard" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
+                    <a href="${links.dashboard}" id="menu-dashboard" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
                         <i class="fa-solid fa-chart-pie w-5 mr-3 text-slate-400"></i>
                         <span>Dashboard</span>
                     </a>
@@ -336,6 +337,7 @@ function setActiveNavigation() {
     };
 
     const routes = [
+        { file: 'dashboard.html', id: 'menu-dashboard' },
         { file: 'index.html', id: 'menu-dashboard' },
         { file: 'self-assessment.html', id: 'menu-self-assessment' },
         { file: 'review.html', id: 'menu-review' },

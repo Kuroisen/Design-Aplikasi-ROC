@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Masuk</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (1 level dari root folder) -->
+    <script src="theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar untuk Light & Dark Theme */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body data-public="1" class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 transition-colors duration-200">
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-4 md:px-10 shrink-0">
+      <a href="index.html" class="flex items-center gap-3 shrink-0"><img src="Img/Logo.png" alt="Logo" class="h-9 w-auto" onerror="this.style.display='none'"><span class="leading-tight"><span class="block text-sm font-bold text-slate-900 dark:text-white">e-Compliance</span><span class="block text-[10px] text-slate-500">PT BPD Kalimantan Selatan</span></span></a>
+      <nav class="hidden md:flex items-center gap-1"><a href="index.html#beranda" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Beranda</a><a href="index.html#tentang" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Tentang Kami</a><a href="index.html#faq" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">FAQ</a><a href="index.html#kontak" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Kontak</a><a href="pengumuman.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Pengumuman</a><a href="news.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">News</a></nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-theme-toggle class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"><i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i><span data-theme-label class="hidden sm:inline">Dark Mode</span></button>
+        <a id="btnMasuk" href="login.html" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-blue-600/20"><i class="fa-solid fa-right-to-bracket"></i><span>Masuk</span></a>
+      </div>
+    </header>
+    <nav class="md:hidden flex items-center gap-1 overflow-x-auto px-3 py-1 bg-white dark:bg-[#0b0f19] border-b border-slate-200 dark:border-slate-800"><a href="index.html#beranda" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Beranda</a><a href="index.html#tentang" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Tentang Kami</a><a href="index.html#faq" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">FAQ</a><a href="index.html#kontak" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Kontak</a><a href="pengumuman.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Pengumuman</a><a href="news.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">News</a></nav>
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-10 py-6 md:py-8 space-y-8">
+
+<div class="min-h-[70vh] grid grid-cols-1 lg:grid-cols-2 gap-8 items-center max-w-5xl mx-auto">
+  <div class="hidden lg:block space-y-4">
+    <p class="text-[11px] font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">e-Compliance • Rating of Compliance</p>
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-white leading-tight">Masuk untuk mengelola penilaian kepatuhan</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Self-assessment unit, review Compliance, temuan audit, peringatan dini, dan laporan tersedia setelah Anda masuk.</p>
+    <a href="index.html" class="inline-flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"><i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda</a>
+  </div>
+  <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-7 shadow-xl">
+    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Masuk</h3>
+    <p class="text-xs text-slate-500 mt-1">Gunakan akun yang diberikan oleh tim Compliance.</p>
+    <form id="fLogin" class="mt-5 space-y-4 text-xs">
+      <label class="block"><span class="font-semibold text-slate-700 dark:text-slate-300">Username</span><input id="u" autocomplete="username" required class="mt-1 w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"></label>
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <label for="pw" class="font-semibold text-slate-700 dark:text-slate-300">Password</label>
+          <button type="button" id="lblResetPassword" onclick="bukaResetPassword()" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+            Reset Password
+          </button>
+        </div>
+        <input id="pw" type="password" autocomplete="current-password" required class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500">
+      </div>
+      <p id="err" class="hidden text-rose-600 dark:text-rose-400">Username atau password tidak sesuai.</p>
+      <p id="resetInfo" class="hidden text-emerald-600 dark:text-emerald-400"></p>
+      <button class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold shadow-lg shadow-blue-600/20 cursor-pointer">Masuk</button>
+    </form>
+    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+      <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Akun demo prototipe</p>
+      <div id="demo" class="grid grid-cols-1 gap-2 text-xs"></div>
+      <p class="text-[11px] text-slate-400 mt-3">Hanya untuk demonstrasi. Pada sistem sebenarnya autentikasi memakai server dan SSO/AD bank.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Modal / Panel Reset Password -->
+<div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)tutupResetPassword()">
+  <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4 text-xs">
+    <div class="flex items-center justify-between">
+      <h4 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <i class="fa-solid fa-key text-blue-500"></i>
+        <span>Reset Password</span>
+      </h4>
+      <button type="button" onclick="tutupResetPassword()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer" title="Tutup">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+    <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
+      Masukkan username dan password baru untuk memperbarui kredensial demo pada browser ini.
+    </p>
+    <form id="fResetPassword" class="space-y-3">
+      <label class="block">
+        <span class="font-semibold text-slate-700 dark:text-slate-300">Username</span>
+        <input id="resetUser" type="text" required placeholder="compliance atau maker" class="mt-1 w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500">
+      </label>
+      <label class="block">
+        <span class="font-semibold text-slate-700 dark:text-slate-300">Password Baru</span>
+        <input id="resetNewPw" type="password" required minlength="4" placeholder="Masukkan password baru" class="mt-1 w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500">
+      </label>
+      <label class="block">
+        <span class="font-semibold text-slate-700 dark:text-slate-300">Konfirmasi Password Baru</span>
+        <input id="resetConfirmPw" type="password" required minlength="4" placeholder="Ulangi password baru" class="mt-1 w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500">
+      </label>
+      <p id="resetErr" class="hidden text-rose-600 dark:text-rose-400"></p>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="kembalikanPasswordDefault()" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium cursor-pointer">
+          Default (demo123)
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="tutupResetPassword()" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-lg shadow-blue-600/20 cursor-pointer">
+            Simpan Password
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+    </main>
+    <footer class="border-t border-slate-200 dark:border-slate-800 text-center text-[11px] text-slate-500 py-5">&copy; 2026 PT BPD Kalimantan Selatan &bull; e-Compliance (Rating of Compliance)</footer>
+  </div>
+    <script src="scoring.js"></script>
+    <script src="ec-core.js"></script>
+    <script>
+
+const RESET_STORAGE_KEY = 'ec_custom_passwords_v1';
+const AKUN=[
+ {username:'compliance',password:'demo123',nama:'Tim Compliance',peran:'Compliance (Lini 2)',role:'compliance',ic:'fa-scale-balanced'},
+ {username:'maker',password:'demo123',nama:'PIC Divisi Kredit',peran:'Maker (Lini 1)',role:'maker',ic:'fa-user-pen'}
+];
+
+function getCustomPasswords(){
+  try{
+    const raw=localStorage.getItem(RESET_STORAGE_KEY);
+    const parsed=raw?JSON.parse(raw):{};
+    return parsed&&typeof parsed==='object'?parsed:{};
+  }catch(e){return {};}
+}
+
+function saveCustomPasswords(map){
+  try{localStorage.setItem(RESET_STORAGE_KEY,JSON.stringify(map));}catch(e){}
+}
+
+function getEffectiveAccounts(){
+  const custom=getCustomPasswords();
+  return AKUN.map(a=>Object.assign({},a,{password:custom[a.username]||a.password}));
+}
+
+function renderDemoAccounts(){
+  const list=getEffectiveAccounts();
+  document.getElementById('demo').innerHTML=list.map((a,i)=>'<button type="button" onclick="isi('+i+')" class="flex items-center gap-3 text-left px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-700/70 hover:border-blue-500/50 cursor-pointer"><i class="fa-solid '+a.ic+' text-blue-500 w-4"></i><span class="flex-1"><strong class="text-slate-900 dark:text-white">'+a.peran+'</strong><br><span class="text-slate-500">'+a.username+' / '+a.password+'</span></span><span class="text-[11px] text-blue-600 dark:text-blue-400">Isi otomatis</span></button>').join('');
+}
+
+function isi(i){
+  const list=getEffectiveAccounts();
+  document.getElementById('u').value=list[i].username;
+  document.getElementById('pw').value=list[i].password;
+  document.getElementById('err').classList.add('hidden');
+}
+
+function bukaResetPassword(){
+  const modal=document.getElementById('resetModal');
+  const currentUser=document.getElementById('u').value.trim();
+  document.getElementById('resetUser').value=currentUser||'compliance';
+  document.getElementById('resetNewPw').value='';
+  document.getElementById('resetConfirmPw').value='';
+  document.getElementById('resetErr').classList.add('hidden');
+  modal.classList.remove('hidden');
+  document.getElementById('resetNewPw').focus();
+}
+
+function tutupResetPassword(){
+  document.getElementById('resetModal').classList.add('hidden');
+}
+
+function kembalikanPasswordDefault(){
+  const un=document.getElementById('resetUser').value.trim();
+  const custom=getCustomPasswords();
+  if(un&&custom[un]){
+    delete custom[un];
+    saveCustomPasswords(custom);
+  } else if(!un){
+    saveCustomPasswords({});
+  }
+  renderDemoAccounts();
+  const info=document.getElementById('resetInfo');
+  info.textContent='Password default (demo123) telah dipulihkan.';
+  info.classList.remove('hidden');
+  document.getElementById('err').classList.add('hidden');
+  tutupResetPassword();
+}
+
+document.getElementById('fResetPassword').addEventListener('submit',function(e){
+  e.preventDefault();
+  const un=document.getElementById('resetUser').value.trim();
+  const newPw=document.getElementById('resetNewPw').value;
+  const confirmPw=document.getElementById('resetConfirmPw').value;
+  const errEl=document.getElementById('resetErr');
+  const infoEl=document.getElementById('resetInfo');
+
+  if(!un){
+    errEl.textContent='Username wajib diisi.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if(newPw!==confirmPw){
+    errEl.textContent='Konfirmasi password baru tidak sama.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const custom=getCustomPasswords();
+  custom[un]=newPw;
+  saveCustomPasswords(custom);
+  renderDemoAccounts();
+
+  document.getElementById('u').value=un;
+  document.getElementById('pw').value=newPw;
+  document.getElementById('err').classList.add('hidden');
+  infoEl.textContent='Password untuk akun "'+un+'" berhasil diperbarui.';
+  infoEl.classList.remove('hidden');
+  tutupResetPassword();
+});
+
+document.getElementById('fLogin').addEventListener('submit',function(e){
+  e.preventDefault();
+  const un=document.getElementById('u').value.trim(), pw=document.getElementById('pw').value;
+  const list=getEffectiveAccounts();
+  const a=list.filter(x=>x.username===un&&x.password===pw)[0];
+  if(!a){document.getElementById('err').classList.remove('hidden');document.getElementById('resetInfo').classList.add('hidden');return;}
+  EC.login({username:a.username,nama:a.nama,peran:a.peran,role:a.role});
+  location.href='dashboard.html';
+});
+
+renderDemoAccounts();
+
+    </script>
+</body>
+</html>
+```[cite: 16]

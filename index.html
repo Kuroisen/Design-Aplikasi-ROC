@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>e-Compliance | Dashboard</title>
+    <title>e-Compliance | Beranda</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -11,35 +11,63 @@
             darkMode: 'class'
         };
     </script>
-    <!-- Sinkronisasi awal tema dari localStorage sebelum render agar tidak berkedip ke dark -->
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
     <script>
         (function () {
             try {
                 var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
-                var savedTheme = null;
-                for (var i = 0; i < keys.length; i++) {
-                    var raw = localStorage.getItem(keys[i]);
-                    if (!raw) continue;
-                    var lower = String(raw).toLowerCase().trim();
-                    if (lower === 'light' || lower.indexOf('light') !== -1) {
-                        savedTheme = 'light';
-                        break;
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
                     }
-                    if (lower === 'dark' || lower.indexOf('dark') !== -1) {
-                        savedTheme = 'dark';
-                        break;
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
                     }
                 }
-                if (!savedTheme && window.name) {
-                    var match = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
-                    if (match && match[1]) savedTheme = match[1].toLowerCase();
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
                 }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
                 var root = document.documentElement;
-                if (savedTheme === 'light') {
+                if (finalTheme === 'light') {
                     root.classList.remove('dark');
                     root.classList.add('light');
                     root.setAttribute('data-theme', 'light');
-                } else if (savedTheme === 'dark') {
+                } else {
                     root.classList.remove('light');
                     root.classList.add('dark');
                     root.setAttribute('data-theme', 'dark');
@@ -51,14 +79,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Global Theme Manager -->
-    <script src="./theme.js"></script>
+    <!-- Global Theme Manager (1 level dari root folder) -->
+    <script src="theme.js"></script>
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Custom Scrollbar untuk Dark & Light Theme */
+        /* Custom Scrollbar untuk Light & Dark Theme */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 6px;
@@ -84,751 +112,122 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+<body data-public="1" class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 transition-colors duration-200">
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-4 md:px-10 shrink-0">
+      <a href="index.html" class="flex items-center gap-3 shrink-0"><img src="Img/Logo.png" alt="Logo" class="h-9 w-auto" onerror="this.style.display='none'"><span class="leading-tight"><span class="block text-sm font-bold text-slate-900 dark:text-white">e-Compliance</span><span class="block text-[10px] text-slate-500">PT BPD Kalimantan Selatan</span></span></a>
+      <nav class="hidden md:flex items-center gap-1"><a href="index.html#beranda" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-blue-600 dark:text-blue-400">Beranda</a><a href="index.html#tentang" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Tentang Kami</a><a href="index.html#faq" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">FAQ</a><a href="index.html#kontak" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Kontak</a><a href="pengumuman.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Pengumuman</a><a href="news.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">News</a></nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-theme-toggle class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"><i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i><span data-theme-label class="hidden sm:inline">Dark Mode</span></button>
+        <a id="btnMasuk" href="login.html" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-blue-600/20"><i class="fa-solid fa-right-to-bracket"></i><span>Login</span></a>
+      </div>
+    </header>
+    <nav class="md:hidden flex items-center gap-1 overflow-x-auto px-3 py-1 bg-white dark:bg-[#0b0f19] border-b border-slate-200 dark:border-slate-800"><a href="index.html#beranda" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-blue-600 dark:text-blue-400">Beranda</a><a href="index.html#tentang" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Tentang Kami</a><a href="index.html#faq" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">FAQ</a><a href="index.html#kontak" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Kontak</a><a href="pengumuman.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Pengumuman</a><a href="news.html" class="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">News</a></nav>
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-10 py-6 md:py-8 space-y-8">
 
-    <div class="flex h-screen overflow-hidden">
 
-        <!-- WADAH SIDEBAR OTOMATIS (Di-render oleh sidebar.js) -->
-        <div id="sidebar-container" class="shrink-0"></div>
-
-        <!-- AREA KONTEN UTAMA -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-
-            <!-- Top Header / Navbar -->
-            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-8 shrink-0 transition-colors duration-200">
-                <div class="flex items-center space-x-4">
-                    <!-- Tombol Hamburger untuk Layar Mobile -->
-                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none">
-                        <i class="fa-solid fa-bars text-lg"></i>
-                    </button>
-
-                    <!-- Breadcrumb / Judul Halaman -->
-                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
-                        <span class="text-slate-500">e-Compliance</span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
-                        <h1 class="font-semibold text-slate-900 dark:text-white">Dashboard</h1>
-                    </div>
-                </div>
-
-                <!-- Right Header Actions -->
-                <div class="flex items-center space-x-3 shrink-0">
-                    <!-- Tombol Ganti Tema (Dark / Light) via theme.js -->
-                    <button
-                        type="button"
-                        data-theme-toggle
-                        class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer"
-                        title="Ubah Tema Dark / Light"
-                    >
-                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
-                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
-                    </button>
-
-                    <span id="headerPeriodeBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30">
-                        Periode 2026 • Q1
-                    </span>
-                    <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-2"></span>
-                        System Ready
-                    </span>
-                </div>
-            </header>
-
-            <!-- Main Workspace -->
-            <main class="flex-1 overflow-y-auto p-8 custom-scrollbar space-y-6">
-
-                <!-- Page Header & Filter Periode -->
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Dashboard Kepatuhan</h2>
-                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                            Ringkasan jumlah dokumen tahun ini, antrean review, temuan (finding), nilai kepatuhan menyeluruh, dan peringkat unit.
-                        </p>
-                    </div>
-
-                    <!-- Filter Tahun & Periode -->
-                    <div class="flex flex-wrap items-center gap-3 text-xs">
-                        <div class="flex items-center space-x-2 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 shadow-sm dark:shadow-none">
-                            <span class="text-slate-500 dark:text-slate-400">Tahun:</span>
-                            <select
-                                id="filterTahun"
-                                onchange="renderDashboard()"
-                                class="bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-white font-semibold focus:outline-none cursor-pointer"
-                            >
-                                <option value="2026">2026</option>
-                                <option value="2025">2025</option>
-                            </select>
-                        </div>
-
-                        <div class="flex items-center space-x-2 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 shadow-sm dark:shadow-none">
-                            <span class="text-slate-500 dark:text-slate-400">Periode:</span>
-                            <select
-                                id="filterPeriode"
-                                onchange="renderDashboard()"
-                                class="bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-white font-semibold focus:outline-none cursor-pointer"
-                            >
-                                <option value="Q1">Q1</option>
-                                <option value="Q2">Q2</option>
-                                <option value="Q3">Q3</option>
-                                <option value="Q4">Q4</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4 Kartu Ringkasan KPI -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                    <!-- KPI 1: Jumlah Dokumen Tahun Ini (Tanpa Progress Bar) -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <span id="kpiLabelDokumenTahun" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-snug">Jumlah Dokumen Terverifikasi Tahun Ini</span>
-                            <div class="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-                                <i class="fa-solid fa-folder-open text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline justify-between">
-                            <strong id="kpiJumlahDokumenTahun" class="text-2xl font-bold text-slate-900 dark:text-white">0</strong>
-                        </div>
-                        <p class="text-[11px] text-slate-500">Akumulasi dokumen kepatuhan yang telah terverifikasi pada tahun berjalan.</p>
-                    </div>
-
-                    <!-- KPI 2: Perlu Review -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Perlu Review</span>
-                            <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                                <i class="fa-solid fa-magnifying-glass-chart text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline justify-between">
-                            <strong id="kpiPerluReview" class="text-2xl font-bold text-amber-600 dark:text-amber-300">0</strong>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Menunggu verifikasi</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500">Dokumen & nilai sub indikator siap direview.</p>
-                    </div>
-
-                    <!-- KPI 3: Disetujui -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Disetujui</span>
-                            <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                                <i class="fa-solid fa-circle-check text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline justify-between">
-                            <strong id="kpiDisetujui" class="text-2xl font-bold text-emerald-600 dark:text-emerald-300">0</strong>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Approved</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500">Telah memenuhi kriteria kepatuhan periode ini.</p>
-                    </div>
-
-                    <!-- KPI 4: Total Finding -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Finding</span>
-                            <div class="w-9 h-9 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
-                                <i class="fa-solid fa-triangle-exclamation text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline justify-between">
-                            <strong id="kpiTotalFinding" class="text-2xl font-bold text-rose-600 dark:text-rose-300">0</strong>
-                        </div>
-                        <p class="text-[11px] text-slate-500">Memerlukan rencana & tindak lanjut perbaikan.</p>
-                    </div>
-                </div>
-
-                <!-- Nilai Kepatuhan Seluruhnya (Regulasi, Finding, Total Regulasi + Finding, Kategori Kepatuhan) -->
-                <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
-                    <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div class="flex items-center space-x-2">
-                            <i class="fa-solid fa-award text-blue-600 dark:text-blue-400 text-sm"></i>
-                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Nilai Kepatuhan Seluruhnya</h3>
-                        </div>
-                        <span id="kategoriKepatuhanBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border w-fit">
-                            Kategori: -
-                        </span>
-                    </div>
-
-                    <div class="p-6 space-y-6 text-xs">
-                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                            <!-- Nilai Kepatuhan Regulasi -->
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5">
-                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nilai Kepatuhan Regulasi</span>
-                                <strong id="nilaiRegulasi" class="text-2xl font-bold text-blue-600 dark:text-blue-400 block">0.00</strong>
-                                <span class="text-[11px] text-slate-500">Skor pemenuhan regulasi & sub indikator</span>
-                            </div>
-
-                            <!-- Nilai Kepatuhan Finding -->
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5">
-                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nilai Kepatuhan Finding</span>
-                                <strong id="nilaiFinding" class="text-2xl font-bold text-amber-600 dark:text-amber-300 block">0.00</strong>
-                                <span class="text-[11px] text-slate-500">Penyesuaian / dampak temuan audit</span>
-                            </div>
-
-                            <!-- Total Nilai (Regulasi + Finding) -->
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5">
-                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total (Regulasi + Finding)</span>
-                                <strong id="totalNilaiKepatuhan" class="text-2xl font-bold text-slate-900 dark:text-white block">0.00</strong>
-                                <span class="text-[11px] text-slate-500">Akumulasi nilai regulasi dan finding</span>
-                            </div>
-
-                            <!-- Kategori Kepatuhan -->
-                            <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5">
-                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kategori Kepatuhan</span>
-                                <strong id="teksKategoriKepatuhan" class="text-xl font-bold text-emerald-600 dark:text-emerald-300 block">-</strong>
-                                <span id="deskripsiKategoriKepatuhan" class="text-[11px] text-slate-600 dark:text-slate-400 block leading-relaxed">-</span>
-                            </div>
-                        </div>
-
-                        <!-- Progress Visual Total Nilai Kepatuhan -->
-                        <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                            <div class="flex items-center justify-between text-[11px]">
-                                <span class="text-slate-600 dark:text-slate-400 font-medium">Indeks Total Kepatuhan (Regulasi + Finding)</span>
-                                <span id="persentaseTotalNilai" class="font-semibold text-slate-900 dark:text-white">0%</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                                <div id="barTotalNilaiKepatuhan" class="h-full bg-gradient-to-r from-blue-500 via-indigo-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2 Container dalam 1 Baris: Kiri Diagram Batang Total Nilai Kepatuhan (Tahun Ini & 3 Tahun Kebelakang) & Kanan Top 5 Unit Nilai Keseluruhan -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Container Kiri: Total Nilai Kepatuhan Tahun Saat Ini & 3 Tahun Kebelakang (Diagram Batang) -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden flex flex-col">
-                        <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2 min-w-0">
-                                <i class="fa-solid fa-chart-column text-blue-600 dark:text-blue-400 text-sm shrink-0"></i>
-                                <h3 id="titleTrendKepatuhan4Tahun" class="text-sm font-semibold text-slate-900 dark:text-white truncate">Total Nilai Kepatuhan (2023 - 2026)</h3>
-                            </div>
-                            <span id="subtitleTrendKepatuhan4Tahun" class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">Tahun Ini &amp; 3 Tahun Kebelakang</span>
-                        </div>
-
-                        <div id="trendKepatuhan4TahunChart" class="p-6 flex-1 flex flex-col justify-between text-xs">
-                            <!-- Di-render oleh JavaScript -->
-                        </div>
-                    </div>
-
-                    <!-- Container Kanan: Top 5 Unit Nilai Keseluruhan -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden flex flex-col">
-                        <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2 min-w-0">
-                                <i class="fa-solid fa-ranking-star text-emerald-600 dark:text-emerald-400 text-sm shrink-0"></i>
-                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white truncate">Top 5 Unit Nilai Keseluruhan</h3>
-                            </div>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">Nilai Keseluruhan</span>
-                        </div>
-
-                        <div id="top5TotalUnitList" class="p-6 space-y-4 text-xs flex-1">
-                            <!-- Di-render oleh JavaScript -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2 Container dalam 1 Baris: Kiri Top 5 Unit Nilai Regulasi Tertinggi & Kanan Top 5 Unit Nilai Finding Tertinggi -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Container Kiri: Top 5 Unit Nilai Regulasi Tertinggi -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
-                        <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2">
-                                <i class="fa-solid fa-scale-balanced text-blue-600 dark:text-blue-400 text-sm"></i>
-                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Top 5 Unit Nilai Regulasi Tertinggi</h3>
-                            </div>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">Sub Indikator</span>
-                        </div>
-
-                        <div id="top5RegulasiUnitList" class="p-6 space-y-4 text-xs">
-                            <!-- Di-render oleh JavaScript -->
-                        </div>
-                    </div>
-
-                    <!-- Container Kanan: Top 5 Unit Nilai Finding Tertinggi -->
-                    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
-                        <div class="bg-slate-50 dark:bg-[#131a29] px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2">
-                                <i class="fa-solid fa-fire text-rose-600 dark:text-rose-400 text-sm"></i>
-                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Top 5 Unit Nilai Finding Tertinggi</h3>
-                            </div>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">Tertinggi ke Terendah</span>
-                        </div>
-
-                        <div id="top5FindingUnitList" class="p-6 space-y-4 text-xs">
-                            <!-- Di-render oleh JavaScript -->
-                        </div>
-                    </div>
-                </div>
-
-            </main>
-
-        </div>
+<section id="beranda" class="space-y-6 scroll-mt-20">
+  <div id="slider" class="relative rounded-2xl overflow-hidden shadow-xl min-h-[300px] md:min-h-[340px]" onmouseenter="paused=true" onmouseleave="paused=false"></div>
+  <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+    <div class="xl:col-span-3 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2"><i class="fa-solid fa-newspaper text-blue-500"></i><span>Berita Terbaru</span></h3><a href="news.html" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Semua berita →</a></div>
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-4"></div>
     </div>
+    <div class="xl:col-span-2 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2"><i class="fa-solid fa-bullhorn text-amber-500"></i><span>Pengumuman</span></h3><a href="pengumuman.html" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Semua →</a></div>
+      <div id="pgList" class="space-y-3"></div>
+    </div>
+  </div>
+  <div class="rounded-2xl bg-gradient-to-r from-blue-700 to-sky-600 text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-lg">
+    <div><h3 class="text-lg font-bold">Siap menilai kepatuhan unit Anda?</h3><p class="text-sm text-white/85 mt-1">Masuk dengan akun yang diberikan Compliance untuk mengisi penilaian, melihat peringatan dini, dan membuka laporan.</p></div>
+    <a href="login.html" class="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-slate-900 text-sm font-bold shadow-lg hover:bg-slate-100"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+  </div>
+</section>
 
-    <!-- Panggil Script Sidebar Eksternal -->
-    <script src="./sidebar.js"></script>
+<section id="tentang" class="space-y-5 scroll-mt-20 pt-4">
+  <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 dark:from-[#0b0f19] dark:to-[#131a29] border border-slate-800 p-8 text-white">
+    <p class="text-[11px] font-semibold uppercase tracking-widest text-blue-300">Tentang Kami</p>
+    <h3 class="text-2xl font-bold mt-2 max-w-2xl">Budaya patuh yang terukur di setiap unit kerja</h3>
+    <p class="text-sm text-slate-300 mt-3 max-w-3xl leading-relaxed">e-Compliance membantu PT BPD Kalimantan Selatan menilai Rating of Compliance (ROC) secara berkelanjutan: dari penilaian mandiri unit, review Compliance, temuan audit, hingga peringatan dini dan rekomendasi tindak lanjut.</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md"><span class="w-10 h-10 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center"><i class="fa-solid fa-users"></i></span><h4 class="font-bold text-slate-900 dark:text-white mt-3 text-sm">Lini Pertama — Unit Kerja</h4><p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5">Menilai kepatuhan sub indikator dan menindaklanjuti rekomendasi.</p></div>
+    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md"><span class="w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-scale-balanced"></i></span><h4 class="font-bold text-slate-900 dark:text-white mt-3 text-sm">Lini Kedua — Compliance</h4><p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5">Mereview, menetapkan nilai resmi, mencatat temuan audit, dan mengirim rekomendasi.</p></div>
+    <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md"><span class="w-10 h-10 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-chart"></i></span><h4 class="font-bold text-slate-900 dark:text-white mt-3 text-sm">Lini Ketiga — Audit</h4><p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5">SKAI, auditor eksternal, dan regulator menjadi sumber temuan audit.</p></div>
+  </div>
+  <div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md">
+    <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Alur singkat</h4>
+    <ol class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+      <li class="flex gap-3"><span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0">1</span><span><strong class="text-slate-900 dark:text-white">Menilai</strong><br><span class="text-slate-500">Unit memilih Patuh / Sebagian / Tidak Patuh per sub indikator.</span></span></li>
+      <li class="flex gap-3"><span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0">2</span><span><strong class="text-slate-900 dark:text-white">Peringatan</strong><br><span class="text-slate-500">Yang Tidak Patuh naik ke urutan teratas EWS dan lonceng.</span></span></li>
+      <li class="flex gap-3"><span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0">3</span><span><strong class="text-slate-900 dark:text-white">Rekomendasi</strong><br><span class="text-slate-500">Compliance mengirim rekomendasi langsung ke PIC maker.</span></span></li>
+      <li class="flex gap-3"><span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0">4</span><span><strong class="text-slate-900 dark:text-white">Laporan</strong><br><span class="text-slate-500">Hasil tersaji pada laporan dengan kolom yang dapat diatur.</span></span></li>
+    </ol>
+  </div>
+</section>
 
-    <!-- Sinkronisasi tema jika berubah dari tab/halaman lain atau saat kembali ke halaman -->
+<section id="faq" class="space-y-4 scroll-mt-20 pt-4"><h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2"><i class="fa-solid fa-circle-question text-blue-500"></i><span>Pertanyaan yang Sering Diajukan</span></h3><div id="faqList" class="space-y-2"></div></section>
+
+<section id="kontak" class="space-y-4 scroll-mt-20 pt-4"><h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2"><i class="fa-solid fa-address-book text-blue-500"></i><span>Kontak</span></h3>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div id="kontakInfo" class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md space-y-4 text-xs"></div>
+    <form onsubmit="event.preventDefault();kirimOk.classList.remove('hidden');this.reset();" class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-6 shadow-md space-y-3 text-xs">
+      <p class="font-bold text-slate-900 dark:text-white text-sm">Kirim pesan ke tim Compliance</p>
+      <input required placeholder="Nama" class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2">
+      <input required type="email" placeholder="Email" class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2">
+      <textarea required rows="4" placeholder="Pesan" class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"></textarea>
+      <button class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold shadow-lg shadow-blue-600/20 cursor-pointer">Kirim</button><span id="kirimOk" class="hidden ml-3 text-emerald-600 dark:text-emerald-400">Pesan contoh terkirim (demo).</span>
+    </form>
+  </div>
+</section>
+
+    </main>
+    <footer class="border-t border-slate-200 dark:border-slate-800 text-center text-[11px] text-slate-500 py-5">&copy; 2026 PT BPD Kalimantan Selatan &bull; e-Compliance (Rating of Compliance)</footer>
+  </div>
+    <script src="scoring.js"></script>
+    <script src="ec-core.js"></script>
     <script>
-        (function () {
-            var THEME_KEYS = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+const GRAD={biru:'from-blue-800 via-blue-600 to-sky-500',merah:'from-rose-800 via-rose-600 to-orange-500',hijau:'from-emerald-800 via-emerald-600 to-lime-500',ungu:'from-violet-800 via-violet-600 to-fuchsia-500',oranye:'from-amber-700 via-orange-600 to-yellow-500'};
+const K=EC.konten();
+let idx=0,paused=false,timer=null;
+const slides=K.slides.filter(s=>s.aktif!==false).sort((a,b)=>(a.urut||99)-(b.urut||99));
+const P='';
+function drawSlide(){
+  if(!slides.length){slider.innerHTML='<div class="p-12 text-center text-slate-500 text-sm">Belum ada slide aktif. Atur di Parameter > Konten Landing.</div>';return;}
+  slider.innerHTML=slides.map((s,i)=>{
+    const bg=s.gambar?'background-image:linear-gradient(90deg,rgba(2,6,23,.78),rgba(2,6,23,.25)),url(\''+s.gambar+'\');background-size:cover;background-position:center':'';
+    return '<div class="absolute inset-0 transition-opacity duration-700 '+(i===idx?'opacity-100':'opacity-0 pointer-events-none')+' bg-gradient-to-br '+(s.gambar?'':(GRAD[s.tema]||GRAD.biru))+'" style="'+bg+'"><div class="h-full flex flex-col justify-center px-8 md:px-14 text-white max-w-3xl"><span class="text-[11px] font-semibold uppercase tracking-widest text-white/70">e-Compliance • Bank Kalsel</span><h2 class="text-2xl md:text-4xl font-bold mt-2 leading-tight">'+EC.esc(s.judul)+'</h2><p class="text-sm md:text-base text-white/85 mt-3 leading-relaxed">'+EC.esc(s.deskripsi)+'</p>'+(s.link?'<a href="'+P+EC.esc(s.link)+'" class="mt-5 inline-flex w-fit items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-slate-900 text-xs font-bold shadow-lg hover:bg-slate-100 transition">'+EC.esc(s.cta||'Selengkapnya')+' <i class="fa-solid fa-arrow-right text-[10px]"></i></a>':'')+'</div></div>';
+  }).join('')+
+  (slides.length>1?'<button type="button" onclick="geser(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 text-white cursor-pointer"><i class="fa-solid fa-chevron-left text-xs"></i></button><button type="button" onclick="geser(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 text-white cursor-pointer"><i class="fa-solid fa-chevron-right text-xs"></i></button><div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2">'+slides.map((_,i)=>'<button type="button" onclick="idx='+i+';drawSlide()" class="h-2 rounded-full transition-all cursor-pointer '+(i===idx?'w-6 bg-white':'w-2 bg-white/50')+'"></button>').join('')+'</div>':'');
+}
+function geser(d){idx=(idx+d+slides.length)%slides.length;drawSlide();}
+timer=setInterval(()=>{if(!paused&&slides.length>1)geser(1);},6000);
 
-            function parseTheme(raw) {
-                if (!raw) return null;
-                var lower = String(raw).toLowerCase().trim();
-                if (lower === 'light' || lower.indexOf('light') !== -1) return 'light';
-                if (lower === 'dark' || lower.indexOf('dark') !== -1) return 'dark';
-                return null;
-            }
+function news(){
+  const l=K.news.filter(n=>n.aktif!==false).sort((a,b)=>String(b.tgl).localeCompare(String(a.tgl))).slice(0,3);
+  newsGrid.innerHTML=l.map(n=>'<a href="news.html?id='+n.id+'" class="group bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl overflow-hidden shadow-md hover:-translate-y-0.5 hover:shadow-xl transition block"><div class="h-28 bg-gradient-to-br '+(n.gambar?'':(GRAD[n.tema]||GRAD.biru))+'" style="'+(n.gambar?'background:url(\''+n.gambar+'\') center/cover':'')+'"></div><div class="p-4 space-y-1.5"><div class="flex items-center justify-between text-[10px]">'+EC.badge(n.kategori||'Info','blue')+'<span class="text-slate-500">'+EC.fmtTgl(n.tgl)+'</span></div><h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400">'+EC.esc(n.judul)+'</h4><p class="text-[11px] text-slate-500 line-clamp-3">'+EC.esc(n.ringkasan)+'</p></div></a>').join('')||'<p class="text-xs text-slate-500 col-span-3">Belum ada berita.</p>';
+}
+function pengumuman(){
+  const l=K.pengumuman.filter(EC.aktifSekarang).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.tglMulai).localeCompare(String(a.tglMulai))).slice(0,4);
+  pgList.innerHTML=l.map(p=>'<a href="pengumuman.html#'+p.id+'" class="block bg-white dark:bg-[#0b0f19] border '+(p.pin?'border-amber-500/40':'border-slate-200 dark:border-slate-800/90')+' rounded-xl p-4 shadow-md hover:shadow-xl transition"><div class="flex items-center gap-2 mb-1.5">'+(p.pin?'<i class="fa-solid fa-thumbtack text-amber-500 text-[11px]"></i>':'')+EC.badge(p.kategori||'Umum','amber')+'<span class="text-[10px] text-slate-500 ml-auto">'+EC.fmtTgl(p.tglMulai)+'</span></div><p class="text-sm font-bold text-slate-900 dark:text-white">'+EC.esc(p.judul)+'</p><p class="text-[11px] text-slate-500 mt-1 line-clamp-2">'+EC.esc(p.isi)+'</p></a>').join('')||'<p class="text-xs text-slate-500">Tidak ada pengumuman aktif.</p>';
+}
+function faq(){
+  faqList.innerHTML=K.faq.filter(f=>f.aktif!==false).map((f,i)=>'<details class="group bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl px-5 py-3.5 shadow-sm"><summary class="cursor-pointer list-none flex items-center justify-between text-sm font-semibold text-slate-900 dark:text-white">'+EC.esc(f.tanya)+'<i class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-open:rotate-180 transition"></i></summary><p class="text-xs text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">'+EC.esc(f.jawab)+'</p></details>').join('');
+}
+function kontak(){
+  const c=K.kontak||{};
+  const r=(ic,t,v)=>'<div class="flex gap-3"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fa-solid '+ic+'"></i></span><div><p class="text-[11px] uppercase font-semibold text-slate-500">'+t+'</p><p class="text-slate-800 dark:text-slate-200 mt-0.5">'+EC.esc(v||'-')+'</p></div></div>';
+  kontakInfo.innerHTML=r('fa-location-dot','Alamat','Bank Kalsel Kantor Pusat II Jl. S. Parman No.44, Antasan Besar, Kec. Banjarmasin Tengah, Kota Banjarmasin, Kalimantan Selatan 70114')+r('fa-phone','Telepon','0811-4500-0088')+r('fa-envelope','Email','kepatuhan.mrk@bankkalsel.co.id')+r('fa-clock','Jam Layanan',c.jam)+'<p class="text-[11px] text-slate-400">Isi kontak diatur di Parameter > Konten Landing > Kontak.</p>';
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const btn=document.getElementById('btnMasuk');
+  const lbl=document.querySelector('#btnMasuk span');
+  if(btn){btn.href='login.html';}
+  if(lbl){lbl.textContent='Login';}
+  drawSlide();news();pengumuman();faq();kontak();
+});
 
-            function syncDashboardTheme() {
-                var saved = null;
-                try {
-                    for (var i = 0; i < THEME_KEYS.length; i++) {
-                        saved = parseTheme(localStorage.getItem(THEME_KEYS[i]));
-                        if (saved) break;
-                    }
-                } catch (e) {}
-
-                if (!saved && typeof window.getSavedTheme === 'function') {
-                    saved = parseTheme(window.getSavedTheme());
-                }
-
-                if (saved && typeof window.applyTheme === 'function') {
-                    window.applyTheme(saved, { persist: false, emitEvent: false });
-                }
-            }
-
-            window.addEventListener('storage', function (event) {
-                var parsed = parseTheme(event.newValue);
-                if (parsed && typeof window.applyTheme === 'function') {
-                    window.applyTheme(parsed, { persist: false, emitEvent: true });
-                }
-            });
-
-            window.addEventListener('pageshow', syncDashboardTheme);
-            window.addEventListener('focus', syncDashboardTheme);
-            document.addEventListener('DOMContentLoaded', syncDashboardTheme);
-        })();
-    </script>
-
-    <!-- Script Dashboard -->
-    <script>
-        const dashboardData = {
-            "2026-Q1": {
-                jumlahDokumenTahun: 85,
-                dokumenTerverifikasi: 108,
-                perluReview: 4,
-                disetujui: 12,
-                totalFinding: 5,
-                highFinding: 1,
-                nilaiRegulasi: 84.50,
-                nilaiFinding: 9.06,
-                units: [
-                    { unit: "Satuan Kerja Manajemen Risiko (SKMR)", regulasi: 92.00, finding: 4.50, subTerisi: 20, subTotal: 20 },
-                    { unit: "Divisi Kepatuhan & Tata Kelola (DKTK)", regulasi: 88.50, finding: 6.20, subTerisi: 16, subTotal: 20 },
-                    { unit: "Divisi Keamanan Informasi & Data (DKID)", regulasi: 81.00, finding: 11.40, subTerisi: 14, subTotal: 16 },
-                    { unit: "Satuan Audit Internal (SAI)", regulasi: 86.00, finding: 3.10, subTerisi: 18, subTotal: 20 },
-                    { unit: "Divisi Operasional & Layanan Cabang (DOLC)", regulasi: 79.50, finding: 8.75, subTerisi: 12, subTotal: 16 },
-                    { unit: "Divisi Keuangan & Akuntansi (DKA)", regulasi: 83.00, finding: 5.40, subTerisi: 15, subTotal: 18 }
-                ]
-            },
-            "2026-Q2": {
-                jumlahDokumenTahun: 34,
-                dokumenTerverifikasi: 124,
-                perluReview: 6,
-                disetujui: 7,
-                totalFinding: 3,
-                highFinding: 0,
-                nilaiRegulasi: 78.00,
-                nilaiFinding: 2.00,
-                units: [
-                    { unit: "Satuan Kerja Manajemen Risiko (SKMR)", regulasi: 89.00, finding: 3.20, subTerisi: 19, subTotal: 20 },
-                    { unit: "Divisi Kepatuhan & Tata Kelola (DKTK)", regulasi: 85.00, finding: 5.00, subTerisi: 17, subTotal: 20 },
-                    { unit: "Divisi Keamanan Informasi & Data (DKID)", regulasi: 76.50, finding: 9.10, subTerisi: 13, subTotal: 16 },
-                    { unit: "Satuan Audit Internal (SAI)", regulasi: 82.00, finding: 2.50, subTerisi: 16, subTotal: 20 },
-                    { unit: "Divisi Operasional & Layanan Cabang (DOLC)", regulasi: 74.00, finding: 7.80, subTerisi: 11, subTotal: 16 },
-                    { unit: "Divisi Keuangan & Akuntansi (DKA)", regulasi: 80.50, finding: 4.10, subTerisi: 14, subTotal: 18 }
-                ]
-            },
-            "2026-Q3": {
-                jumlahDokumenTahun: 42,
-                dokumenTerverifikasi: 176,
-                perluReview: 2,
-                disetujui: 15,
-                totalFinding: 2,
-                highFinding: 0,
-                nilaiRegulasi: 91.00,
-                nilaiFinding: 1.00,
-                units: [
-                    { unit: "Satuan Kerja Manajemen Risiko (SKMR)", regulasi: 95.00, finding: 2.00, subTerisi: 20, subTotal: 20 },
-                    { unit: "Divisi Kepatuhan & Tata Kelola (DKTK)", regulasi: 92.50, finding: 3.40, subTerisi: 19, subTotal: 20 },
-                    { unit: "Divisi Keamanan Informasi & Data (DKID)", regulasi: 87.00, finding: 6.80, subTerisi: 15, subTotal: 16 },
-                    { unit: "Satuan Audit Internal (SAI)", regulasi: 90.00, finding: 1.50, subTerisi: 18, subTotal: 20 },
-                    { unit: "Divisi Operasional & Layanan Cabang (DOLC)", regulasi: 84.50, finding: 5.20, subTerisi: 14, subTotal: 16 },
-                    { unit: "Divisi Keuangan & Akuntansi (DKA)", regulasi: 88.00, finding: 2.90, subTerisi: 17, subTotal: 18 }
-                ]
-            },
-            "2026-Q4": {
-                jumlahDokumenTahun: 48,
-                dokumenTerverifikasi: 228,
-                perluReview: 0,
-                disetujui: 18,
-                totalFinding: 0,
-                highFinding: 0,
-                nilaiRegulasi: 96.50,
-                nilaiFinding: 0.00,
-                units: [
-                    { unit: "Satuan Kerja Manajemen Risiko (SKMR)", regulasi: 98.00, finding: 1.00, subTerisi: 20, subTotal: 20 },
-                    { unit: "Divisi Kepatuhan & Tata Kelola (DKTK)", regulasi: 96.50, finding: 2.10, subTerisi: 20, subTotal: 20 },
-                    { unit: "Divisi Keamanan Informasi & Data (DKID)", regulasi: 93.00, finding: 4.00, subTerisi: 16, subTotal: 16 },
-                    { unit: "Satuan Audit Internal (SAI)", regulasi: 95.00, finding: 0.80, subTerisi: 20, subTotal: 20 },
-                    { unit: "Divisi Operasional & Layanan Cabang (DOLC)", regulasi: 91.50, finding: 3.50, subTerisi: 16, subTotal: 16 },
-                    { unit: "Divisi Keuangan & Akuntansi (DKA)", regulasi: 94.00, finding: 1.75, subTerisi: 18, subTotal: 18 }
-                ]
-            },
-            "2025-Q4": {
-                jumlahDokumenTahun: 36,
-                dokumenTerverifikasi: 155,
-                perluReview: 1,
-                disetujui: 11,
-                totalFinding: 6,
-                highFinding: 2,
-                nilaiRegulasi: 71.25,
-                nilaiFinding: 6.75,
-                units: [
-                    { unit: "Satuan Kerja Manajemen Risiko (SKMR)", regulasi: 80.00, finding: 7.50, subTerisi: 16, subTotal: 20 },
-                    { unit: "Divisi Kepatuhan & Tata Kelola (DKTK)", regulasi: 77.50, finding: 9.00, subTerisi: 15, subTotal: 20 },
-                    { unit: "Divisi Keamanan Informasi & Data (DKID)", regulasi: 68.00, finding: 14.20, subTerisi: 12, subTotal: 16 },
-                    { unit: "Satuan Audit Internal (SAI)", regulasi: 74.00, finding: 6.10, subTerisi: 14, subTotal: 20 },
-                    { unit: "Divisi Operasional & Layanan Cabang (DOLC)", regulasi: 66.50, finding: 11.40, subTerisi: 10, subTotal: 16 },
-                    { unit: "Divisi Keuangan & Akuntansi (DKA)", regulasi: 72.00, finding: 8.30, subTerisi: 13, subTotal: 18 }
-                ]
-            }
-        };
-
-        const complianceHistoryByYear = {
-            2026: { regulasi: 86.25, finding: 3.27 },
-            2025: { regulasi: 79.40, finding: 5.15 },
-            2024: { regulasi: 74.80, finding: 6.40 },
-            2023: { regulasi: 69.50, finding: 7.80 }
-        };
-
-        function getKategoriKepatuhan(totalSkor) {
-            if (totalSkor >= 85) {
-                return {
-                    label: "Sangat Patuh",
-                    deskripsi: "Tingkat kepatuhan sangat baik dengan pemenuhan regulasi dan pengendalian finding optimal.",
-                    badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-                    textClass: "text-emerald-600 dark:text-emerald-300"
-                };
-            }
-            if (totalSkor >= 75) {
-                return {
-                    label: "Patuh",
-                    deskripsi: "Tingkat kepatuhan memenuhi standar dengan beberapa catatan atau finding yang perlu ditindaklanjuti.",
-                    badgeClass: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
-                    textClass: "text-blue-600 dark:text-blue-300"
-                };
-            }
-            if (totalSkor >= 60) {
-                return {
-                    label: "Cukup Patuh",
-                    deskripsi: "Kepatuhan cukup, namun diperlukan perbaikan berkelanjutan atas temuan dan kelengkapan dokumen.",
-                    badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-                    textClass: "text-amber-600 dark:text-amber-300"
-                };
-            }
-            return {
-                label: "Kurang Patuh",
-                deskripsi: "Tingkat kepatuhan masih rendah dan memerlukan prioritas tindak lanjut segera.",
-                badgeClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
-                textClass: "text-rose-600 dark:text-rose-300"
-            };
-        }
-
-        function formatUnsignedScore(val) {
-            return Number(val || 0).toFixed(2);
-        }
-
-        function renderTrendKepatuhan4Tahun(selectedYear, currentTotalSkor) {
-            const container = document.getElementById("trendKepatuhan4TahunChart");
-            const titleEl = document.getElementById("titleTrendKepatuhan4Tahun");
-            const subtitleEl = document.getElementById("subtitleTrendKepatuhan4Tahun");
-            if (!container) return;
-
-            const yearNum = parseInt(selectedYear, 10) || 2026;
-            const years = [yearNum - 3, yearNum - 2, yearNum - 1, yearNum];
-
-            if (titleEl) {
-                titleEl.textContent = `Total Nilai Kepatuhan (${years[0]} - ${years[years.length - 1]})`;
-            }
-            if (subtitleEl) {
-                subtitleEl.textContent = `Tahun ${yearNum} & 3 Tahun Kebelakang`;
-            }
-
-            const series = years.map((yr, index) => {
-                const base = complianceHistoryByYear[yr] || { regulasi: 72.00, finding: 5.00 };
-                let total = Number((Number(base.regulasi || 0) + Number(base.finding || 0)).toFixed(2));
-                if (index === years.length - 1 && typeof currentTotalSkor === "number") {
-                    total = Number(currentTotalSkor.toFixed(2));
-                }
-                const kategori = getKategoriKepatuhan(total);
-                return {
-                    year: yr,
-                    total,
-                    isCurrent: index === years.length - 1,
-                    kategori
-                };
-            });
-
-            const maxVal = Math.max(...series.map(s => s.total), 100);
-            const yTicks = [100, 75, 50, 25, 0];
-
-            container.innerHTML = `
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                        <span>Diagram Batang Total Nilai Kepatuhan Tahunan</span>
-                        <span class="font-mono text-slate-700 dark:text-slate-300">Skala 0 - 100</span>
-                    </div>
-
-                    <div class="relative h-56 pt-5 pb-2 px-2 bg-slate-50 dark:bg-[#131a29]/55 border border-slate-200 dark:border-slate-800/80 rounded-xl">
-                        <!-- Grid Garis Horizontal -->
-                        <div class="absolute inset-x-12 top-6 bottom-8 flex flex-col justify-between pointer-events-none">
-                            ${yTicks.map(tick => `
-                                <div class="flex items-center w-full">
-                                    <span class="w-8 -ml-9 pr-2 text-right font-mono text-[10px] text-slate-400 dark:text-slate-500">${tick}</span>
-                                    <div class="flex-1 border-b border-dashed border-slate-200 dark:border-slate-800/90"></div>
-                                </div>
-                            `).join("")}
-                        </div>
-
-                        <!-- Kolom Diagram Batang -->
-                        <div class="relative z-10 h-full pl-10 pr-2 pb-6 flex items-end justify-around gap-3 sm:gap-5">
-                            ${series.map(item => {
-                                const heightPct = Math.max(4, Math.min(100, (item.total / maxVal) * 100));
-                                const barGradient = item.isCurrent
-                                    ? "from-blue-500 via-indigo-400 to-emerald-400 ring-1 ring-blue-400/40"
-                                    : "from-blue-600/85 to-indigo-500/85 hover:from-blue-500 hover:to-indigo-400";
-                                const valueColor = item.isCurrent ? "text-emerald-600 dark:text-emerald-300" : "text-slate-700 dark:text-slate-200";
-                                const yearBadge = item.isCurrent
-                                    ? `<span class="mt-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">Tahun Ini</span>`
-                                    : `<span class="mt-1 text-[9px] text-slate-500">Tahun Lalu</span>`;
-
-                                return `
-                                    <div class="flex-1 h-full flex flex-col items-center justify-end min-w-0">
-                                        <span class="font-mono text-[11px] font-bold ${valueColor} mb-1.5">${item.total.toFixed(2)}</span>
-                                        <div class="w-full max-w-[54px] flex-1 flex items-end">
-                                            <div
-                                                class="w-full rounded-t-lg bg-gradient-to-t ${barGradient} transition-all duration-300 shadow-lg"
-                                                style="height: ${heightPct}%"
-                                                title="${item.year}: ${item.total.toFixed(2)} (${item.kategori.label})"
-                                            ></div>
-                                        </div>
-                                        <span class="mt-2 font-mono text-xs font-semibold text-slate-900 dark:text-white">${item.year}</span>
-                                        ${yearBadge}
-                                    </div>
-                                `;
-                            }).join("")}
-                        </div>
-                    </div>
-
-                    <!-- Ringkasan Nilai Per Tahun -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        ${series.map(item => `
-                            <div class="bg-slate-50 dark:bg-[#131a29]/75 border border-slate-200 dark:border-slate-800/80 rounded-lg px-3 py-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">${item.year}</span>
-                                    <span class="text-[10px] font-semibold ${item.kategori.textClass}">${item.kategori.label}</span>
-                                </div>
-                                <div class="font-mono text-sm font-bold text-slate-900 dark:text-white mt-0.5">${item.total.toFixed(2)}</div>
-                            </div>
-                        `).join("")}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderTop5TotalUnit(units) {
-            const container = document.getElementById("top5TotalUnitList");
-            if (!container) return;
-
-            const ranked = (units || [])
-                .map(u => {
-                    const reg = Number(u.regulasi || 0);
-                    const fnd = Number(u.finding || 0);
-                    const total = Number((reg + fnd).toFixed(2));
-                    const kategori = getKategoriKepatuhan(total);
-                    return { ...u, total, kategori };
-                })
-                .sort((a, b) => b.total - a.total)
-                .slice(0, 5);
-
-            if (ranked.length === 0) {
-                container.innerHTML = `<p class="text-slate-500 italic">Belum ada data unit.</p>`;
-                return;
-            }
-
-            const maxTotal = Math.max(...ranked.map(r => r.total), 100);
-
-            container.innerHTML = ranked.map((item, idx) => {
-                const barWidth = Math.max(5, Math.min(100, Math.round((item.total / maxTotal) * 100)));
-                return `
-                    <div class="space-y-1.5 bg-slate-50 dark:bg-[#131a29]/65 border border-slate-200 dark:border-slate-800/80 rounded-lg p-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-md bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                                    ${idx + 1}
-                                </span>
-                                <span class="font-semibold text-slate-900 dark:text-white truncate">${item.unit}</span>
-                            </div>
-                            <div class="flex items-center space-x-2 shrink-0">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${item.kategori.badgeClass}">
-                                    ${item.kategori.label}
-                                </span>
-                                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-300">${item.total.toFixed(2)}</span>
-                            </div>
-                        </div>
-                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden ml-7" style="width: calc(100% - 1.75rem);">
-                            <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full" style="width: ${barWidth}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function renderTop5RegulasiUnit(units) {
-            const container = document.getElementById("top5RegulasiUnitList");
-            if (!container) return;
-
-            const ranked = (units || [])
-                .map(u => ({
-                    ...u,
-                    regulasiVal: Number(u.regulasi || 0),
-                    subTerisi: Number(u.subTerisi || 0),
-                    subTotal: Number(u.subTotal || 0)
-                }))
-                .sort((a, b) => b.regulasiVal - a.regulasiVal)
-                .slice(0, 5);
-
-            if (ranked.length === 0) {
-                container.innerHTML = `<p class="text-slate-500 italic">Belum ada data regulasi unit.</p>`;
-                return;
-            }
-
-            const maxRegulasi = Math.max(...ranked.map(r => r.regulasiVal), 100);
-
-            container.innerHTML = ranked.map((item, idx) => {
-                const barWidth = Math.max(5, Math.min(100, Math.round((item.regulasiVal / maxRegulasi) * 100)));
-                return `
-                    <div class="space-y-1.5 bg-slate-50 dark:bg-[#131a29]/65 border border-slate-200 dark:border-slate-800/80 rounded-lg p-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-md bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                                    ${idx + 1}
-                                </span>
-                                <span class="font-semibold text-slate-900 dark:text-white truncate">${item.unit}</span>
-                            </div>
-                            <div class="flex items-center space-x-2 shrink-0">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700/80">
-                                    Sub Indikator ${item.subTerisi}/${item.subTotal}
-                                </span>
-                                <span class="font-mono font-bold text-blue-600 dark:text-blue-300">${item.regulasiVal.toFixed(2)}</span>
-                            </div>
-                        </div>
-                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden ml-7" style="width: calc(100% - 1.75rem);">
-                            <div class="h-full bg-gradient-to-r from-blue-500 to-indigo-400 rounded-full" style="width: ${barWidth}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function renderTop5FindingUnit(units) {
-            const container = document.getElementById("top5FindingUnitList");
-            if (!container) return;
-
-            const ranked = (units || [])
-                .map(u => ({ ...u, findingVal: Number(u.finding || 0) }))
-                .sort((a, b) => b.findingVal - a.findingVal)
-                .slice(0, 5);
-
-            if (ranked.length === 0) {
-                container.innerHTML = `<p class="text-slate-500 italic">Belum ada data finding unit.</p>`;
-                return;
-            }
-
-            const maxFinding = Math.max(...ranked.map(r => r.findingVal), 1);
-
-            container.innerHTML = ranked.map((item, idx) => {
-                const barWidth = Math.max(5, Math.min(100, Math.round((item.findingVal / maxFinding) * 100)));
-                return `
-                    <div class="space-y-1.5 bg-slate-50 dark:bg-[#131a29]/65 border border-slate-200 dark:border-slate-800/80 rounded-lg p-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                                    ${idx + 1}
-                                </span>
-                                <span class="font-semibold text-slate-900 dark:text-white truncate">${item.unit}</span>
-                            </div>
-                            <span class="font-mono font-bold text-rose-600 dark:text-rose-300 shrink-0">${item.findingVal.toFixed(2)}</span>
-                        </div>
-                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden ml-7" style="width: calc(100% - 1.75rem);">
-                            <div class="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full" style="width: ${barWidth}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function renderDashboard() {
-            const tahun = document.getElementById("filterTahun")?.value || "2026";
-            const periode = document.getElementById("filterPeriode")?.value || "Q1";
-            const key = `${tahun}-${periode}`;
-            const current = dashboardData[key] || dashboardData["2026-Q1"];
-
-            const headerBadge = document.getElementById("headerPeriodeBadge");
-            if (headerBadge) {
-                headerBadge.textContent = `Periode ${tahun} • ${periode}`;
-            }
-
-            const totalDok = Number(current.jumlahDokumenTahun || 0);
-
-            document.getElementById("kpiLabelDokumenTahun").textContent = `Jumlah Dokumen Terverifikasi Tahun ${tahun}`;
-            document.getElementById("kpiJumlahDokumenTahun").textContent = totalDok;
-
-            document.getElementById("kpiPerluReview").textContent = current.perluReview;
-            document.getElementById("kpiDisetujui").textContent = current.disetujui;
-            document.getElementById("kpiTotalFinding").textContent = current.totalFinding;
-
-            const regulasiVal = Number(current.nilaiRegulasi || 0);
-            const findingVal = Number(current.nilaiFinding || 0);
-            const totalSkor = Number((regulasiVal + findingVal).toFixed(2));
-            const kategori = getKategoriKepatuhan(totalSkor);
-
-            document.getElementById("nilaiRegulasi").textContent = regulasiVal.toFixed(2);
-            document.getElementById("nilaiFinding").textContent = formatUnsignedScore(findingVal);
-            document.getElementById("totalNilaiKepatuhan").textContent = totalSkor.toFixed(2);
-
-            const teksKategori = document.getElementById("teksKategoriKepatuhan");
-            teksKategori.textContent = kategori.label;
-            teksKategori.className = `text-xl font-bold block ${kategori.textClass}`;
-
-            document.getElementById("deskripsiKategoriKepatuhan").textContent = kategori.deskripsi;
-
-            const topBadge = document.getElementById("kategoriKepatuhanBadge");
-            topBadge.textContent = `Kategori: ${kategori.label}`;
-            topBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border w-fit ${kategori.badgeClass}`;
-
-            const clampedPct = Math.max(0, Math.min(100, totalSkor));
-            document.getElementById("persentaseTotalNilai").textContent = `${totalSkor.toFixed(2)} / 100`;
-            document.getElementById("barTotalNilaiKepatuhan").style.width = `${clampedPct}%`;
-
-            renderTrendKepatuhan4Tahun(tahun, totalSkor);
-            renderTop5TotalUnit(current.units);
-            renderTop5RegulasiUnit(current.units);
-            renderTop5FindingUnit(current.units);
-        }
-
-        document.addEventListener("DOMContentLoaded", renderDashboard);
     </script>
 </body>
 </html>
+```[cite: 15]
