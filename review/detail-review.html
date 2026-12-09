@@ -174,7 +174,7 @@
                             <div id="metaPeriodeUnit" class="text-sm font-mono font-semibold text-blue-600 dark:text-blue-300 tracking-wide">2026-Q1 • DKTK</div>
                             <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-wide">Detail Review Kepatuhan</h2>
                             <p class="text-sm text-slate-600 dark:text-slate-400">
-                                Periksa nilai unit, berikan penilaian reviewer, pantau selisih (gap), dan perbarui data pendukung pada tab Compliance maupun penambahan/nilai/bukti temuan pada tab Finding.
+                                Tinjau penilaian Maker &amp; Approver 1 tiap indikator, ubah nilai indikator (0–100), buka sub indikator &amp; dokumen, dan catat temuan finding bila diperlukan.
                             </p>
                         </div>
 
@@ -249,321 +249,31 @@
 
                 <!-- Container Penilaian: Bar Tabbing Tetap & Bagian Isi Saja yang Di-scroll -->
                 <div id="penilaianContainer" class="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md dark:shadow-xl overflow-hidden">
-                    <!-- Bar Tabbing Tetap: Compliance -> Finding -->
+                    <!-- Bar Tabbing Tetap: Compliance -->
                     <div class="shrink-0 bg-slate-50 dark:bg-[#131a29] px-6 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-2 overflow-x-auto">
                         <button
                             type="button"
                             id="tabBtnCompliance"
-                            onclick="switchTab('compliance')"
-                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 transition cursor-pointer whitespace-nowrap"
+                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 whitespace-nowrap"
                         >
                             <i class="fa-solid fa-clipboard-check mr-2"></i>Compliance
                         </button>
-                        <button
-                            type="button"
-                            id="tabBtnFinding"
-                            onclick="switchTab('finding')"
-                            class="px-4 py-3.5 text-xs font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer whitespace-nowrap"
-                        >
-                            <i class="fa-solid fa-triangle-exclamation mr-2"></i>Finding
-                            <span id="findingCountBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">0</span>
-                        </button>
                     </div>
 
-                    <!-- TAB 1: COMPLIANCE (Bagian Isi Saja yang Di-scroll) -->
+                    <!-- TAB COMPLIANCE (Bagian Isi Saja yang Di-scroll) -->
                     <div id="tabContentCompliance" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-6">
-                        <!-- Card Pemilihan Indikator Kepatuhan (Indikator Terkunci / Tidak Dapat Diganti) -->
-                        <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800/80">
-                                <div class="flex items-center gap-2.5">
-                                    <i class="fa-solid fa-list-check text-blue-600 dark:text-blue-400 text-sm"></i>
-                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pemilihan Indikator Kepatuhan</h3>
-                                </div>
-                                <span class="text-xs text-slate-500 dark:text-slate-400">
-                                    Indikator serta nama &amp; deskripsi sub indikator terkunci; nilai indikator dapat diedit &amp; penilaian/dokumen dapat diperbarui
-                                </span>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800/80">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-list-check text-blue-600 dark:text-blue-400 text-sm"></i>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Daftar Indikator Kepatuhan</h3>
                             </div>
-
-                            <!-- Dropdown Indikator (Terkunci / Tidak Dapat Digantikan) -->
-                            <div class="space-y-2">
-                                <label for="indikatorSelect" class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                    <i class="fa-solid fa-bullseye text-rose-500 text-xs"></i>
-                                    <span>INDIKATOR <span class="text-rose-500">*</span></span>
-                                    <span class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                                        <i class="fa-solid fa-lock text-[9px]"></i> Terkunci (Tidak Dapat Diedit)
-                                    </span>
-                                </label>
-                                <select
-                                    id="indikatorSelect"
-                                    disabled
-                                    aria-readonly="true"
-                                    class="w-full rounded-xl bg-slate-100 dark:bg-[#0d121f] border border-slate-300/90 dark:border-slate-800 px-4 py-3 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 opacity-90 cursor-not-allowed focus:outline-none"
-                                >
-                                    <!-- Di-render oleh JavaScript -->
-                                </select>
-                            </div>
-
-                            <!-- 3 Card Informasi: Kode Indikator, Regulasi, Nomor Regulasi -->
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-                                <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
-                                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        <span class="text-slate-400 dark:text-slate-500">#</span>
-                                        <span>KODE INDIKATOR</span>
-                                    </div>
-                                    <strong id="kodeIndikator" class="text-base font-mono font-bold text-blue-600 dark:text-blue-400 block">-</strong>
-                                </div>
-
-                                <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
-                                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        <i class="fa-solid fa-scale-balanced text-indigo-500 dark:text-indigo-400 text-xs"></i>
-                                        <span>REGULASI</span>
-                                    </div>
-                                    <strong id="namaRegulasi" class="text-sm font-semibold text-slate-900 dark:text-white block leading-snug">-</strong>
-                                </div>
-
-                                <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
-                                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        <i class="fa-solid fa-file-lines text-emerald-500 dark:text-emerald-400 text-xs"></i>
-                                        <span>NOMOR REGULASI</span>
-                                    </div>
-                                    <strong id="nomorRegulasi" class="text-sm font-mono font-semibold text-emerald-600 dark:text-emerald-400 block">-</strong>
-                                </div>
-                            </div>
-
-                            <!-- Card Nilai Indikator Berdasarkan Total Nilai Unit + Fitur Edit -->
-                            <div id="indicatorScoreCard" class="rounded-xl bg-white dark:bg-[#0b0f19] border border-blue-500/30 p-4 sm:p-5 space-y-4">
-                                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                                    <div class="space-y-1">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                                                <i class="fa-solid fa-award mr-1.5"></i>Nilai Indikator (Dari Total Nilai Unit)
-                                            </span>
-                                            <span id="indicatorScoreSourceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
-                                                Otomatis dari Total Nilai Unit
-                                            </span>
-                                        </div>
-                                        <p id="indicatorUnitTotalFormula" class="text-xs text-slate-600 dark:text-slate-400">
-                                            Total Nilai Unit: - (Rata-rata: -)
-                                        </p>
-                                    </div>
-
-                                    <div class="flex flex-wrap items-center gap-3 shrink-0">
-                                        <div class="flex items-baseline gap-1.5 bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2">
-                                            <span id="nilaiIndikatorDisplay" class="text-xl font-extrabold font-mono text-blue-600 dark:text-blue-400">-</span>
-                                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">/ 100</span>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            id="btnEditNilaiIndikator"
-                                            onclick="toggleEditIndicatorScore()"
-                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition cursor-pointer"
-                                        >
-                                            <i class="fa-solid fa-pen-to-square text-xs"></i>
-                                            <span>Edit Nilai Indikator</span>
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            id="btnResetNilaiIndikator"
-                                            onclick="resetIndicatorScoreToAuto()"
-                                            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer"
-                                            title="Kembalikan ke nilai otomatis berdasarkan total nilai unit"
-                                        >
-                                            <i class="fa-solid fa-rotate-left text-xs"></i>
-                                            <span>Auto Unit</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- Form Edit Nilai Indikator Inline -->
-                                <div id="editIndicatorScorePanel" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
-                                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-                                        <div class="flex-1 space-y-1">
-                                            <label for="inputNilaiIndikatorEdit" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                                Nilai Indikator Baru (0 – 100)
-                                            </label>
-                                            <input
-                                                type="number"
-                                                id="inputNilaiIndikatorEdit"
-                                                min="0"
-                                                max="100"
-                                                step="0.5"
-                                                placeholder="Masukkan nilai indikator (0 - 100)"
-                                                onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedIndicatorScore();}"
-                                                class="w-full sm:w-56 rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                                            />
-                                        </div>
-
-                                        <div class="flex items-center gap-2 sm:pt-5">
-                                            <button
-                                                type="button"
-                                                onclick="saveEditedIndicatorScore()"
-                                                class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer"
-                                            >
-                                                <i class="fa-solid fa-check mr-1"></i> Simpan Nilai
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onclick="cancelEditIndicatorScore()"
-                                                class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer"
-                                            >
-                                                Batal
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <p id="editIndicatorScoreError" class="text-[11px] text-rose-600 dark:text-rose-400 hidden">
-                                        Masukkan angka valid antara 0 sampai 100.
-                                    </p>
-                                </div>
-                            </div>
+                            <span id="indikatorCountLabel" class="text-xs text-slate-500 dark:text-slate-400">
+                                0 Indikator
+                            </span>
                         </div>
 
-                        <!-- List Sub Indikator (1 Baris 1 Card) -->
-                        <div class="space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Daftar Sub Indikator</h3>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                                        Nama dan deskripsi sub indikator bersifat tetap; menampilkan nilai unit, penilaian reviewer, dan perhitungan gap (Unit &minus; Review).
-                                    </p>
-                                </div>
-                                <span id="subIndikatorCount" class="text-xs text-slate-500 dark:text-slate-400">0 Sub Indikator</span>
-                            </div>
-                            <div id="subIndikatorList" class="space-y-4">
-                                <!-- Di-render oleh JavaScript -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- TAB 2: FINDING (Bagian Isi Saja yang Di-scroll) -->
-                    <div id="tabContentFinding" class="flex-1 min-h-0 overflow-y-auto p-6 custom-scrollbar space-y-5 hidden">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
-                            <div>
-                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Daftar Finding</h3>
-                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                                    Tambahkan finding baru, tentukan nilai finding, dan unggah dokumen bukti finding pada proses review ini.
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                onclick="openAddFindingForm()"
-                                class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer shrink-0"
-                            >
-                                <i class="fa-solid fa-plus text-[11px]"></i> Tambah Finding
-                            </button>
-                        </div>
-
-                        <!-- Form Tambah Finding Inline -->
-                        <div id="addFindingPanel" class="hidden bg-slate-50 dark:bg-[#101624] border border-blue-500/30 rounded-xl p-5 space-y-4">
-                            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                                <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                                    <i class="fa-solid fa-circle-plus text-blue-600 dark:text-blue-400 mr-2"></i>Tambah Finding Baru
-                                </h4>
-                                <button
-                                    type="button"
-                                    onclick="closeAddFindingForm()"
-                                    class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white transition cursor-pointer"
-                                >
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div class="md:col-span-2 space-y-1.5">
-                                    <label for="newFindingJudul" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                        Judul Finding <span class="text-rose-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        id="newFindingJudul"
-                                        placeholder="Tuliskan judul atau ringkasan temuan..."
-                                        class="w-full rounded-lg bg-white dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-
-                                <div class="space-y-1.5">
-                                    <label for="newFindingSeverity" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                        Tingkat Severity
-                                    </label>
-                                    <select
-                                        id="newFindingSeverity"
-                                        class="w-full rounded-lg bg-white dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
-                                    >
-                                        <option value="High" selected>High</option>
-                                        <option value="Medium">Medium</option>
-                                        <option value="Low">Low</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="space-y-1.5">
-                                    <label for="newFindingNilai" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                        Nilai Finding
-                                    </label>
-                                    <select
-                                        id="newFindingNilai"
-                                        class="w-full rounded-lg bg-white dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
-                                    >
-                                        <option value="">Pilih Nilai</option>
-                                        <option value="Very High">Very High</option>
-                                        <option value="High">High</option>
-                                        <option value="Medium">Medium</option>
-                                        <option value="Low">Low</option>
-                                        <option value="Very Low">Very Low</option>
-                                    </select>
-                                </div>
-
-                                <div class="space-y-1.5">
-                                    <label for="newFindingFile" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                        Unggah Bukti Finding (Opsional)
-                                    </label>
-                                    <input
-                                        type="file"
-                                        id="newFindingFile"
-                                        onchange="handleNewFindingFileSelect(this)"
-                                        class="w-full rounded-lg bg-white dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-blue-500/15 file:text-blue-700 dark:file:text-blue-300 hover:file:bg-blue-500/25 cursor-pointer"
-                                    />
-                                    <p id="newFindingSelectedFileLabel" class="text-[11px] text-slate-500 dark:text-slate-400 hidden"></p>
-                                </div>
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <label for="newFindingCatatan" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                    Catatan / Rencana Tindak Lanjut
-                                </label>
-                                <textarea
-                                    id="newFindingCatatan"
-                                    rows="2"
-                                    placeholder="Tuliskan catatan temuan atau rencana tindak lanjut perbaikan..."
-                                    class="w-full rounded-lg bg-white dark:bg-[#0b0f19] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                ></textarea>
-                            </div>
-
-                            <p id="newFindingErrorText" class="text-[11px] text-rose-600 dark:text-rose-400 hidden">
-                                Judul finding wajib diisi sebelum disimpan.
-                            </p>
-
-                            <div class="flex items-center justify-end gap-2 pt-1">
-                                <button
-                                    type="button"
-                                    onclick="closeAddFindingForm()"
-                                    class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition cursor-pointer"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="button"
-                                    onclick="saveNewFinding()"
-                                    class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer"
-                                >
-                                    Simpan Finding
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="findingList" class="space-y-4">
+                        <!-- Wadah Indikator Per Item -->
+                        <div id="indikatorCardsList" class="space-y-5">
                             <!-- Di-render oleh JavaScript -->
                         </div>
                     </div>
@@ -571,6 +281,50 @@
 
             </main>
 
+        </div>
+    </div>
+
+    <!-- POPUP MODAL SUB INDIKATOR & DOKUMEN -->
+    <div
+        id="subIndikatorModal"
+        class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        onclick="handleModalBackdropClick(event)"
+    >
+        <div class="w-full max-w-3xl max-h-[85vh] flex flex-col bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-50 dark:bg-[#131a29] border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="modalIndikatorKode" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">-</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daftar Sub Indikator &amp; Dokumen</span>
+                    </div>
+                    <h3 id="modalIndikatorNama" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">-</h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeSubIndikatorModal()"
+                    class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition cursor-pointer shrink-0"
+                    title="Tutup Popup"
+                >
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div id="modalSubIndikatorBody" class="flex-1 overflow-y-auto p-6 custom-scrollbar space-y-4">
+                <!-- Di-render oleh JavaScript -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 bg-slate-50 dark:bg-[#131a29] border-t border-slate-200 dark:border-slate-800 flex items-center justify-end shrink-0">
+                <button
+                    type="button"
+                    onclick="closeSubIndikatorModal()"
+                    class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer"
+                >
+                    Tutup
+                </button>
+            </div>
         </div>
     </div>
 
@@ -605,222 +359,251 @@
             tahun: "2026",
             periodeKode: "Q1",
             unit: "Divisi Kepatuhan & Tata Kelola (DKTK)",
-            selectedIndikatorId: "IND-KP-02",
-            nilaiIndikatorManual: null,
-            indikatorOptions: [
+            indikatorList: [
                 {
                     id: "IND-KP-02",
                     kodeIndikator: "IND-KP-02",
                     namaIndikator: "Kelengkapan Dokumen Bukti (Evidence) Unit Kerja",
                     namaRegulasi: "Surat Edaran Otoritas Jasa Keuangan tentang Tata Kelola dan Kepatuhan",
-                    nomorRegulasi: "SEOJK No. 15/SEOJK.03/2015"
+                    nomorRegulasi: "SEOJK No. 15/SEOJK.03/2015",
+                    nilaiIndikator: 81,
+                    makerScore: 81,
+                    approver1Score: 75,
+                    hasFinding: false,
+                    finding: {
+                        judulFinding: "",
+                        nilaiFinding: "",
+                        kategori: "",
+                        evidence: null,
+                        catatan: ""
+                    },
+                    subIndikator: [
+                        {
+                            id: "SUB-001-A",
+                            kode: "SUB-001-A",
+                            nama: "Kelengkapan Kertas Kerja Kepatuhan Triwulanan",
+                            deskripsi: "Ketersediaan kertas kerja evaluasi kepatuhan yang telah direview oleh kepala unit kerja sebelum batas waktu pelaporan.",
+                            nilaiUnit: 90,
+                            dokumen: {
+                                nama: "Kertas_Kerja_Kepatuhan_Q1_2026.pdf",
+                                ukuran: "1.4 MB",
+                                tanggalUpload: "14 Mar 2026"
+                            }
+                        },
+                        {
+                            id: "SUB-001-B",
+                            kode: "SUB-001-B",
+                            nama: "Berita Acara Pemantauan Tindak Lanjut Temuan",
+                            deskripsi: "Dokumentasi monitoring pelaksanaan rencana perbaikan atas temuan audit internal maupun eksternal pada periode berjalan.",
+                            nilaiUnit: 80,
+                            dokumen: {
+                                nama: "BA_Monitoring_Tindak_Lanjut_Q1.pdf",
+                                ukuran: "980 KB",
+                                tanggalUpload: "16 Mar 2026"
+                            }
+                        },
+                        {
+                            id: "SUB-001-C",
+                            kode: "SUB-001-C",
+                            nama: "Matriks Pemetaan Regulasi Terbaru",
+                            deskripsi: "Pemetaan klausul regulasi yang berlaku terhadap prosedur operasional standar (SOP) unit kerja terkait.",
+                            nilaiUnit: 75,
+                            dokumen: {
+                                nama: "Matriks_Pemetaan_Regulasi_2026.xlsx",
+                                ukuran: "640 KB",
+                                tanggalUpload: "18 Mar 2026"
+                            }
+                        }
+                    ]
                 },
                 {
                     id: "IND-KP-01",
                     kodeIndikator: "IND-KP-01",
                     namaIndikator: "Pelaporan Kepatuhan Berkala & Pengendalian Risiko",
                     namaRegulasi: "POJK tentang Penerapan Tata Kelola & Kepatuhan Terintegrasi",
-                    nomorRegulasi: "POJK No. 46/POJK.03/2017"
+                    nomorRegulasi: "POJK No. 46/POJK.03/2017",
+                    nilaiIndikator: 88,
+                    makerScore: 88,
+                    approver1Score: 82,
+                    hasFinding: false,
+                    finding: {
+                        judulFinding: "",
+                        nilaiFinding: "",
+                        kategori: "",
+                        evidence: null,
+                        catatan: ""
+                    },
+                    subIndikator: [
+                        {
+                            id: "SUB-002-A",
+                            kode: "SUB-002-A",
+                            nama: "Ketepatan Waktu Laporan Kepatuhan Semesteran",
+                            deskripsi: "Penyampaian laporan fungsi kepatuhan tepat waktu sesuai ketentuan regulator.",
+                            nilaiUnit: 88,
+                            dokumen: {
+                                nama: "Laporan_Kepatuhan_Semesteran.pdf",
+                                ukuran: "2.1 MB",
+                                tanggalUpload: "20 Mar 2026"
+                            }
+                        }
+                    ]
                 }
-            ],
-            subIndikator: [
-                {
-                    id: "SUB-001-A",
-                    kode: "SUB-001-A",
-                    nama: "Kelengkapan Kertas Kerja Kepatuhan Triwulanan",
-                    deskripsi: "Ketersediaan kertas kerja evaluasi kepatuhan yang telah direview oleh kepala unit kerja sebelum batas waktu pelaporan.",
-                    nilaiUnit: 90,
-                    nilaiReviewer: 85,
-                    dokumen: {
-                        nama: "Kertas_Kerja_Kepatuhan_Q1_2026.pdf",
-                        ukuran: "1.4 MB",
-                        tanggalUpload: "14 Mar 2026"
-                    }
-                },
-                {
-                    id: "SUB-001-B",
-                    kode: "SUB-001-B",
-                    nama: "Berita Acara Pemantauan Tindak Lanjut Temuan",
-                    deskripsi: "Dokumentasi monitoring pelaksanaan rencana perbaikan atas temuan audit internal maupun eksternal pada periode berjalan.",
-                    nilaiUnit: 80,
-                    nilaiReviewer: null,
-                    dokumen: {
-                        nama: "BA_Monitoring_Tindak_Lanjut_Q1.pdf",
-                        ukuran: "980 KB",
-                        tanggalUpload: "16 Mar 2026"
-                    }
-                },
-                {
-                    id: "SUB-001-C",
-                    kode: "SUB-001-C",
-                    nama: "Matriks Pemetaan Regulasi Terbaru",
-                    deskripsi: "Pemetaan klausul regulasi yang berlaku terhadap prosedur operasional standar (SOP) unit kerja terkait.",
-                    nilaiUnit: 75,
-                    nilaiReviewer: 80,
-                    dokumen: {
-                        nama: "Matriks_Pemetaan_Regulasi_2026.xlsx",
-                        ukuran: "640 KB",
-                        tanggalUpload: "18 Mar 2026"
-                    }
-                }
-            ],
-            findings: []
-        };
-
-        const findingNilaiScoreMap = {
-            "Very High": 100,
-            "High": 80,
-            "Medium": 60,
-            "Low": 40,
-            "Very Low": 20
+            ]
         };
 
         let activeDecisionType = null;
-        let pendingNewFindingDoc = null;
-        let findingCounter = 1;
 
-        function getActiveIndikator() {
-            const list = reviewDetailData.indikatorOptions || [];
-            return list.find(i => i.id === reviewDetailData.selectedIndikatorId) || list[0] || null;
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatScoreNumber(val) {
+            if (val === null || val === undefined || val === "") return "-";
+            const num = Number(val);
+            if (Number.isNaN(num)) return "-";
+            return Number.isInteger(num) ? String(num) : num.toFixed(1);
+        }
+
+        function formatFileSize(bytes) {
+            const num = Number(bytes || 0);
+            if (!num || Number.isNaN(num)) return "0 KB";
+            if (num >= 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(1)} MB`;
+            return `${Math.max(1, Math.round(num / 1024))} KB`;
+        }
+
+        function formatTodayShort() {
+            return new Date().toLocaleDateString("id-ID", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        function clampIndicatorScore(rawVal) {
+            if (rawVal === null || rawVal === undefined) return null;
+            const trimmed = String(rawVal).trim();
+            if (trimmed === "") return null;
+            const num = Number(trimmed);
+            if (Number.isNaN(num)) return null;
+            const clamped = Math.max(0, Math.min(100, num));
+            return Number(clamped.toFixed(2));
+        }
+
+        /**
+         * Menentukan kategori otomatis berdasarkan nilai finding (range kelipatan 20):
+         * 0 - 20   -> Very Low
+         * >20 - 40 -> Low
+         * >40 - 60 -> Medium
+         * >60 - 80 -> High
+         * >80 - 100 -> Very High
+         */
+        function getKategoriFromNilaiFinding(rawVal) {
+            const trimmed = String(rawVal ?? "").trim();
+            if (trimmed === "") return "";
+            const num = Number(trimmed);
+            if (Number.isNaN(num)) return "";
+            const clamped = Math.max(0, Math.min(100, num));
+            if (clamped <= 20) return "Very Low";
+            if (clamped <= 40) return "Low";
+            if (clamped <= 60) return "Medium";
+            if (clamped <= 80) return "High";
+            return "Very High";
+        }
+
+        function normalizeIndikatorList(list) {
+            if (!Array.isArray(list)) return [];
+            return list.map(ind => {
+                const baseScore = clampIndicatorScore(ind && ind.nilaiIndikator);
+                const makerBefore = clampIndicatorScore(ind && ind.makerScore !== undefined ? ind.makerScore : baseScore);
+                const rawApp1 = ind && ind.approver1Score !== undefined ? ind.approver1Score : baseScore;
+                const app1Before = clampIndicatorScore(rawApp1);
+                const rawFnd = ind && ind.finding ? ind.finding : {};
+
+                const legacyJudul = typeof rawFnd.judulFinding === "string"
+                    ? rawFnd.judulFinding
+                    : (typeof rawFnd.namaFinding === "string" ? rawFnd.namaFinding : "");
+                const legacyEvidence = rawFnd.evidence && typeof rawFnd.evidence === "object"
+                    ? { ...rawFnd.evidence }
+                    : (rawFnd.dokumen && typeof rawFnd.dokumen === "object" ? { ...rawFnd.dokumen } : null);
+
+                const nilaiFindingStr = rawFnd.nilaiFinding !== undefined && rawFnd.nilaiFinding !== null
+                    ? String(rawFnd.nilaiFinding)
+                    : "";
+
+                return {
+                    ...ind,
+                    nilaiIndikator: baseScore,
+                    makerScore: makerBefore !== null ? makerBefore : baseScore,
+                    approver1Score: app1Before !== null ? app1Before : (makerBefore !== null ? makerBefore : baseScore),
+                    hasFinding: Boolean(ind && ind.hasFinding),
+                    finding: {
+                        judulFinding: legacyJudul,
+                        nilaiFinding: nilaiFindingStr,
+                        kategori: getKategoriFromNilaiFinding(nilaiFindingStr),
+                        evidence: legacyEvidence,
+                        catatan: typeof rawFnd.catatan === "string" ? rawFnd.catatan : ""
+                    },
+                    subIndikator: Array.isArray(ind && ind.subIndikator) ? ind.subIndikator : []
+                };
+            });
+        }
+
+        /**
+         * Menghitung nilai sebelum & sesudah dikurangi nilai finding.
+         * Sebelum nilai finding diisi: nilai Maker dan Approver 1 belum berkurang.
+         * Saat nilai finding diisi (misal 10): Maker berkurang 10 dan Approver 1 berkurang 10.
+         */
+        function computeIndicatorAssessment(ind) {
+            const baseScore = clampIndicatorScore(ind.nilaiIndikator);
+            const makerBefore = clampIndicatorScore(ind.makerScore);
+            const resolvedMakerBefore = makerBefore !== null ? makerBefore : baseScore;
+
+            const app1Raw = clampIndicatorScore(ind.approver1Score);
+            const resolvedApprover1Before = app1Raw !== null ? app1Raw : resolvedMakerBefore;
+
+            const fnd = ensureIndikatorFinding(ind);
+            const rawFindingScore = String(fnd.nilaiFinding ?? "").trim();
+            const parsedFindingNum = rawFindingScore === "" ? null : Number(rawFindingScore);
+            const isFindingFilled = Boolean(
+                ind.hasFinding &&
+                parsedFindingNum !== null &&
+                !Number.isNaN(parsedFindingNum) &&
+                parsedFindingNum >= 0
+            );
+
+            const penguranganNilai = isFindingFilled
+                ? Number(Math.max(0, Math.min(100, parsedFindingNum)).toFixed(2))
+                : 0;
+
+            const makerAfter = resolvedMakerBefore !== null
+                ? Number(Math.max(0, Math.min(100, resolvedMakerBefore - penguranganNilai)).toFixed(2))
+                : null;
+
+            const approver1After = resolvedApprover1Before !== null
+                ? Number(Math.max(0, Math.min(100, resolvedApprover1Before - penguranganNilai)).toFixed(2))
+                : null;
+
+            return {
+                makerBefore: resolvedMakerBefore,
+                makerAfter,
+                approver1Before: resolvedApprover1Before,
+                approver1After,
+                penguranganNilai,
+                isFindingFilled
+            };
         }
 
         function resolveTargetKode() {
             if (reviewDetailData.kode) {
                 return String(reviewDetailData.kode).trim();
             }
-            const active = getActiveIndikator();
-            if (active && active.kodeIndikator) {
-                return String(active.kodeIndikator).trim();
-            }
-            return "";
-        }
-
-        /**
-         * Menghitung total nilai unit & nilai indikator otomatis berdasarkan total nilai unit.
-         * Nilai indikator otomatis = rata-rata dari nilai unit yang terisi (0 - 100).
-         */
-        function computeUnitAndIndicatorScore() {
-            const subs = reviewDetailData.subIndikator || [];
-            const unitScores = subs
-                .map(s => s && s.nilaiUnit !== null && s.nilaiUnit !== undefined && s.nilaiUnit !== "" ? Number(s.nilaiUnit) : null)
-                .filter(v => v !== null && !Number.isNaN(v) && v >= 0 && v <= 100);
-
-            const totalUnit = unitScores.reduce((acc, v) => acc + v, 0);
-            const avgUnit = unitScores.length > 0
-                ? Math.max(0, Math.min(100, Number((totalUnit / unitScores.length).toFixed(2))))
-                : null;
-
-            const hasManual = reviewDetailData.nilaiIndikatorManual !== null &&
-                reviewDetailData.nilaiIndikatorManual !== undefined &&
-                !Number.isNaN(Number(reviewDetailData.nilaiIndikatorManual));
-
-            const effectiveScore = hasManual
-                ? Math.max(0, Math.min(100, Number(reviewDetailData.nilaiIndikatorManual)))
-                : avgUnit;
-
-            return {
-                count: unitScores.length,
-                totalSubs: subs.length,
-                totalUnit,
-                avgUnit,
-                hasManual,
-                effectiveScore
-            };
-        }
-
-        function renderIndicatorScoreCard() {
-            const info = computeUnitAndIndicatorScore();
-            const displayEl = document.getElementById("nilaiIndikatorDisplay");
-            const formulaEl = document.getElementById("indicatorUnitTotalFormula");
-            const badgeEl = document.getElementById("indicatorScoreSourceBadge");
-            const resetBtn = document.getElementById("btnResetNilaiIndikator");
-
-            if (displayEl) {
-                displayEl.textContent = info.effectiveScore !== null ? formatScoreNumber(info.effectiveScore) : "-";
-            }
-
-            if (formulaEl) {
-                if (info.count > 0) {
-                    const totalFmt = formatScoreNumber(info.totalUnit);
-                    const avgFmt = formatScoreNumber(info.avgUnit);
-                    formulaEl.textContent = `Total Nilai Unit: ${totalFmt} (${info.count}/${info.totalSubs} sub-indikator) • Rata-rata Unit: ${avgFmt} / 100`;
-                } else {
-                    formulaEl.textContent = "Total Nilai Unit: - • Belum ada nilai unit yang terisi";
-                }
-            }
-
-            if (badgeEl) {
-                if (info.hasManual) {
-                    badgeEl.textContent = "Diedit Manual";
-                    badgeEl.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30";
-                } else {
-                    badgeEl.textContent = "Otomatis dari Total Nilai Unit";
-                    badgeEl.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30";
-                }
-            }
-
-            if (resetBtn) {
-                if (info.hasManual && info.avgUnit !== null) {
-                    resetBtn.classList.remove("hidden");
-                } else {
-                    resetBtn.classList.add("hidden");
-                }
-            }
-        }
-
-        function toggleEditIndicatorScore() {
-            const panel = document.getElementById("editIndicatorScorePanel");
-            const input = document.getElementById("inputNilaiIndikatorEdit");
-            const errorEl = document.getElementById("editIndicatorScoreError");
-            if (!panel) return;
-
-            const isHidden = panel.classList.contains("hidden");
-            if (!isHidden) {
-                cancelEditIndicatorScore();
-                return;
-            }
-
-            const info = computeUnitAndIndicatorScore();
-            if (input) {
-                input.value = info.effectiveScore !== null ? String(info.effectiveScore) : "";
-            }
-            if (errorEl) errorEl.classList.add("hidden");
-            panel.classList.remove("hidden");
-            if (input) input.focus();
-        }
-
-        function cancelEditIndicatorScore() {
-            const panel = document.getElementById("editIndicatorScorePanel");
-            const errorEl = document.getElementById("editIndicatorScoreError");
-            if (errorEl) errorEl.classList.add("hidden");
-            if (panel) panel.classList.add("hidden");
-        }
-
-        function saveEditedIndicatorScore() {
-            const input = document.getElementById("inputNilaiIndikatorEdit");
-            const errorEl = document.getElementById("editIndicatorScoreError");
-            if (!input) return;
-
-            const raw = String(input.value || "").trim();
-            const parsed = Number(raw);
-            if (raw === "" || Number.isNaN(parsed) || parsed < 0 || parsed > 100) {
-                if (errorEl) errorEl.classList.remove("hidden");
-                input.focus();
-                return;
-            }
-
-            if (errorEl) errorEl.classList.add("hidden");
-            reviewDetailData.nilaiIndikatorManual = Math.max(0, Math.min(100, Number(parsed.toFixed(2))));
-            renderIndicatorScoreCard();
-            cancelEditIndicatorScore();
-            persistReviewDecisionToStorage(null, null);
-        }
-
-        function resetIndicatorScoreToAuto() {
-            reviewDetailData.nilaiIndikatorManual = null;
-            renderIndicatorScoreCard();
-            cancelEditIndicatorScore();
-            persistReviewDecisionToStorage(null, null);
+            const first = (reviewDetailData.indikatorList || [])[0];
+            return first && first.kodeIndikator ? String(first.kodeIndikator).trim() : "";
         }
 
         function readStoredDecisions() {
@@ -843,15 +626,9 @@
         function getTargetStorageKeys() {
             const targetKode = resolveTargetKode();
             const keys = [];
-            if (reviewDetailData.id) {
-                keys.push(`id:${reviewDetailData.id}`);
-            }
-            if (targetKode) {
-                keys.push(`kode:${targetKode}`);
-            }
-            if (reviewDetailData.id && targetKode) {
-                keys.push(`item:${reviewDetailData.id}::${targetKode}`);
-            }
+            if (reviewDetailData.id) keys.push(`id:${reviewDetailData.id}`);
+            if (targetKode) keys.push(`kode:${targetKode}`);
+            if (reviewDetailData.id && targetKode) keys.push(`item:${reviewDetailData.id}::${targetKode}`);
             if (keys.length === 0) {
                 keys.push(`key:${reviewDetailData.periode || ""}::${reviewDetailData.unit || ""}`);
             }
@@ -865,25 +642,6 @@
                     return store[k];
                 }
             }
-
-            const targetKode = resolveTargetKode().toLowerCase();
-            const targetId = String(reviewDetailData.id || "").trim();
-
-            for (const entry of Object.values(store)) {
-                if (!entry || typeof entry !== "object") continue;
-                const entryId = String(entry.id || "").trim();
-                const entryKode = String(entry.kode || entry.kodeIndikator || "").trim().toLowerCase();
-
-                if (targetId && entryId && targetId === entryId) {
-                    return entry;
-                }
-                if (targetKode && entryKode && targetKode === entryKode) {
-                    if (!targetId || !entryId || targetId === entryId) {
-                        return entry;
-                    }
-                }
-            }
-
             return null;
         }
 
@@ -896,14 +654,12 @@
 
                 const targetId = String(reviewDetailData.id || "").trim();
                 const targetKode = resolveTargetKode().trim().toLowerCase();
-                const scoreInfo = computeUnitAndIndicatorScore();
 
                 let matchedIndex = -1;
                 parsed.forEach((rec, idx) => {
                     if (matchedIndex !== -1 || !rec || typeof rec !== "object") return;
                     const recId = String(rec.id || "").trim();
                     const recKode = String(rec.kodeKompetensi || rec.kodeIndikator || "").trim().toLowerCase();
-
                     if (targetId && (recId === targetId || `REV-${recId}` === targetId || `LS-${recId}` === targetId)) {
                         matchedIndex = idx;
                     } else if (targetKode && recKode === targetKode) {
@@ -913,14 +669,9 @@
 
                 if (matchedIndex !== -1) {
                     const currentRec = parsed[matchedIndex];
-                    const updatedScoreFields = {
-                        nilaiIndikator: scoreInfo.effectiveScore,
-                        rataRataNilai: scoreInfo.effectiveScore
-                    };
                     if (decisionType === "reject") {
                         parsed[matchedIndex] = {
                             ...currentRec,
-                            ...updatedScoreFields,
                             status: "Reject",
                             reviewStatus: "Reject",
                             reviewCatatan: note || ""
@@ -928,14 +679,8 @@
                     } else if (decisionType === "approve") {
                         parsed[matchedIndex] = {
                             ...currentRec,
-                            ...updatedScoreFields,
                             reviewStatus: reviewDetailData.status,
                             reviewCatatan: note || ""
-                        };
-                    } else {
-                        parsed[matchedIndex] = {
-                            ...currentRec,
-                            ...updatedScoreFields
                         };
                     }
                     window.localStorage.setItem(STORAGE_KEY_COMPLIANCE_RECORDS, JSON.stringify(parsed));
@@ -948,7 +693,6 @@
             const existingEntry = findSavedDecisionForCurrentItem(store);
             const targetKode = resolveTargetKode();
             reviewDetailData.kode = targetKode;
-            const scoreInfo = computeUnitAndIndicatorScore();
 
             const payload = {
                 id: reviewDetailData.id || "",
@@ -961,14 +705,10 @@
                 status: reviewDetailData.status,
                 lastDecision: decisionType || (existingEntry ? existingEntry.lastDecision : null) || null,
                 note: note !== undefined && note !== null ? note : (existingEntry ? existingEntry.note || "" : ""),
-                nilaiIndikator: scoreInfo.effectiveScore,
                 updatedAt: new Date().toISOString(),
                 snapshot: {
                     kode: targetKode,
-                    selectedIndikatorId: reviewDetailData.selectedIndikatorId,
-                    nilaiIndikatorManual: reviewDetailData.nilaiIndikatorManual,
-                    subIndikator: reviewDetailData.subIndikator,
-                    findings: reviewDetailData.findings
+                    indikatorList: reviewDetailData.indikatorList
                 }
             };
 
@@ -1025,173 +765,15 @@
         function redirectBackToReviewPage() {
             const targetUrl = new URL("review.html", window.location.href);
             const targetKode = resolveTargetKode();
-            const scoreInfo = computeUnitAndIndicatorScore();
             if (reviewDetailData.id) targetUrl.searchParams.set("id", reviewDetailData.id);
             if (targetKode) targetUrl.searchParams.set("kode", targetKode);
             if (reviewDetailData.unit) targetUrl.searchParams.set("unit", reviewDetailData.unit);
             if (reviewDetailData.tahun) targetUrl.searchParams.set("tahun", reviewDetailData.tahun);
             if (reviewDetailData.periodeKode) targetUrl.searchParams.set("periode", reviewDetailData.periodeKode);
             if (reviewDetailData.status) targetUrl.searchParams.set("status", reviewDetailData.status);
-            if (scoreInfo.effectiveScore !== null) targetUrl.searchParams.set("nilaiIndikator", String(scoreInfo.effectiveScore));
             targetUrl.searchParams.set("reviewed", "1");
 
             window.location.href = targetUrl.toString();
-        }
-
-        function escapeHtml(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
-        }
-
-        function formatFileSize(bytes) {
-            const num = Number(bytes || 0);
-            if (!num || Number.isNaN(num)) return "0 KB";
-            if (num >= 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(1)} MB`;
-            return `${Math.max(1, Math.round(num / 1024))} KB`;
-        }
-
-        function formatTodayShort() {
-            return new Date().toLocaleDateString("id-ID", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric"
-            });
-        }
-
-        function formatScoreNumber(val) {
-            const num = Number(val);
-            if (Number.isNaN(num)) return "0";
-            return Number.isInteger(num) ? String(num) : num.toFixed(1);
-        }
-
-        function computeGapMeta(sub) {
-            const hasUnit = sub.nilaiUnit !== null && sub.nilaiUnit !== undefined && sub.nilaiUnit !== "" && !Number.isNaN(Number(sub.nilaiUnit));
-            const hasReview = sub.nilaiReviewer !== null && sub.nilaiReviewer !== undefined && sub.nilaiReviewer !== "" && !Number.isNaN(Number(sub.nilaiReviewer));
-
-            if (!hasUnit || !hasReview) {
-                return {
-                    hasGap: false,
-                    gapValue: null,
-                    gapText: "-",
-                    badgeText: "Menunggu Review",
-                    badgeClass: "text-[11px] font-medium text-slate-500 dark:text-slate-400",
-                    valueClass: "text-slate-500 dark:text-slate-400"
-                };
-            }
-
-            const gap = Number(sub.nilaiUnit) - Number(sub.nilaiReviewer);
-            const formattedAbs = formatScoreNumber(Math.abs(gap));
-            const signedText = gap > 0 ? `+${formatScoreNumber(gap)}` : formatScoreNumber(gap);
-
-            if (gap === 0) {
-                return {
-                    hasGap: true,
-                    gapValue: 0,
-                    gapText: "0",
-                    badgeText: "Sesuai (0)",
-                    badgeClass: "text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400",
-                    valueClass: "text-emerald-600 dark:text-emerald-400"
-                };
-            }
-
-            if (gap > 0) {
-                return {
-                    hasGap: true,
-                    gapValue: gap,
-                    gapText: signedText,
-                    badgeText: `Unit lebih tinggi ${formattedAbs}`,
-                    badgeClass: "text-[11px] font-mono font-semibold text-amber-600 dark:text-amber-300",
-                    valueClass: "text-amber-600 dark:text-amber-300"
-                };
-            }
-
-            return {
-                hasGap: true,
-                gapValue: gap,
-                gapText: signedText,
-                badgeText: `Review lebih tinggi ${formattedAbs}`,
-                badgeClass: "text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-300",
-                valueClass: "text-blue-600 dark:text-blue-300"
-            };
-        }
-
-        function refreshSubIndikatorGapDisplay(subId) {
-            const sub = reviewDetailData.subIndikator.find(s => s.id === subId);
-            if (!sub) return;
-
-            const gapValEl = document.getElementById(`gapValue-${subId}`);
-            const gapBadgeEl = document.getElementById(`gapBadge-${subId}`);
-            const meta = computeGapMeta(sub);
-
-            if (gapValEl) {
-                gapValEl.textContent = meta.gapText;
-                gapValEl.className = `text-sm font-mono font-bold ${meta.valueClass}`;
-            }
-
-            if (gapBadgeEl) {
-                gapBadgeEl.textContent = meta.badgeText;
-                gapBadgeEl.className = meta.badgeClass;
-            }
-        }
-
-        function switchTab(tabName) {
-            const btnCompliance = document.getElementById("tabBtnCompliance");
-            const btnFinding = document.getElementById("tabBtnFinding");
-
-            const contentCompliance = document.getElementById("tabContentCompliance");
-            const contentFinding = document.getElementById("tabContentFinding");
-
-            const activeClasses = ["border-blue-500", "text-blue-600", "dark:text-blue-400"];
-            const inactiveClasses = ["border-transparent", "text-slate-600", "dark:text-slate-400", "hover:text-slate-900", "dark:hover:text-white"];
-
-            const tabs = [
-                { name: "compliance", btn: btnCompliance, content: contentCompliance },
-                { name: "finding", btn: btnFinding, content: contentFinding }
-            ];
-
-            tabs.forEach(t => {
-                if (t.name === tabName) {
-                    t.btn.classList.remove(...inactiveClasses);
-                    t.btn.classList.add(...activeClasses);
-                    t.content.classList.remove("hidden");
-                } else {
-                    t.btn.classList.remove(...activeClasses);
-                    t.btn.classList.add(...inactiveClasses);
-                    t.content.classList.add("hidden");
-                }
-            });
-        }
-
-        function renderIndikatorOptions() {
-            const select = document.getElementById("indikatorSelect");
-            if (!select) return;
-
-            const options = reviewDetailData.indikatorOptions || [];
-            select.innerHTML = options.map(opt => {
-                const isSelected = opt.id === reviewDetailData.selectedIndikatorId ? "selected" : "";
-                return `<option value="${escapeHtml(opt.id)}" ${isSelected} class="bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-white">${escapeHtml(opt.kodeIndikator)} — ${escapeHtml(opt.namaIndikator)}</option>`;
-            }).join("");
-            select.disabled = true;
-
-            renderIndikatorInfo();
-        }
-
-        function renderIndikatorInfo() {
-            const active = getActiveIndikator();
-            const kodeEl = document.getElementById("kodeIndikator");
-            const regulasiEl = document.getElementById("namaRegulasi");
-            const nomorEl = document.getElementById("nomorRegulasi");
-
-            const displayKode = reviewDetailData.kode || (active ? active.kodeIndikator : "-");
-            if (kodeEl) kodeEl.textContent = displayKode || "-";
-            if (regulasiEl) regulasiEl.textContent = active ? active.namaRegulasi : "-";
-            if (nomorEl) nomorEl.textContent = active ? active.nomorRegulasi : "-";
-
-            renderIndicatorScoreCard();
         }
 
         function openDecisionForm(type) {
@@ -1275,468 +857,594 @@
             }
         }
 
-        function updateSubIndikatorReviewerNilai(subId, rawValue) {
-            const item = reviewDetailData.subIndikator.find(s => s.id === subId);
-            if (!item) return;
+        function renderStageScoreMarkup(beforeVal, afterVal, isReduced, accentClass) {
+            const beforeStr = formatScoreNumber(beforeVal);
+            const afterStr = formatScoreNumber(afterVal);
 
-            const trimmed = String(rawValue ?? "").trim();
-            if (trimmed === "") {
-                item.nilaiReviewer = null;
-                refreshSubIndikatorGapDisplay(subId);
-                return;
+            if (!isReduced) {
+                return `
+                    <div class="text-right">
+                        <strong class="text-base font-mono font-bold ${accentClass}">${escapeHtml(beforeStr)}</strong>
+                        <span class="block text-[10px] font-mono text-slate-400 dark:text-slate-500">Sebelum: ${escapeHtml(beforeStr)}</span>
+                    </div>
+                `;
             }
 
-            const parsed = parseFloat(trimmed);
-            if (Number.isNaN(parsed)) {
-                item.nilaiReviewer = null;
-                refreshSubIndikatorGapDisplay(subId);
-                return;
+            return `
+                <div class="text-right">
+                    <div class="flex items-baseline justify-end gap-1.5">
+                        <span class="text-xs font-mono line-through text-slate-400 dark:text-slate-500">${escapeHtml(beforeStr)}</span>
+                        <i class="fa-solid fa-arrow-right text-[9px] text-rose-500 dark:text-rose-400"></i>
+                        <strong class="text-base font-mono font-bold text-rose-600 dark:text-rose-400">${escapeHtml(afterStr)}</strong>
+                    </div>
+                    <span class="block text-[10px] font-mono text-slate-500 dark:text-slate-400">Sebelum: ${escapeHtml(beforeStr)} • Sesudah: ${escapeHtml(afterStr)}</span>
+                </div>
+            `;
+        }
+
+        function refreshAssessmentDisplay(ind) {
+            const calc = computeIndicatorAssessment(ind);
+            const makerWrap = document.getElementById(`listMakerWrap-${ind.id}`);
+            const app1Wrap = document.getElementById(`listApprover1Wrap-${ind.id}`);
+            const dedEl = document.getElementById(`listDeductionBadge-${ind.id}`);
+            const badgeValEl = document.getElementById(`nilaiIndikatorBadgeVal-${ind.id}`);
+
+            if (makerWrap) {
+                makerWrap.innerHTML = renderStageScoreMarkup(
+                    calc.makerBefore,
+                    calc.makerAfter,
+                    calc.isFindingFilled,
+                    "text-slate-900 dark:text-white"
+                );
             }
-
-            const clamped = Math.max(0, Math.min(100, parsed));
-            item.nilaiReviewer = clamped;
-            refreshSubIndikatorGapDisplay(subId);
-        }
-
-        function handleSubIndikatorFileChange(subId, fileInput) {
-            const item = reviewDetailData.subIndikator.find(s => s.id === subId);
-            const file = fileInput && fileInput.files && fileInput.files[0];
-            if (!item || !file) return;
-
-            item.dokumen = {
-                nama: file.name,
-                ukuran: formatFileSize(file.size),
-                tanggalUpload: formatTodayShort()
-            };
-
-            renderSubIndikatorCards();
-        }
-
-        function removeSubIndikatorDoc(subId) {
-            const item = reviewDetailData.subIndikator.find(s => s.id === subId);
-            if (!item) return;
-            item.dokumen = null;
-            renderSubIndikatorCards();
-        }
-
-        function openAddFindingForm() {
-            const panel = document.getElementById("addFindingPanel");
-            const errorEl = document.getElementById("newFindingErrorText");
-            const judulInput = document.getElementById("newFindingJudul");
-            if (panel) panel.classList.remove("hidden");
-            if (errorEl) errorEl.classList.add("hidden");
-            if (judulInput) judulInput.focus();
-        }
-
-        function closeAddFindingForm() {
-            const panel = document.getElementById("addFindingPanel");
-            const judulInput = document.getElementById("newFindingJudul");
-            const severitySelect = document.getElementById("newFindingSeverity");
-            const nilaiSelect = document.getElementById("newFindingNilai");
-            const catatanInput = document.getElementById("newFindingCatatan");
-            const fileInput = document.getElementById("newFindingFile");
-            const fileLabel = document.getElementById("newFindingSelectedFileLabel");
-            const errorEl = document.getElementById("newFindingErrorText");
-
-            pendingNewFindingDoc = null;
-            if (judulInput) judulInput.value = "";
-            if (severitySelect) severitySelect.value = "High";
-            if (nilaiSelect) nilaiSelect.value = "";
-            if (catatanInput) catatanInput.value = "";
-            if (fileInput) fileInput.value = "";
-            if (fileLabel) {
-                fileLabel.textContent = "";
-                fileLabel.classList.add("hidden");
+            if (app1Wrap) {
+                app1Wrap.innerHTML = renderStageScoreMarkup(
+                    calc.approver1Before,
+                    calc.approver1After,
+                    calc.isFindingFilled,
+                    "text-blue-700 dark:text-blue-300"
+                );
             }
-            if (errorEl) errorEl.classList.add("hidden");
-            if (panel) panel.classList.add("hidden");
-        }
-
-        function handleNewFindingFileSelect(fileInput) {
-            const file = fileInput && fileInput.files && fileInput.files[0];
-            const label = document.getElementById("newFindingSelectedFileLabel");
-            if (!file) {
-                pendingNewFindingDoc = null;
-                if (label) {
-                    label.textContent = "";
-                    label.classList.add("hidden");
+            if (dedEl) {
+                if (calc.isFindingFilled) {
+                    dedEl.textContent = `-${formatScoreNumber(calc.penguranganNilai)} dari nilai finding`;
+                    dedEl.className = "text-[11px] font-mono font-semibold text-rose-600 dark:text-rose-400";
+                } else {
+                    dedEl.textContent = "Belum berkurang";
+                    dedEl.className = "text-[11px] font-mono text-slate-500 dark:text-slate-400";
                 }
-                return;
             }
-
-            pendingNewFindingDoc = {
-                nama: file.name,
-                ukuran: formatFileSize(file.size),
-                tanggalUpload: formatTodayShort()
-            };
-
-            if (label) {
-                label.textContent = `File dipilih: ${file.name} (${pendingNewFindingDoc.ukuran})`;
-                label.classList.remove("hidden");
+            if (badgeValEl) {
+                const shown = calc.isFindingFilled ? calc.approver1After : calc.approver1Before;
+                badgeValEl.textContent = formatScoreNumber(shown !== null ? shown : calc.makerBefore);
             }
         }
 
-        function saveNewFinding() {
-            const judulInput = document.getElementById("newFindingJudul");
-            const severitySelect = document.getElementById("newFindingSeverity");
-            const nilaiSelect = document.getElementById("newFindingNilai");
-            const catatanInput = document.getElementById("newFindingCatatan");
-            const errorEl = document.getElementById("newFindingErrorText");
+        /**
+         * Mengubah nilai indikator pada rentang 0 - 100.
+         */
+        function handleIndikatorScoreInput(indikatorId, rawVal) {
+            const ind = (reviewDetailData.indikatorList || []).find(i => i.id === indikatorId);
+            const inputEl = document.getElementById(`nilaiIndikator-${indikatorId}`);
+            const errEl = document.getElementById(`nilaiIndikatorError-${indikatorId}`);
+            if (!ind) return;
 
-            const judul = (judulInput && judulInput.value || "").trim();
-            if (!judul) {
-                if (errorEl) errorEl.classList.remove("hidden");
-                if (judulInput) judulInput.focus();
-                return;
-            }
-
-            if (errorEl) errorEl.classList.add("hidden");
-
-            const kodeNum = String(findingCounter++).padStart(2, "0");
-            const selectedNilai = (nilaiSelect && nilaiSelect.value) ? nilaiSelect.value : null;
-            const catatan = (catatanInput && catatanInput.value || "").trim() || "Belum ada catatan atau rencana tindak lanjut.";
-
-            reviewDetailData.findings.push({
-                id: `FND-${kodeNum}`,
-                judul,
-                severity: (severitySelect && severitySelect.value) || "High",
-                catatanTindakLanjut: catatan,
-                nilaiFinding: selectedNilai,
-                skorFinding: selectedNilai ? (findingNilaiScoreMap[selectedNilai] ?? null) : null,
-                dokumen: pendingNewFindingDoc ? { ...pendingNewFindingDoc } : null
-            });
-
-            closeAddFindingForm();
-            renderFindingCards();
-        }
-
-        function deleteFinding(findingId) {
-            reviewDetailData.findings = (reviewDetailData.findings || []).filter(f => f.id !== findingId);
-            renderFindingCards();
-        }
-
-        function handleFindingFileChange(findingId, fileInput) {
-            const finding = reviewDetailData.findings.find(f => f.id === findingId);
-            const file = fileInput && fileInput.files && fileInput.files[0];
-            if (!finding || !file) return;
-
-            finding.dokumen = {
-                nama: file.name,
-                ukuran: formatFileSize(file.size),
-                tanggalUpload: formatTodayShort()
-            };
-
-            renderFindingCards();
-        }
-
-        function removeFindingDoc(findingId) {
-            const finding = reviewDetailData.findings.find(f => f.id === findingId);
-            if (!finding) return;
-            finding.dokumen = null;
-            renderFindingCards();
-        }
-
-        function updateFindingNilai(findingId, selectedValue) {
-            const finding = reviewDetailData.findings.find(f => f.id === findingId);
-            if (!finding) return;
-
-            const trimmed = String(selectedValue ?? "").trim();
+            const trimmed = String(rawVal ?? "").trim();
             if (trimmed === "") {
-                finding.nilaiFinding = null;
-                finding.skorFinding = null;
+                ind.nilaiIndikator = null;
+                if (inputEl) inputEl.classList.remove("border-rose-500");
+                if (errEl) errEl.classList.add("hidden");
+                refreshAssessmentDisplay(ind);
+                persistReviewDecisionToStorage(null, null);
                 return;
             }
 
-            finding.nilaiFinding = trimmed;
-            finding.skorFinding = findingNilaiScoreMap[trimmed] ?? null;
+            const num = Number(trimmed);
+            if (Number.isNaN(num) || num < 0 || num > 100) {
+                if (inputEl) inputEl.classList.add("border-rose-500");
+                if (errEl) errEl.classList.remove("hidden");
+                return;
+            }
+
+            const clamped = clampIndicatorScore(num);
+            if (inputEl && num !== clamped) {
+                inputEl.value = String(clamped);
+            }
+            if (inputEl) inputEl.classList.remove("border-rose-500");
+            if (errEl) errEl.classList.add("hidden");
+
+            ind.nilaiIndikator = clamped;
+            ind.makerScore = clamped;
+            if (ind.approver1Score === null || ind.approver1Score === undefined) {
+                ind.approver1Score = clamped;
+            }
+            refreshAssessmentDisplay(ind);
+            persistReviewDecisionToStorage(null, null);
         }
 
-        function getSeverityBadgeClass(severity) {
-            const s = (severity || "").toLowerCase();
-            if (s === "high" || s === "critical") {
-                return "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30";
-            }
-            if (s === "medium") {
-                return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30";
-            }
-            return "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30";
-        }
+        /**
+         * Membuka popup daftar sub indikator beserta dokumennya untuk indikator tertentu.
+         */
+        function openSubIndikatorModal(indikatorId) {
+            const ind = (reviewDetailData.indikatorList || []).find(i => i.id === indikatorId);
+            const modal = document.getElementById("subIndikatorModal");
+            const kodeEl = document.getElementById("modalIndikatorKode");
+            const namaEl = document.getElementById("modalIndikatorNama");
+            const bodyEl = document.getElementById("modalSubIndikatorBody");
+            if (!ind || !modal || !bodyEl) return;
 
-        function renderSubIndikatorCards() {
-            const container = document.getElementById("subIndikatorList");
-            const countEl = document.getElementById("subIndikatorCount");
-            if (!container) return;
+            if (kodeEl) kodeEl.textContent = ind.kodeIndikator || "-";
+            if (namaEl) namaEl.textContent = ind.namaIndikator || "-";
 
-            const list = reviewDetailData.subIndikator || [];
-            if (countEl) {
-                countEl.textContent = `${list.length} Sub Indikator`;
-            }
-
-            container.innerHTML = list.map(sub => {
-                const doc = sub.dokumen;
-                const docHTML = doc ? `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
-                        <div class="flex items-center space-x-3 min-w-0">
-                            <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-                                <i class="fa-solid fa-file-lines text-xs"></i>
+            const subs = Array.isArray(ind.subIndikator) ? ind.subIndikator : [];
+            if (subs.length === 0) {
+                bodyEl.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 p-6 text-center text-xs text-slate-500">
+                        Belum ada sub indikator pada indikator ini.
+                    </div>
+                `;
+            } else {
+                bodyEl.innerHTML = subs.map(sub => {
+                    const doc = sub && sub.dokumen ? sub.dokumen : null;
+                    const docHTML = doc ? `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
+                            <div class="flex items-center space-x-3 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                                    <i class="fa-solid fa-file-lines text-xs"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(doc.nama)}</p>
+                                    <p class="text-[11px] text-slate-500">${escapeHtml(doc.ukuran || "")}${doc.ukuran && doc.tanggalUpload ? " • " : ""}${doc.tanggalUpload ? "Diupload " + escapeHtml(doc.tanggalUpload) : ""}</p>
+                                </div>
                             </div>
-                            <div class="min-w-0">
-                                <p class="text-xs font-medium text-slate-900 dark:text-white truncate">${escapeHtml(doc.nama)}</p>
-                                <p class="text-[11px] text-slate-500">${escapeHtml(doc.ukuran)} • Diupload ${escapeHtml(doc.tanggalUpload)}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                            <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
                                 <i class="fa-solid fa-circle-check mr-1"></i>Terupload
                             </span>
-                            <label class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 cursor-pointer transition">
-                                Ganti File
-                                <input
-                                    type="file"
-                                    class="hidden"
-                                    onchange="handleSubIndikatorFileChange('${escapeHtml(sub.id)}', this)"
-                                />
-                            </label>
-                            <button
-                                type="button"
-                                onclick="removeSubIndikatorDoc('${escapeHtml(sub.id)}')"
-                                class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition cursor-pointer"
-                            >
-                                Hapus
-                            </button>
                         </div>
-                    </div>
-                ` : `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-dashed border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
-                        <p class="text-xs text-slate-500 italic">Belum ada dokumen terupload.</p>
-                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer transition shrink-0">
-                            <i class="fa-solid fa-upload text-[10px]"></i> Upload Dokumen
-                            <input
-                                type="file"
-                                class="hidden"
-                                onchange="handleSubIndikatorFileChange('${escapeHtml(sub.id)}', this)"
-                            />
-                        </label>
-                    </div>
-                `;
-
-                const hasUnit = sub.nilaiUnit !== null && sub.nilaiUnit !== undefined && sub.nilaiUnit !== "" && !Number.isNaN(Number(sub.nilaiUnit));
-                const unitDisplayText = hasUnit ? `${formatScoreNumber(sub.nilaiUnit)} / 100` : "- / 100";
-
-                const hasReview = sub.nilaiReviewer !== null && sub.nilaiReviewer !== undefined && sub.nilaiReviewer !== "" && !Number.isNaN(Number(sub.nilaiReviewer));
-                const reviewInputVal = hasReview ? Number(sub.nilaiReviewer) : "";
-
-                const gapMeta = computeGapMeta(sub);
-
-                return `
-                    <div class="bg-slate-50 dark:bg-[#131a29]/75 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-                                    ${escapeHtml(sub.kode)}
-                                </span>
-                                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(sub.nama)}</h4>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                                    <i class="fa-solid fa-lock text-[9px]"></i> Terkunci
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(sub.deskripsi)}</p>
+                    ` : `
+                        <div class="bg-slate-50 dark:bg-[#131a29] border border-dashed border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
+                            <p class="text-xs text-slate-500 italic">Belum ada dokumen terupload.</p>
                         </div>
+                    `;
 
-                        <!-- Baris Nilai Unit, Penilaian Reviewer, dan Perhitungan Gap (Unit - Review) -->
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <!-- Nilai yang Diberikan oleh Unit -->
-                            <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                                <div class="space-y-0.5">
-                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Nilai Unit
+                    return `
+                        <div class="rounded-xl bg-white dark:bg-[#101624] border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+                                        ${escapeHtml(sub.kode || sub.id)}
                                     </span>
-                                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Diinput oleh unit</span>
+                                    <h4 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(sub.nama)}</h4>
                                 </div>
-                                <span class="text-sm font-mono font-bold text-slate-900 dark:text-white">
-                                    ${escapeHtml(unitDisplayText)}
+                                <span class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">
+                                    Nilai Unit: ${escapeHtml(formatScoreNumber(sub.nilaiUnit))}
                                 </span>
                             </div>
-
-                            <!-- Penilaian dari Reviewer -->
-                            <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                                <div class="space-y-0.5">
-                                    <label for="nilai-${escapeHtml(sub.id)}" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Penilaian Reviewer
-                                    </label>
-                                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Skor 0 – 100</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <input
-                                        type="number"
-                                        id="nilai-${escapeHtml(sub.id)}"
-                                        min="0"
-                                        max="100"
-                                        placeholder="-"
-                                        value="${reviewInputVal}"
-                                        oninput="updateSubIndikatorReviewerNilai('${escapeHtml(sub.id)}', this.value)"
-                                        class="w-16 rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs font-mono font-semibold text-slate-900 dark:text-white text-right placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                    />
-                                    <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">/ 100</span>
-                                </div>
-                            </div>
-
-                            <!-- Perhitungan Gap (Nilai Unit - Penilaian Review) -->
-                            <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                                <div class="space-y-0.5">
-                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Gap (Unit &minus; Review)
-                                    </span>
-                                    <span id="gapBadge-${escapeHtml(sub.id)}" class="${gapMeta.badgeClass}">
-                                        ${escapeHtml(gapMeta.badgeText)}
-                                    </span>
-                                </div>
-                                <span id="gapValue-${escapeHtml(sub.id)}" class="text-sm font-mono font-bold ${gapMeta.valueClass}">
-                                    ${escapeHtml(gapMeta.gapText)}
-                                </span>
+                            ${sub.deskripsi ? `<p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(sub.deskripsi)}</p>` : ""}
+                            <div class="space-y-1.5">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dokumen Sub Indikator</span>
+                                ${docHTML}
                             </div>
                         </div>
+                    `;
+                }).join("");
+            }
 
-                        <div class="space-y-1.5">
-                            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dokumen Terupload</span>
-                            ${docHTML}
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            renderIndicatorScoreCard();
+            modal.classList.remove("hidden");
         }
 
-        function renderFindingCards() {
-            const container = document.getElementById("findingList");
-            const badgeEl = document.getElementById("findingCountBadge");
-            if (!container) return;
+        function closeSubIndikatorModal() {
+            const modal = document.getElementById("subIndikatorModal");
+            if (modal) modal.classList.add("hidden");
+        }
 
-            const findings = reviewDetailData.findings || [];
-            if (badgeEl) {
-                badgeEl.textContent = findings.length;
+        function handleModalBackdropClick(event) {
+            if (event.target && event.target.id === "subIndikatorModal") {
+                closeSubIndikatorModal();
+            }
+        }
+
+        function ensureIndikatorFinding(ind) {
+            if (!ind.finding || typeof ind.finding !== "object") {
+                ind.finding = {
+                    judulFinding: "",
+                    nilaiFinding: "",
+                    kategori: "",
+                    evidence: null,
+                    catatan: ""
+                };
+            }
+            return ind.finding;
+        }
+
+        function toggleIndikatorFindingCheckbox(indikatorId, checked) {
+            const ind = (reviewDetailData.indikatorList || []).find(i => i.id === indikatorId);
+            if (!ind) return;
+
+            ind.hasFinding = Boolean(checked);
+            const fnd = ensureIndikatorFinding(ind);
+            fnd.kategori = getKategoriFromNilaiFinding(fnd.nilaiFinding);
+
+            const kategoriInputEl = document.getElementById(`kategoriFinding-${indikatorId}`);
+            if (kategoriInputEl) {
+                kategoriInputEl.value = fnd.kategori;
             }
 
-            if (findings.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-slate-50 dark:bg-[#131a29]/60 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-6 text-center space-y-2">
-                        <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Belum ada finding pada review ini.</p>
-                        <p class="text-[11px] text-slate-500">Klik tombol <strong class="text-slate-700 dark:text-slate-300">Tambah Finding</strong> untuk menambahkan temuan, mengisi nilai finding, dan mengunggah bukti finding.</p>
-                    </div>
-                `;
-                return;
+            const formEl = document.getElementById(`findingFields-${indikatorId}`);
+            if (formEl) {
+                formEl.classList.toggle("hidden", !ind.hasFinding);
             }
 
-            container.innerHTML = findings.map(fnd => {
-                const sevClass = getSeverityBadgeClass(fnd.severity);
-                const doc = fnd.dokumen;
+            refreshAssessmentDisplay(ind);
+            persistReviewDecisionToStorage(null, null);
+        }
 
-                const docSectionHTML = doc ? `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
+        function updateIndikatorFindingField(indikatorId, field, value) {
+            const ind = (reviewDetailData.indikatorList || []).find(i => i.id === indikatorId);
+            if (!ind) return;
+
+            const fnd = ensureIndikatorFinding(ind);
+            if (field === "nilaiFinding") {
+                const trimmed = String(value ?? "").trim();
+                const errEl = document.getElementById(`nilaiFindingError-${indikatorId}`);
+                if (trimmed !== "") {
+                    const num = Number(trimmed);
+                    if (!Number.isNaN(num) && (num < 0 || num > 100)) {
+                        if (errEl) errEl.classList.remove("hidden");
+                    } else if (errEl) {
+                        errEl.classList.add("hidden");
+                    }
+                } else if (errEl) {
+                    errEl.classList.add("hidden");
+                }
+                fnd.nilaiFinding = value;
+                fnd.kategori = getKategoriFromNilaiFinding(value);
+
+                const kategoriInputEl = document.getElementById(`kategoriFinding-${indikatorId}`);
+                if (kategoriInputEl) {
+                    kategoriInputEl.value = fnd.kategori;
+                }
+            } else {
+                fnd[field] = value;
+            }
+
+            refreshAssessmentDisplay(ind);
+            persistReviewDecisionToStorage(null, null);
+        }
+
+        function renderFindingEvidencePreview(indikatorId, ev) {
+            if (ev && ev.nama) {
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
                         <div class="flex items-center space-x-3 min-w-0">
                             <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                                 <i class="fa-solid fa-file-shield text-xs"></i>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-xs font-medium text-slate-900 dark:text-white truncate">${escapeHtml(doc.nama)}</p>
-                                <p class="text-[11px] text-slate-500">${escapeHtml(doc.ukuran)} • Diupload ${escapeHtml(doc.tanggalUpload)}</p>
+                                <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(ev.nama)}</p>
+                                <p class="text-[11px] text-slate-500">${escapeHtml(ev.ukuran || "")}${ev.ukuran && ev.tanggalUpload ? " • " : ""}${ev.tanggalUpload ? "Diupload " + escapeHtml(ev.tanggalUpload) : ""}</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                                <i class="fa-solid fa-circle-check mr-1"></i>Terupload
-                            </span>
                             <label class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 cursor-pointer transition">
-                                Ganti Bukti
+                                Ganti Evidence
                                 <input
                                     type="file"
                                     class="hidden"
-                                    onchange="handleFindingFileChange('${escapeHtml(fnd.id)}', this)"
+                                    onchange="handleIndikatorFindingEvidenceChange('${escapeHtml(indikatorId)}', this)"
                                 />
                             </label>
                             <button
                                 type="button"
-                                onclick="removeFindingDoc('${escapeHtml(fnd.id)}')"
+                                onclick="removeIndikatorFindingEvidence('${escapeHtml(indikatorId)}')"
                                 class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition cursor-pointer"
                             >
                                 Hapus
                             </button>
                         </div>
                     </div>
-                ` : `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0b0f19] border border-dashed border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
-                        <p class="text-xs text-slate-500 italic">Belum ada dokumen bukti finding yang diupload.</p>
-                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer transition shrink-0">
-                            <i class="fa-solid fa-upload text-[10px]"></i> Unggah Bukti Finding
-                            <input
-                                type="file"
-                                class="hidden"
-                                onchange="handleFindingFileChange('${escapeHtml(fnd.id)}', this)"
-                            />
-                        </label>
+                `;
+            }
+
+            return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-[#131a29] border border-dashed border-slate-300 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
+                    <p class="text-xs text-slate-500 italic">Belum ada file evidence terupload.</p>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer transition shrink-0">
+                        <i class="fa-solid fa-upload text-[10px]"></i> Upload Evidence
+                        <input
+                            type="file"
+                            class="hidden"
+                            onchange="handleIndikatorFindingEvidenceChange('${escapeHtml(indikatorId)}', this)"
+                        />
+                    </label>
+                </div>
+            `;
+        }
+
+        function refreshFindingEvidenceContainer(indikatorId, ev) {
+            const wrap = document.getElementById(`findingEvidenceContainer-${indikatorId}`);
+            if (wrap) {
+                wrap.innerHTML = renderFindingEvidencePreview(indikatorId, ev);
+            }
+        }
+
+        function handleIndikatorFindingEvidenceChange(indikatorId, fileInput) {
+            const ind = (reviewDetailData.indikatorList || []).find(i => i.id === indikatorId);
+            const file = fileInput && fileInput.files && fileInput.files[0];
+            if (!ind || !file) return;
+
+            const fnd = ensureIndikatorFinding(ind);
+            fnd.evidence = {
+                nama: file.name,
+                ukuran: formatFileSize(file.size),
+                tanggalUpload: formatTodayShort()
+            };
+
+            refreshFindingEvidenceContainer(indikatorId, fnd.evidence);
+            persistReviewDecisionToStorage(null, null);
+        }
+
+        function removeIndikatorFindingEvidence(indikatorId) {
+            const ind = (reviewDetailData.indikatorList || []).find(i => i.id === indikatorId);
+            if (!ind) return;
+
+            const fnd = ensureIndikatorFinding(ind);
+            fnd.evidence = null;
+
+            refreshFindingEvidenceContainer(indikatorId, null);
+            persistReviewDecisionToStorage(null, null);
+        }
+
+        function renderIndikatorCards() {
+            const container = document.getElementById("indikatorCardsList");
+            const countLabel = document.getElementById("indikatorCountLabel");
+            if (!container) return;
+
+            const list = reviewDetailData.indikatorList || [];
+            if (countLabel) {
+                countLabel.textContent = `${list.length} Indikator`;
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 p-6 text-center text-xs text-slate-500">
+                        Belum ada data indikator kepatuhan.
                     </div>
                 `;
+                return;
+            }
 
-                const selectedNilai = fnd.nilaiFinding || "";
-                const options = ["Very High", "High", "Medium", "Low", "Very Low"];
-                const optionsHTML = options.map(opt => {
-                    const isSelected = selectedNilai === opt ? "selected" : "";
-                    return `<option value="${opt}" ${isSelected} class="bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-white">${opt}</option>`;
-                }).join("");
+            container.innerHTML = list.map(ind => {
+                const subCount = Array.isArray(ind.subIndikator) ? ind.subIndikator.length : 0;
+                const isChecked = Boolean(ind.hasFinding);
+                const fnd = ensureIndikatorFinding(ind);
+                const kategoriVal = getKategoriFromNilaiFinding(fnd.nilaiFinding);
+                fnd.kategori = kategoriVal;
+                const calc = computeIndicatorAssessment(ind);
+                const scoreVal = ind.nilaiIndikator !== null && ind.nilaiIndikator !== undefined && ind.nilaiIndikator !== ""
+                    ? String(ind.nilaiIndikator)
+                    : "";
 
                 return `
-                    <div class="bg-slate-50 dark:bg-[#131a29]/80 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-                        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                            <div class="space-y-1.5">
+                    <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
+                        <!-- Header Indikator, Nilai Indikator (0-100) & Tombol Sub Indikator -->
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+                            <div class="space-y-1 min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
-                                        ${escapeHtml(fnd.id)}
+                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                                        ${escapeHtml(ind.kodeIndikator)}
                                     </span>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${sevClass}">
-                                        ${escapeHtml(fnd.severity)}
+                                    <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                                        Nilai: <strong id="nilaiIndikatorBadgeVal-${escapeHtml(ind.id)}" class="text-blue-600 dark:text-blue-400">${escapeHtml(formatScoreNumber(calc.isFindingFilled ? calc.approver1After : calc.approver1Before))}</strong> / 100
                                     </span>
                                 </div>
-                                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(fnd.judul)}</h4>
+                                <h4 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(ind.namaIndikator)}</h4>
                             </div>
 
-                            <!-- Pengisian Nilai Finding (Dropdown) & Hapus Finding -->
-                            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                                <div class="flex items-center gap-2.5 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2">
-                                    <label for="findingNilai-${escapeHtml(fnd.id)}" class="text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                                        Nilai Finding:
-                                    </label>
-                                    <select
-                                        id="findingNilai-${escapeHtml(fnd.id)}"
-                                        onchange="updateFindingNilai('${escapeHtml(fnd.id)}', this.value)"
-                                        class="rounded-md bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 cursor-pointer"
-                                    >
-                                        <option value="" ${selectedNilai === "" ? "selected" : ""} class="bg-white dark:bg-[#0b0f19] text-slate-500 dark:text-slate-400">Pilih Nilai</option>
-                                        ${optionsHTML}
-                                    </select>
+                            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                                <!-- Input Perubahan Nilai Indikator (0 - 100) -->
+                                <div class="flex flex-col items-start sm:items-end gap-1">
+                                    <div class="flex items-center gap-2 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5">
+                                        <label for="nilaiIndikator-${escapeHtml(ind.id)}" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                            Nilai Indikator (0–100):
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="nilaiIndikator-${escapeHtml(ind.id)}"
+                                            min="0"
+                                            max="100"
+                                            step="any"
+                                            placeholder="0-100"
+                                            value="${escapeHtml(scoreVal)}"
+                                            oninput="handleIndikatorScoreInput('${escapeHtml(ind.id)}', this.value)"
+                                            class="w-20 rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white text-right placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                        />
+                                    </div>
+                                    <span id="nilaiIndikatorError-${escapeHtml(ind.id)}" class="hidden text-[10px] font-medium text-rose-600 dark:text-rose-400">
+                                        Nilai harus berada di rentang 0 sampai 100.
+                                    </span>
                                 </div>
 
                                 <button
                                     type="button"
-                                    onclick="deleteFinding('${escapeHtml(fnd.id)}')"
-                                    title="Hapus Finding"
-                                    class="px-3 py-2 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition cursor-pointer"
+                                    onclick="openSubIndikatorModal('${escapeHtml(ind.id)}')"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer shrink-0"
                                 >
-                                    <i class="fa-solid fa-trash-can"></i>
+                                    <i class="fa-solid fa-layer-group text-xs"></i>
+                                    <span>Sub Indikator</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/15">${subCount}</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Catatan / Rencana Tindak Lanjut -->
-                        <div class="bg-white dark:bg-[#0b0f19]/80 border border-slate-200 dark:border-slate-800/80 rounded-lg p-3.5 space-y-1">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Catatan / Rencana Tindak Lanjut</span>
-                            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(fnd.catatanTindakLanjut)}</p>
+                        <!-- 3 Card Informasi: Kode Indikator, Regulasi, Nomor Regulasi -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
+                                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <span>#</span>
+                                    <span>KODE INDIKATOR</span>
+                                </div>
+                                <strong class="text-sm font-mono font-bold text-blue-600 dark:text-blue-400 block">${escapeHtml(ind.kodeIndikator || "-")}</strong>
+                            </div>
+
+                            <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
+                                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <i class="fa-solid fa-scale-balanced text-indigo-500 dark:text-indigo-400 text-xs"></i>
+                                    <span>REGULASI</span>
+                                </div>
+                                <strong class="text-sm font-semibold text-slate-900 dark:text-white block leading-snug">${escapeHtml(ind.namaRegulasi || "-")}</strong>
+                            </div>
+
+                            <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-2">
+                                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <i class="fa-solid fa-file-lines text-emerald-500 dark:text-emerald-400 text-xs"></i>
+                                    <span>NOMOR REGULASI</span>
+                                </div>
+                                <strong class="text-sm font-mono font-semibold text-emerald-600 dark:text-emerald-400 block">${escapeHtml(ind.nomorRegulasi || "-")}</strong>
+                            </div>
                         </div>
 
-                        <!-- Bukti Dokumen Finding -->
-                        <div class="space-y-1.5">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Bukti Dokumen Finding</span>
-                            ${docSectionHTML}
+                        <!-- List Penilaian (Maker, Approver 1, Compliance) -->
+                        <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <i class="fa-solid fa-ranking-star text-blue-600 dark:text-blue-400 mr-1.5"></i>List Penilaian
+                                </span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    Tahap aktif: <strong class="text-slate-800 dark:text-slate-200">Approver 1</strong>
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <!-- Maker -->
+                                <div class="rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 p-3.5 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Maker</span>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Nilai awal</span>
+                                    </div>
+                                    <div id="listMakerWrap-${escapeHtml(ind.id)}">
+                                        ${renderStageScoreMarkup(calc.makerBefore, calc.makerAfter, calc.isFindingFilled, "text-slate-900 dark:text-white")}
+                                    </div>
+                                </div>
+
+                                <!-- Approver 1 -->
+                                <div class="rounded-xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/30 p-3.5 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Approver 1</span>
+                                        <span
+                                            id="listDeductionBadge-${escapeHtml(ind.id)}"
+                                            class="${calc.isFindingFilled ? "text-[11px] font-mono font-semibold text-rose-600 dark:text-rose-400" : "text-[11px] font-mono text-slate-500 dark:text-slate-400"}"
+                                        >${calc.isFindingFilled ? `-${escapeHtml(formatScoreNumber(calc.penguranganNilai))} dari nilai finding` : "Belum berkurang"}</span>
+                                    </div>
+                                    <div id="listApprover1Wrap-${escapeHtml(ind.id)}">
+                                        ${renderStageScoreMarkup(calc.approver1Before, calc.approver1After, calc.isFindingFilled, "text-blue-700 dark:text-blue-300")}
+                                    </div>
+                                </div>
+
+                                <!-- Compliance (Belum aktif) -->
+                                <div class="rounded-xl bg-slate-50/70 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-800 p-3.5 flex items-center justify-between opacity-75">
+                                    <div>
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Compliance</span>
+                                        <span class="text-[11px] text-slate-400 dark:text-slate-500">Belum tahap Compliance</span>
+                                    </div>
+                                    <span class="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox Apakah Ada Temuan Finding -->
+                        <div class="rounded-xl bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 p-4 space-y-4">
+                            <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+                                <input
+                                    type="checkbox"
+                                    ${isChecked ? "checked" : ""}
+                                    onchange="toggleIndikatorFindingCheckbox('${escapeHtml(ind.id)}', this.checked)"
+                                    class="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                />
+                                <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                                    Apakah ada temuan finding?
+                                </span>
+                            </label>
+
+                            <!-- Field Temuan Finding Muncul Jika Checkbox Dicentang -->
+                            <div id="findingFields-${escapeHtml(ind.id)}" class="${isChecked ? "" : "hidden"} pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <!-- 1. Judul Finding -->
+                                    <div class="space-y-1.5">
+                                        <label for="judulFinding-${escapeHtml(ind.id)}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                            Judul Finding
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="judulFinding-${escapeHtml(ind.id)}"
+                                            placeholder="Masukkan judul finding..."
+                                            value="${escapeHtml(fnd.judulFinding)}"
+                                            oninput="updateIndikatorFindingField('${escapeHtml(ind.id)}', 'judulFinding', this.value)"
+                                            class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                        />
+                                    </div>
+
+                                    <!-- 2. Nilai Finding (0 - 100) -->
+                                    <div class="space-y-1.5">
+                                        <label for="nilaiFinding-${escapeHtml(ind.id)}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                            Nilai Finding (0–100)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="nilaiFinding-${escapeHtml(ind.id)}"
+                                            min="0"
+                                            max="100"
+                                            step="any"
+                                            placeholder="0–100"
+                                            value="${escapeHtml(fnd.nilaiFinding)}"
+                                            oninput="updateIndikatorFindingField('${escapeHtml(ind.id)}', 'nilaiFinding', this.value)"
+                                            class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                        />
+                                        <span id="nilaiFindingError-${escapeHtml(ind.id)}" class="hidden text-[10px] font-medium text-rose-600 dark:text-rose-400">
+                                            Nilai finding idealnya 0 sampai 100.
+                                        </span>
+                                    </div>
+
+                                    <!-- 3. Kategori (Otomatis Read-Only berdasarkan Nilai Finding) -->
+                                    <div class="space-y-1.5">
+                                        <label for="kategoriFinding-${escapeHtml(ind.id)}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                            Kategori
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="kategoriFinding-${escapeHtml(ind.id)}"
+                                            readonly
+                                            placeholder="Otomatis dari nilai finding"
+                                            value="${escapeHtml(kategoriVal)}"
+                                            class="w-full rounded-lg bg-slate-100 dark:bg-[#0d121d] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 cursor-not-allowed focus:outline-none"
+                                        />
+                                    </div>
+                                </div>
+
+                                <!-- 4. Evidence -->
+                                <div class="space-y-1.5">
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                        Evidence
+                                    </span>
+                                    <div id="findingEvidenceContainer-${escapeHtml(ind.id)}">
+                                        ${renderFindingEvidencePreview(ind.id, fnd.evidence)}
+                                    </div>
+                                </div>
+
+                                <!-- 5. Catatan -->
+                                <div class="space-y-1.5">
+                                    <label for="catatanFinding-${escapeHtml(ind.id)}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                        Catatan
+                                    </label>
+                                    <textarea
+                                        id="catatanFinding-${escapeHtml(ind.id)}"
+                                        rows="2"
+                                        placeholder="Tuliskan catatan finding..."
+                                        oninput="updateIndikatorFindingField('${escapeHtml(ind.id)}', 'catatan', this.value)"
+                                        class="w-full rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                    >${escapeHtml(fnd.catatan)}</textarea>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -1771,23 +1479,12 @@
             if (savedRecord) {
                 if (savedRecord.kode) reviewDetailData.kode = savedRecord.kode;
                 if (savedRecord.status) reviewDetailData.status = savedRecord.status;
-                if (savedRecord.snapshot) {
-                    if (savedRecord.snapshot.kode) reviewDetailData.kode = savedRecord.snapshot.kode;
-                    if (savedRecord.snapshot.selectedIndikatorId) {
-                        reviewDetailData.selectedIndikatorId = savedRecord.snapshot.selectedIndikatorId;
-                    }
-                    if (savedRecord.snapshot.nilaiIndikatorManual !== undefined) {
-                        reviewDetailData.nilaiIndikatorManual = savedRecord.snapshot.nilaiIndikatorManual;
-                    }
-                    if (Array.isArray(savedRecord.snapshot.subIndikator)) {
-                        reviewDetailData.subIndikator = savedRecord.snapshot.subIndikator;
-                    }
-                    if (Array.isArray(savedRecord.snapshot.findings)) {
-                        reviewDetailData.findings = savedRecord.snapshot.findings;
-                        findingCounter = reviewDetailData.findings.length + 1;
-                    }
+                if (savedRecord.snapshot && Array.isArray(savedRecord.snapshot.indikatorList)) {
+                    reviewDetailData.indikatorList = normalizeIndikatorList(savedRecord.snapshot.indikatorList);
                 }
             }
+
+            reviewDetailData.indikatorList = normalizeIndikatorList(reviewDetailData.indikatorList);
 
             if (!reviewDetailData.kode) {
                 reviewDetailData.kode = resolveTargetKode();
@@ -1803,9 +1500,7 @@
                 renderDecisionSummary(savedRecord.lastDecision, reviewDetailData.status, savedRecord.note || "");
             }
 
-            renderIndikatorOptions();
-            renderSubIndikatorCards();
-            renderFindingCards();
+            renderIndikatorCards();
         }
 
         document.addEventListener("DOMContentLoaded", initDetailReview);
