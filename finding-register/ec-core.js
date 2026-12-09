@@ -8,19 +8,67 @@
         seed: "ec_seed_v3"
     };
 
+    var AUTH = "ec_auth_v1";
+
     function rd(key, fb) {
-        try { var r = global.localStorage.getItem(key); if (!r) return fb; var p = JSON.parse(r); return p === null || p === undefined ? fb : p; } catch (e) { return fb; }
+        try {
+            var r = global.localStorage.getItem(key);
+            if (!r) return fb;
+            var p = JSON.parse(r);
+            return p === null || p === undefined ? fb : p;
+        } catch (e) {
+            return fb;
+        }
     }
-    function wr(key, val) { try { global.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
-    function uid(p) { return (p || "id") + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
-    function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-    function iso(d) { return d.toISOString().slice(0, 10); }
-    function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return iso(d); }
-    function daysAhead(n) { return daysAgo(-n); }
+
+    function wr(key, val) {
+        try {
+            global.localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+    }
+
+    function uid(p) {
+        return (p || "id") + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    }
+
+    function esc(s) {
+        return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+
+    function iso(d) {
+        var dt = d instanceof Date ? d : new Date(d);
+        if (isNaN(dt.getTime())) return "";
+        return dt.toISOString().slice(0, 10);
+    }
+
+    function daysAgo(n) {
+        var d = new Date();
+        d.setDate(d.getDate() - (Number(n) || 0));
+        return iso(d);
+    }
+
+    function daysAhead(n) {
+        return daysAgo(-(Number(n) || 0));
+    }
+
     var BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    function fmtTgl(s) { if (!s) return "-"; var d = new Date(s); if (isNaN(d)) return s; return d.getDate() + " " + BLN[d.getMonth()] + " " + d.getFullYear(); }
-    function rel() { return typeof global.getRootPrefix === "function" ? global.getRootPrefix() : ""; }
-    function roc() { return global.ROC; }
+
+    function fmtTgl(s) {
+        if (!s) return "-";
+        var d = new Date(s);
+        if (isNaN(d.getTime())) return String(s);
+        return d.getDate() + " " + BLN[d.getMonth()] + " " + d.getFullYear();
+    }
+
+    function rel() {
+        return typeof global.getRootPrefix === "function" ? global.getRootPrefix() : "";
+    }
+
+    function roc() {
+        return global.ROC;
+    }
 
     var UNITS = [
         { nama: "Divisi Kredit", pic: "Rina Kusuma Wardhani", nip: "19880412001" },
@@ -60,7 +108,11 @@
         { k: "Tidak Patuh", v: 0, cls: "rose", ic: "fa-circle-xmark" },
         { k: "Tidak Berlaku", v: null, cls: "slate", ic: "fa-ban" }
     ];
-    function nilaiInfo(k) { for (var i = 0; i < NILAI.length; i++) if (NILAI[i].k === k) return NILAI[i]; return null; }
+
+    function nilaiInfo(k) {
+        for (var i = 0; i < NILAI.length; i++) if (NILAI[i].k === k) return NILAI[i];
+        return null;
+    }
 
     var BADGE = {
         emerald: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
@@ -71,9 +123,22 @@
         sky: "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30",
         orange: "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30"
     };
-    function badge(txt, cls) { return '<span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap ' + (BADGE[cls] || BADGE.slate) + '">' + esc(txt) + "</span>"; }
+
+    function badge(txt, cls) {
+        return '<span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap ' + (BADGE[cls] || BADGE.slate) + '">' + esc(txt) + "</span>";
+    }
+
+    function ensureDefaultSession() {
+        var curRole = rd(K.role, null);
+        if (!curRole) wr(K.role, "compliance");
+        var curAuth = rd(AUTH, null);
+        if (!curAuth) {
+            wr(AUTH, { name: "Administrator", role: curRole || "compliance" });
+        }
+    }
 
     function seed() {
+        ensureDefaultSession();
         var cur = rd(K.seed, 0);
         if (cur >= 4) return;
         if (cur === 0) wr(K.sumber, [
@@ -157,7 +222,9 @@
         Object.keys(d).forEach(function (key) { if (k[key] === undefined) k[key] = d[key]; });
         return k;
     }
+
     function saveKonten(k) { wr(K.konten, k); }
+
     function aktifSekarang(it) {
         if (it.aktif === false) return false;
         var t = iso(new Date());
@@ -231,21 +298,24 @@
         addNotif({ tipe: "rekomendasi", untuk: "maker", unit: item.unit, judul: "Rekomendasi baru dari Compliance", pesan: item.kodeSub + " " + item.sub.nama + " — " + item.nilai, link: "early-warning-system/early-warning-system.html" });
         return r;
     }
+
     function updateRekom(id, patch) {
         var rk = rd(K.rekom, []);
         rk.forEach(function (x) { if (x.id === id) Object.keys(patch).forEach(function (k) { x[k] = patch[k]; }); });
         wr(K.rekom, rk);
     }
-    function rekomList() { seed(); return rd(K.rekom, []); }
 
+    function rekomList() { seed(); return rd(K.rekom, []); }
     function role() { return rd(K.role, "compliance"); }
     function setRole(r) { wr(K.role, r); }
     function notifs() { seed(); return rd(K.notif, []); }
+
     function addNotif(n) {
         var l = notifs();
         n.id = uid("N"); n.ts = iso(new Date()); n.read = false;
         l.unshift(n); wr(K.notif, l.slice(0, 60));
     }
+
     function syncEwsNotif() {
         var items = ewsItems().filter(function (i) { return i.level === "Tidak Patuh"; });
         var perUnit = {};
@@ -261,6 +331,7 @@
         });
         wr(K.notif, l.slice(0, 60));
     }
+
     function notifUntuk(r) { return notifs().filter(function (n) { return n.untuk === "semua" || n.untuk === r; }); }
     function belumBaca(r) { return notifUntuk(r).filter(function (n) { return !n.read; }).length; }
     function tandaiBaca(id) { var l = notifs(); l.forEach(function (n) { if (id === "*" || n.id === id) n.read = true; }); wr(K.notif, l); }
@@ -330,24 +401,25 @@
         { k: "tidak", label: "Jumlah Tidak Patuh", def: true }, { k: "finding", label: "Finding Terbuka", def: true }, { k: "skorFinding", label: "Skor Finding", def: false },
         { k: "rekom", label: "Rekomendasi Dikirim", def: false }, { k: "tl", label: "Status Tindak Lanjut", def: false }, { k: "terakhir", label: "Terakhir Diperbarui", def: false }
     ];
+
     function rptCfg() {
         var c = rd(K.rpt, null);
         if (!c || typeof c !== "object") {
             c = { tabs: {} };
+        } else if (!c.tabs || typeof c.tabs !== "object") {
+            c.tabs = {};
         }
         return c;
     }
+
     function saveRptCfg(c) { wr(K.rpt, c); }
 
-    var AUTH = "ec_auth_v1";
     function auth() { return rd(AUTH, null); }
     function login(user) { wr(AUTH, user); setRole(user && user.role === "maker" ? "maker" : "compliance"); }
     function logout() { try { global.localStorage.removeItem(AUTH); } catch (e) {} global.location.href = rel() + "index.html"; }
     function isPublic() { return !!(document.body && document.body.getAttribute("data-public") === "1"); }
     function guard() {
-        if (isPublic()) return true;
-        if (auth()) return true;
-        // Jika tidak ada sesi login, jangan paksa redirect saat guard dinonaktifkan
+        ensureDefaultSession();
         return true;
     }
 
@@ -357,6 +429,7 @@
         if (!isPublic()) injectBell();
         injectTicker();
     }
+
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
     global.EC = {
