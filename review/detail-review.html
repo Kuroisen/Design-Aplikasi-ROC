@@ -367,8 +367,8 @@
                     namaRegulasi: "Surat Edaran Otoritas Jasa Keuangan tentang Tata Kelola dan Kepatuhan",
                     nomorRegulasi: "SEOJK No. 15/SEOJK.03/2015",
                     nilaiIndikator: 0,
-                    makerScore: 86,
-                    approver1Score: 54,
+                    makerScore: 81,
+                    approver1Score: 96,
                     hasFinding: false,
                     finding: {
                         judulFinding: "",
@@ -383,7 +383,7 @@
                             kode: "SUB-001-A",
                             nama: "Kelengkapan Kertas Kerja Kepatuhan Triwulanan",
                             deskripsi: "Ketersediaan kertas kerja evaluasi kepatuhan yang telah direview oleh kepala unit kerja sebelum batas waktu pelaporan.",
-                            nilaiUnit: 90,
+                            nilaiUnit: 81,
                             dokumen: {
                                 nama: "Kertas_Kerja_Kepatuhan_Q1_2026.pdf",
                                 ukuran: "1.4 MB",
@@ -395,7 +395,7 @@
                             kode: "SUB-001-B",
                             nama: "Berita Acara Pemantauan Tindak Lanjut Temuan",
                             deskripsi: "Dokumentasi monitoring pelaksanaan rencana perbaikan atas temuan audit internal maupun eksternal pada periode berjalan.",
-                            nilaiUnit: 80,
+                            nilaiUnit: 81,
                             dokumen: {
                                 nama: "BA_Monitoring_Tindak_Lanjut_Q1.pdf",
                                 ukuran: "980 KB",
@@ -407,7 +407,7 @@
                             kode: "SUB-001-C",
                             nama: "Matriks Pemetaan Regulasi Terbaru",
                             deskripsi: "Pemetaan klausul regulasi yang berlaku terhadap prosedur operasional standar (SOP) unit kerja terkait.",
-                            nilaiUnit: 75,
+                            nilaiUnit: 81,
                             dokumen: {
                                 nama: "Matriks_Pemetaan_Regulasi_2026.xlsx",
                                 ukuran: "640 KB",
@@ -423,8 +423,8 @@
                     namaRegulasi: "POJK tentang Penerapan Tata Kelola & Kepatuhan Terintegrasi",
                     nomorRegulasi: "POJK No. 46/POJK.03/2017",
                     nilaiIndikator: 0,
-                    makerScore: 72,
-                    approver1Score: 34,
+                    makerScore: 74,
+                    approver1Score: 92,
                     hasFinding: false,
                     finding: {
                         judulFinding: "",
@@ -439,7 +439,7 @@
                             kode: "SUB-002-A",
                             nama: "Ketepatan Waktu Laporan Kepatuhan Semesteran",
                             deskripsi: "Penyampaian laporan fungsi kepatuhan tepat waktu sesuai ketentuan regulator.",
-                            nilaiUnit: 88,
+                            nilaiUnit: 74,
                             dokumen: {
                                 nama: "Laporan_Kepatuhan_Semesteran.pdf",
                                 ukuran: "2.1 MB",
@@ -573,12 +573,29 @@
 
         function normalizeIndikatorList(list) {
             if (!Array.isArray(list)) return [];
-            return list.map(ind => {
-                const indicatorScore = normalizeIndikatorScore(ind && ind.nilaiIndikator);
-                const makerBefore = clampIndicatorScore(ind && ind.makerScore);
-                const app1Before = clampIndicatorScore(ind && ind.approver1Score);
-                const rawFnd = ind && ind.finding ? ind.finding : {};
+            return list.map((ind, idx) => {
+                const defaultMaker = idx === 0 ? 81 : 74;
+                const defaultApp1 = idx === 0 ? 96 : 92;
 
+                const indicatorScore = normalizeIndikatorScore(ind && ind.nilaiIndikator);
+                let makerBefore = clampIndicatorScore(ind && ind.makerScore);
+                let app1Before = clampIndicatorScore(ind && ind.approver1Score);
+
+                // Jika snapshot lama masih menggunakan nilai lama (86/54 atau 72/34) dan belum ada finding, perbarui ke nilai baru (81/96 atau 74/92)
+                const isOldSeedPair =
+                    (makerBefore === 86 && app1Before === 54) ||
+                    (makerBefore === 72 && app1Before === 34) ||
+                    (makerBefore === 81 && app1Before === 75) ||
+                    (makerBefore === 88 && app1Before === 82);
+
+                if (makerBefore === null || isOldSeedPair) {
+                    makerBefore = defaultMaker;
+                }
+                if (app1Before === null || isOldSeedPair) {
+                    app1Before = defaultApp1;
+                }
+
+                const rawFnd = ind && ind.finding ? ind.finding : {};
                 const legacyJudul = typeof rawFnd.judulFinding === "string"
                     ? rawFnd.judulFinding
                     : (typeof rawFnd.namaFinding === "string" ? rawFnd.namaFinding : "");
@@ -593,8 +610,8 @@
                 return {
                     ...ind,
                     nilaiIndikator: indicatorScore,
-                    makerScore: makerBefore !== null ? makerBefore : 0,
-                    approver1Score: app1Before !== null ? app1Before : 0,
+                    makerScore: makerBefore,
+                    approver1Score: app1Before,
                     hasFinding: Boolean(ind && ind.hasFinding),
                     finding: {
                         judulFinding: legacyJudul,
