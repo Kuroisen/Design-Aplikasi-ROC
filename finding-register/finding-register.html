@@ -11,6 +11,64 @@
             darkMode: 'class'
         };
     </script>
+    <!-- Cegah redirect ke login.html agar tetap berada di halaman ini -->
+    <script>
+        (function () {
+            window.__EC_STAY_ON_PAGE__ = true;
+
+            function isLoginUrl(u) {
+                if (!u) return false;
+                try {
+                    var s = String(u).toLowerCase();
+                    return s.indexOf('login.html') !== -1 || /\/login(\?|#|$)/.test(s);
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            var origAssign = window.location.assign ? window.location.assign.bind(window.location) : null;
+            var origReplace = window.location.replace ? window.location.replace.bind(window.location) : null;
+
+            try {
+                if (origAssign) {
+                    window.location.assign = function (url) {
+                        if (window.__EC_STAY_ON_PAGE__ && isLoginUrl(url)) {
+                            console.warn('[e-Compliance] Redirect ke login.html diblokir:', url);
+                            return;
+                        }
+                        return origAssign(url);
+                    };
+                }
+                if (origReplace) {
+                    window.location.replace = function (url) {
+                        if (window.__EC_STAY_ON_PAGE__ && isLoginUrl(url)) {
+                            console.warn('[e-Compliance] Replace ke login.html diblokir:', url);
+                            return;
+                        }
+                        return origReplace(url);
+                    };
+                }
+            } catch (e) {}
+
+            var startHref = window.location.href;
+            var watcher = setInterval(function () {
+                if (!window.__EC_STAY_ON_PAGE__) {
+                    clearInterval(watcher);
+                    return;
+                }
+                if (window.location.href !== startHref && isLoginUrl(window.location.href)) {
+                    console.warn('[e-Compliance] Navigasi ke login.html dikembalikan ke halaman aktif:', window.location.href);
+                    if (origReplace) origReplace(startHref);
+                } else {
+                    startHref = window.location.href;
+                }
+            }, 50);
+
+            window.addEventListener('load', function () {
+                setTimeout(function () { clearInterval(watcher); }, 2500);
+            });
+        })();
+    </script>
     <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
     <script>
         (function () {
@@ -80,7 +138,7 @@
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Global Theme Manager (1 level dari root folder) -->
-    <script src="../theme.js"></script>
+    <script src="../theme.js" onerror="console.warn('Gagal memuat ../theme.js')"></script>
 
     <style>
         body {
@@ -112,7 +170,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+<body data-public="1" class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
     <div class="flex h-screen overflow-hidden">
         <div id="sidebar-container" class="shrink-0"></div>
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -155,29 +213,34 @@
             </main>
         </div>
     </div>
-    <script src="../sidebar.js"></script>
-    <script src="../page-help.js"></script>
-    <script src="../scoring.js"></script>
-    <script src="../ec-core.js"></script>
+    <script src="../sidebar.js" onerror="console.warn('Gagal memuat ../sidebar.js')"></script>
+    <script src="../page-help.js" onerror="console.warn('Gagal memuat ../page-help.js')"></script>
+    <script src="../scoring.js" onerror="console.warn('Gagal memuat ../scoring.js')"></script>
+    <script src="../ec-core.js" onerror="console.warn('Gagal memuat ../ec-core.js')"></script>
     <script>
 
 const SEVCLS={Critical:'rose',High:'orange',Medium:'amber',Low:'sky'};
 const STCLS={'Open':'rose','Menunggu Validasi':'amber','Closed':'emerald'};
 const inp='w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500';
 let editId=null;
-const isCompliance=()=>EC.role()==='compliance';
+const isCompliance=()=>typeof EC !== 'undefined' && EC.role()==='compliance';
 const REF=()=>new Date();
 function umur(f){return Math.max(0,Math.floor((REF()-new Date(f.tanggal))/86400000));}
 function hit(f){return Object.assign({},f,{umurHari:umur(f)});}
 function unitList(f){return Array.isArray(f.unit)?f.unit:[f.unit];}
 
 function init(){
+  if (typeof EC === 'undefined' || typeof ROC === 'undefined') {
+    console.warn('[e-Compliance] EC atau ROC belum termuat pada finding-register_2.html');
+    return;
+  }
   const sm=EC.sumberAudit();
   fSumber.innerHTML='<option value="">Semua Sumber Audit</option>'+sm.map(s=>'<option>'+EC.esc(s.nama)+'</option>').join('');
   fUnit.innerHTML='<option value="">Semua Unit</option>'+EC.UNITS.map(u=>'<option>'+EC.esc(u.nama)+'</option>').join('');
   render();
 }
 function render(){
+  if (typeof EC === 'undefined' || typeof ROC === 'undefined') return;
   const cfg=ROC.getConfig(), all=EC.findings().map(hit);
   const c=isCompliance();
   btnAdd.classList.toggle('hidden',!c);
