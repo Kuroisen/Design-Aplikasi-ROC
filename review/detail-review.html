@@ -366,9 +366,9 @@
                     namaIndikator: "Kelengkapan Dokumen Bukti (Evidence) Unit Kerja",
                     namaRegulasi: "Surat Edaran Otoritas Jasa Keuangan tentang Tata Kelola dan Kepatuhan",
                     nomorRegulasi: "SEOJK No. 15/SEOJK.03/2015",
-                    nilaiIndikator: 81,
-                    makerScore: 81,
-                    approver1Score: 75,
+                    nilaiIndikator: 0,
+                    makerScore: 86,
+                    approver1Score: 54,
                     hasFinding: false,
                     finding: {
                         judulFinding: "",
@@ -422,9 +422,9 @@
                     namaIndikator: "Pelaporan Kepatuhan Berkala & Pengendalian Risiko",
                     namaRegulasi: "POJK tentang Penerapan Tata Kelola & Kepatuhan Terintegrasi",
                     nomorRegulasi: "POJK No. 46/POJK.03/2017",
-                    nilaiIndikator: 88,
-                    makerScore: 88,
-                    approver1Score: 82,
+                    nilaiIndikator: 0,
+                    makerScore: 72,
+                    approver1Score: 34,
                     hasFinding: false,
                     finding: {
                         judulFinding: "",
@@ -494,34 +494,89 @@
             return Number(clamped.toFixed(2));
         }
 
+        function normalizeIndikatorScore(rawVal) {
+            const clamped = clampIndicatorScore(rawVal);
+            return clamped !== null ? clamped : 0;
+        }
+
         /**
-         * Menentukan kategori otomatis berdasarkan nilai finding (range kelipatan 20):
-         * 0 - 20   -> Very Low
-         * >20 - 40 -> Low
-         * >40 - 60 -> Medium
-         * >60 - 80 -> High
-         * >80 - 100 -> Very High
+         * Menentukan kategori otomatis & range kelipatan 20 berdasarkan nilai finding:
+         * 1 - 20   -> Very Low (1-20)
+         * 21 - 40  -> Low (21-40)
+         * 41 - 60  -> Medium (41-60)
+         * 61 - 80  -> High (61-80)
+         * 81 - 100 -> Very High (81-100)
          */
-        function getKategoriFromNilaiFinding(rawVal) {
+        function getFindingCategoryMeta(rawVal) {
             const trimmed = String(rawVal ?? "").trim();
-            if (trimmed === "") return "";
+            if (trimmed === "") {
+                return { kategori: "", rangeLabel: "(Kelipatan 20)" };
+            }
             const num = Number(trimmed);
-            if (Number.isNaN(num)) return "";
+            if (Number.isNaN(num)) {
+                return { kategori: "", rangeLabel: "(Kelipatan 20)" };
+            }
             const clamped = Math.max(0, Math.min(100, num));
-            if (clamped <= 20) return "Very Low";
-            if (clamped <= 40) return "Low";
-            if (clamped <= 60) return "Medium";
-            if (clamped <= 80) return "High";
-            return "Very High";
+            if (clamped <= 20) return { kategori: "Very Low", rangeLabel: "(1-20)" };
+            if (clamped <= 40) return { kategori: "Low", rangeLabel: "(21-40)" };
+            if (clamped <= 60) return { kategori: "Medium", rangeLabel: "(41-60)" };
+            if (clamped <= 80) return { kategori: "High", rangeLabel: "(61-80)" };
+            return { kategori: "Very High", rangeLabel: "(81-100)" };
+        }
+
+        function getKategoriFromNilaiFinding(rawVal) {
+            return getFindingCategoryMeta(rawVal).kategori;
+        }
+
+        /**
+         * Status kepatuhan berbasis kelipatan 20 (0-20, 21-40, 41-60, 61-80, 81-100).
+         */
+        function getStatusKepatuhan(score) {
+            if (score === null || score === undefined || Number.isNaN(Number(score))) {
+                return { label: "-", range: "-", badgeClass: "bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30" };
+            }
+            const num = Math.max(0, Math.min(100, Number(score)));
+            if (num <= 20) {
+                return {
+                    label: "Tidak Patuh",
+                    range: "0–20",
+                    badgeClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+                };
+            }
+            if (num <= 40) {
+                return {
+                    label: "Kurang Patuh",
+                    range: "21–40",
+                    badgeClass: "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30"
+                };
+            }
+            if (num <= 60) {
+                return {
+                    label: "Cukup Patuh",
+                    range: "41–60",
+                    badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                };
+            }
+            if (num <= 80) {
+                return {
+                    label: "Patuh",
+                    range: "61–80",
+                    badgeClass: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                };
+            }
+            return {
+                label: "Sangat Patuh",
+                range: "81–100",
+                badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+            };
         }
 
         function normalizeIndikatorList(list) {
             if (!Array.isArray(list)) return [];
             return list.map(ind => {
-                const baseScore = clampIndicatorScore(ind && ind.nilaiIndikator);
-                const makerBefore = clampIndicatorScore(ind && ind.makerScore !== undefined ? ind.makerScore : baseScore);
-                const rawApp1 = ind && ind.approver1Score !== undefined ? ind.approver1Score : baseScore;
-                const app1Before = clampIndicatorScore(rawApp1);
+                const indicatorScore = normalizeIndikatorScore(ind && ind.nilaiIndikator);
+                const makerBefore = clampIndicatorScore(ind && ind.makerScore);
+                const app1Before = clampIndicatorScore(ind && ind.approver1Score);
                 const rawFnd = ind && ind.finding ? ind.finding : {};
 
                 const legacyJudul = typeof rawFnd.judulFinding === "string"
@@ -537,9 +592,9 @@
 
                 return {
                     ...ind,
-                    nilaiIndikator: baseScore,
-                    makerScore: makerBefore !== null ? makerBefore : baseScore,
-                    approver1Score: app1Before !== null ? app1Before : (makerBefore !== null ? makerBefore : baseScore),
+                    nilaiIndikator: indicatorScore,
+                    makerScore: makerBefore !== null ? makerBefore : 0,
+                    approver1Score: app1Before !== null ? app1Before : 0,
                     hasFinding: Boolean(ind && ind.hasFinding),
                     finding: {
                         judulFinding: legacyJudul,
@@ -554,17 +609,17 @@
         }
 
         /**
-         * Menghitung nilai sebelum & sesudah dikurangi nilai finding.
-         * Sebelum nilai finding diisi: nilai Maker dan Approver 1 belum berkurang.
-         * Saat nilai finding diisi (misal 10): Maker berkurang 10 dan Approver 1 berkurang 10.
+         * Nilai finding mengurangi Maker dan Approver 1.
+         * Pengisian nilai indikator tidak mengurangi Maker dan Approver 1.
          */
         function computeIndicatorAssessment(ind) {
-            const baseScore = clampIndicatorScore(ind.nilaiIndikator);
             const makerBefore = clampIndicatorScore(ind.makerScore);
-            const resolvedMakerBefore = makerBefore !== null ? makerBefore : baseScore;
+            const resolvedMakerBefore = makerBefore !== null ? makerBefore : 0;
 
             const app1Raw = clampIndicatorScore(ind.approver1Score);
-            const resolvedApprover1Before = app1Raw !== null ? app1Raw : resolvedMakerBefore;
+            const resolvedApprover1Before = app1Raw !== null ? app1Raw : 0;
+
+            const indicatorScore = normalizeIndikatorScore(ind.nilaiIndikator);
 
             const fnd = ensureIndikatorFinding(ind);
             const rawFindingScore = String(fnd.nilaiFinding ?? "").trim();
@@ -580,21 +635,24 @@
                 ? Number(Math.max(0, Math.min(100, parsedFindingNum)).toFixed(2))
                 : 0;
 
-            const makerAfter = resolvedMakerBefore !== null
-                ? Number(Math.max(0, Math.min(100, resolvedMakerBefore - penguranganNilai)).toFixed(2))
-                : null;
+            const makerAfter = Number(Math.max(0, Math.min(100, resolvedMakerBefore - penguranganNilai)).toFixed(2));
+            const approver1After = Number(Math.max(0, Math.min(100, resolvedApprover1Before - penguranganNilai)).toFixed(2));
 
-            const approver1After = resolvedApprover1Before !== null
-                ? Number(Math.max(0, Math.min(100, resolvedApprover1Before - penguranganNilai)).toFixed(2))
-                : null;
+            const makerActiveScore = isFindingFilled ? makerAfter : resolvedMakerBefore;
+            const approver1ActiveScore = isFindingFilled ? approver1After : resolvedApprover1Before;
 
             return {
                 makerBefore: resolvedMakerBefore,
                 makerAfter,
+                makerActiveScore,
+                makerStatus: getStatusKepatuhan(makerActiveScore),
                 approver1Before: resolvedApprover1Before,
                 approver1After,
+                approver1ActiveScore,
+                approver1Status: getStatusKepatuhan(approver1ActiveScore),
                 penguranganNilai,
-                isFindingFilled
+                isFindingFilled,
+                indicatorScore
             };
         }
 
@@ -857,27 +915,34 @@
             }
         }
 
-        function renderStageScoreMarkup(beforeVal, afterVal, isReduced, accentClass) {
+        function renderStageScoreMarkup(beforeVal, afterVal, isReduced, statusMeta, accentClass) {
             const beforeStr = formatScoreNumber(beforeVal);
             const afterStr = formatScoreNumber(afterVal);
 
-            if (!isReduced) {
-                return `
+            const scoreBlock = !isReduced
+                ? `
                     <div class="text-right">
-                        <strong class="text-base font-mono font-bold ${accentClass}">${escapeHtml(beforeStr)}</strong>
-                        <span class="block text-[10px] font-mono text-slate-400 dark:text-slate-500">Sebelum: ${escapeHtml(beforeStr)}</span>
+                        <strong class="text-2xl font-mono font-extrabold tracking-tight ${accentClass}">${escapeHtml(beforeStr)}</strong>
+                        <span class="block text-[10px] font-mono text-slate-400 dark:text-slate-500">Nilai: ${escapeHtml(beforeStr)} / 100</span>
+                    </div>
+                `
+                : `
+                    <div class="text-right">
+                        <div class="flex items-baseline justify-end gap-2">
+                            <span class="text-xs font-mono line-through text-slate-400 dark:text-slate-500">${escapeHtml(beforeStr)}</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] text-rose-500 dark:text-rose-400"></i>
+                            <strong class="text-2xl font-mono font-extrabold tracking-tight text-rose-600 dark:text-rose-400">${escapeHtml(afterStr)}</strong>
+                        </div>
+                        <span class="block text-[10px] font-mono text-slate-500 dark:text-slate-400">Awal: ${escapeHtml(beforeStr)} • Akhir: ${escapeHtml(afterStr)}</span>
                     </div>
                 `;
-            }
 
             return `
-                <div class="text-right">
-                    <div class="flex items-baseline justify-end gap-1.5">
-                        <span class="text-xs font-mono line-through text-slate-400 dark:text-slate-500">${escapeHtml(beforeStr)}</span>
-                        <i class="fa-solid fa-arrow-right text-[9px] text-rose-500 dark:text-rose-400"></i>
-                        <strong class="text-base font-mono font-bold text-rose-600 dark:text-rose-400">${escapeHtml(afterStr)}</strong>
-                    </div>
-                    <span class="block text-[10px] font-mono text-slate-500 dark:text-slate-400">Sebelum: ${escapeHtml(beforeStr)} • Sesudah: ${escapeHtml(afterStr)}</span>
+                <div class="flex flex-col items-end gap-1.5">
+                    ${scoreBlock}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusMeta.badgeClass}">
+                        ${escapeHtml(statusMeta.label)} (${escapeHtml(statusMeta.range)})
+                    </span>
                 </div>
             `;
         }
@@ -894,6 +959,7 @@
                     calc.makerBefore,
                     calc.makerAfter,
                     calc.isFindingFilled,
+                    calc.makerStatus,
                     "text-slate-900 dark:text-white"
                 );
             }
@@ -902,6 +968,7 @@
                     calc.approver1Before,
                     calc.approver1After,
                     calc.isFindingFilled,
+                    calc.approver1Status,
                     "text-blue-700 dark:text-blue-300"
                 );
             }
@@ -915,13 +982,47 @@
                 }
             }
             if (badgeValEl) {
-                const shown = calc.isFindingFilled ? calc.approver1After : calc.approver1Before;
-                badgeValEl.textContent = formatScoreNumber(shown !== null ? shown : calc.makerBefore);
+                badgeValEl.textContent = formatScoreNumber(calc.indicatorScore);
+            }
+        }
+
+        function syncIndicatorInputState(ind) {
+            const inputEl = document.getElementById(`nilaiIndikator-${ind.id}`);
+            const lockedHintEl = document.getElementById(`nilaiIndikatorLockedHint-${ind.id}`);
+            const errEl = document.getElementById(`nilaiIndikatorError-${ind.id}`);
+            const isLocked = Boolean(ind.hasFinding);
+
+            if (inputEl) {
+                inputEl.disabled = isLocked;
+                if (isLocked) {
+                    inputEl.classList.add("opacity-60", "cursor-not-allowed");
+                    if (errEl) errEl.classList.add("hidden");
+                } else {
+                    inputEl.classList.remove("opacity-60", "cursor-not-allowed");
+                }
+            }
+
+            if (lockedHintEl) {
+                lockedHintEl.classList.toggle("hidden", !isLocked);
+            }
+        }
+
+        function syncFindingCategoryDisplay(indikatorId, rawFindingVal) {
+            const meta = getFindingCategoryMeta(rawFindingVal);
+            const rangeSpanEl = document.getElementById(`kategoriRangeLabel-${indikatorId}`);
+            const kategoriInputEl = document.getElementById(`kategoriFinding-${indikatorId}`);
+
+            if (rangeSpanEl) {
+                rangeSpanEl.textContent = meta.rangeLabel;
+            }
+            if (kategoriInputEl) {
+                kategoriInputEl.value = meta.kategori;
             }
         }
 
         /**
-         * Mengubah nilai indikator pada rentang 0 - 100.
+         * Mengubah nilai indikator pada rentang 0 - 100 (default 0).
+         * Tidak mengurangi Maker dan Approver 1, serta nonaktif jika ada finding.
          */
         function handleIndikatorScoreInput(indikatorId, rawVal) {
             const ind = (reviewDetailData.indikatorList || []).find(i => i.id === indikatorId);
@@ -929,9 +1030,17 @@
             const errEl = document.getElementById(`nilaiIndikatorError-${indikatorId}`);
             if (!ind) return;
 
+            if (ind.hasFinding) {
+                if (inputEl) {
+                    inputEl.disabled = true;
+                    inputEl.value = String(normalizeIndikatorScore(ind.nilaiIndikator));
+                }
+                return;
+            }
+
             const trimmed = String(rawVal ?? "").trim();
             if (trimmed === "") {
-                ind.nilaiIndikator = null;
+                ind.nilaiIndikator = 0;
                 if (inputEl) inputEl.classList.remove("border-rose-500");
                 if (errEl) errEl.classList.add("hidden");
                 refreshAssessmentDisplay(ind);
@@ -954,10 +1063,6 @@
             if (errEl) errEl.classList.add("hidden");
 
             ind.nilaiIndikator = clamped;
-            ind.makerScore = clamped;
-            if (ind.approver1Score === null || ind.approver1Score === undefined) {
-                ind.approver1Score = clamped;
-            }
             refreshAssessmentDisplay(ind);
             persistReviewDecisionToStorage(null, null);
         }
@@ -1065,10 +1170,8 @@
             const fnd = ensureIndikatorFinding(ind);
             fnd.kategori = getKategoriFromNilaiFinding(fnd.nilaiFinding);
 
-            const kategoriInputEl = document.getElementById(`kategoriFinding-${indikatorId}`);
-            if (kategoriInputEl) {
-                kategoriInputEl.value = fnd.kategori;
-            }
+            syncFindingCategoryDisplay(indikatorId, fnd.nilaiFinding);
+            syncIndicatorInputState(ind);
 
             const formEl = document.getElementById(`findingFields-${indikatorId}`);
             if (formEl) {
@@ -1099,11 +1202,7 @@
                 }
                 fnd.nilaiFinding = value;
                 fnd.kategori = getKategoriFromNilaiFinding(value);
-
-                const kategoriInputEl = document.getElementById(`kategoriFinding-${indikatorId}`);
-                if (kategoriInputEl) {
-                    kategoriInputEl.value = fnd.kategori;
-                }
+                syncFindingCategoryDisplay(indikatorId, value);
             } else {
                 fnd[field] = value;
             }
@@ -1218,12 +1317,10 @@
                 const subCount = Array.isArray(ind.subIndikator) ? ind.subIndikator.length : 0;
                 const isChecked = Boolean(ind.hasFinding);
                 const fnd = ensureIndikatorFinding(ind);
-                const kategoriVal = getKategoriFromNilaiFinding(fnd.nilaiFinding);
-                fnd.kategori = kategoriVal;
+                const catMeta = getFindingCategoryMeta(fnd.nilaiFinding);
+                fnd.kategori = catMeta.kategori;
                 const calc = computeIndicatorAssessment(ind);
-                const scoreVal = ind.nilaiIndikator !== null && ind.nilaiIndikator !== undefined && ind.nilaiIndikator !== ""
-                    ? String(ind.nilaiIndikator)
-                    : "";
+                const scoreVal = String(calc.indicatorScore);
 
                 return `
                     <div class="bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 space-y-5">
@@ -1235,14 +1332,14 @@
                                         ${escapeHtml(ind.kodeIndikator)}
                                     </span>
                                     <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
-                                        Nilai: <strong id="nilaiIndikatorBadgeVal-${escapeHtml(ind.id)}" class="text-blue-600 dark:text-blue-400">${escapeHtml(formatScoreNumber(calc.isFindingFilled ? calc.approver1After : calc.approver1Before))}</strong> / 100
+                                        Nilai Indikator: <strong id="nilaiIndikatorBadgeVal-${escapeHtml(ind.id)}" class="text-blue-600 dark:text-blue-400">${escapeHtml(formatScoreNumber(calc.indicatorScore))}</strong> / 100
                                     </span>
                                 </div>
                                 <h4 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(ind.namaIndikator)}</h4>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-3 shrink-0">
-                                <!-- Input Perubahan Nilai Indikator (0 - 100) -->
+                                <!-- Input Nilai Indikator (0 - 100, default 0, nonaktif jika ada finding) -->
                                 <div class="flex flex-col items-start sm:items-end gap-1">
                                     <div class="flex items-center gap-2 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5">
                                         <label for="nilaiIndikator-${escapeHtml(ind.id)}" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
@@ -1254,12 +1351,16 @@
                                             min="0"
                                             max="100"
                                             step="any"
-                                            placeholder="0-100"
+                                            placeholder="0"
                                             value="${escapeHtml(scoreVal)}"
+                                            ${isChecked ? "disabled" : ""}
                                             oninput="handleIndikatorScoreInput('${escapeHtml(ind.id)}', this.value)"
-                                            class="w-20 rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white text-right placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                                            class="w-20 rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white text-right placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 ${isChecked ? "opacity-60 cursor-not-allowed" : ""}"
                                         />
                                     </div>
+                                    <span id="nilaiIndikatorLockedHint-${escapeHtml(ind.id)}" class="${isChecked ? "" : "hidden"} text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                                        Tidak dapat diinputkan karena ada temuan finding.
+                                    </span>
                                     <span id="nilaiIndikatorError-${escapeHtml(ind.id)}" class="hidden text-[10px] font-medium text-rose-600 dark:text-rose-400">
                                         Nilai harus berada di rentang 0 sampai 100.
                                     </span>
@@ -1317,37 +1418,37 @@
 
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <!-- Maker -->
-                                <div class="rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 p-3.5 flex items-center justify-between gap-2">
+                                <div class="rounded-xl bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3">
                                     <div>
-                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Maker</span>
-                                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Nilai awal</span>
+                                        <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Maker</span>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Status kepatuhan</span>
                                     </div>
                                     <div id="listMakerWrap-${escapeHtml(ind.id)}">
-                                        ${renderStageScoreMarkup(calc.makerBefore, calc.makerAfter, calc.isFindingFilled, "text-slate-900 dark:text-white")}
+                                        ${renderStageScoreMarkup(calc.makerBefore, calc.makerAfter, calc.isFindingFilled, calc.makerStatus, "text-slate-900 dark:text-white")}
                                     </div>
                                 </div>
 
                                 <!-- Approver 1 -->
-                                <div class="rounded-xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/30 p-3.5 flex items-center justify-between gap-2">
+                                <div class="rounded-xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/30 p-4 flex items-center justify-between gap-3">
                                     <div>
-                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Approver 1</span>
+                                        <span class="block text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">Approver 1</span>
                                         <span
                                             id="listDeductionBadge-${escapeHtml(ind.id)}"
                                             class="${calc.isFindingFilled ? "text-[11px] font-mono font-semibold text-rose-600 dark:text-rose-400" : "text-[11px] font-mono text-slate-500 dark:text-slate-400"}"
                                         >${calc.isFindingFilled ? `-${escapeHtml(formatScoreNumber(calc.penguranganNilai))} dari nilai finding` : "Belum berkurang"}</span>
                                     </div>
                                     <div id="listApprover1Wrap-${escapeHtml(ind.id)}">
-                                        ${renderStageScoreMarkup(calc.approver1Before, calc.approver1After, calc.isFindingFilled, "text-blue-700 dark:text-blue-300")}
+                                        ${renderStageScoreMarkup(calc.approver1Before, calc.approver1After, calc.isFindingFilled, calc.approver1Status, "text-blue-700 dark:text-blue-300")}
                                     </div>
                                 </div>
 
                                 <!-- Compliance (Belum aktif) -->
-                                <div class="rounded-xl bg-slate-50/70 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-800 p-3.5 flex items-center justify-between opacity-75">
+                                <div class="rounded-xl bg-slate-50/70 dark:bg-[#101624] border border-dashed border-slate-300 dark:border-slate-800 p-4 flex items-center justify-between opacity-75">
                                     <div>
-                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Compliance</span>
+                                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Compliance</span>
                                         <span class="text-[11px] text-slate-400 dark:text-slate-500">Belum tahap Compliance</span>
                                     </div>
-                                    <span class="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">-</span>
+                                    <span class="text-base font-mono font-semibold text-slate-400 dark:text-slate-500">-</span>
                                 </div>
                             </div>
                         </div>
@@ -1405,17 +1506,22 @@
                                         </span>
                                     </div>
 
-                                    <!-- 3. Kategori (Otomatis Read-Only berdasarkan Nilai Finding) -->
+                                    <!-- 3. Kategori (Otomatis Read-Only + Range di Sebelah Label) -->
                                     <div class="space-y-1.5">
-                                        <label for="kategoriFinding-${escapeHtml(ind.id)}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                            Kategori
-                                        </label>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label for="kategoriFinding-${escapeHtml(ind.id)}" class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                                Kategori
+                                            </label>
+                                            <span id="kategoriRangeLabel-${escapeHtml(ind.id)}" class="text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-400">
+                                                ${escapeHtml(catMeta.rangeLabel)}
+                                            </span>
+                                        </div>
                                         <input
                                             type="text"
                                             id="kategoriFinding-${escapeHtml(ind.id)}"
                                             readonly
                                             placeholder="Otomatis dari nilai finding"
-                                            value="${escapeHtml(kategoriVal)}"
+                                            value="${escapeHtml(catMeta.kategori)}"
                                             class="w-full rounded-lg bg-slate-100 dark:bg-[#0d121d] border border-slate-300 dark:border-slate-700/80 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 cursor-not-allowed focus:outline-none"
                                         />
                                     </div>
