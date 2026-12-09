@@ -141,7 +141,7 @@
                     </div>
                 </div>
 
-                <!-- Ringkasan Konteks Penilaian (Mirip Kartu Atas pada Gambar) -->
+                <!-- Ringkasan Konteks Penilaian -->
                 <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
                     <!-- Kartu Info Unit & Periode -->
                     <div class="xl:col-span-8 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl flex flex-col justify-between space-y-4">
@@ -180,9 +180,12 @@
                     <div class="xl:col-span-4 bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md dark:shadow-xl flex items-center justify-between gap-4">
                         <div class="space-y-2 min-w-0">
                             <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rata-Rata Nilai & Dokumen</span>
-                            <div>
-                                <span id="overallAvgScore" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                                    -
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span id="overallAvgScore" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/70 dark:border-slate-700/70">
+                                    Belum ada nilai
+                                </span>
+                                <span id="overallComplianceStatus" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200/70 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-300/70 dark:border-slate-700/60">
+                                    Menunggu Nilai
                                 </span>
                             </div>
                             <p id="overallCompletionText" class="text-xs text-slate-600 dark:text-slate-400">
@@ -397,6 +400,54 @@
             return `${(num / (1024 * 1024)).toFixed(2)} MB`;
         }
 
+        /**
+         * Menentukan status kepatuhan berdasarkan rata-rata nilai (0-100):
+         * - >= 85 : Sangat Patuh
+         * - 70 - 84 : Patuh
+         * - 55 - 69 : Cukup Patuh
+         * - 40 - 54 : Kurang Patuh
+         * - < 40  : Tidak Patuh
+         */
+        function getComplianceStatusByScore(avgScore) {
+            if (avgScore === null || avgScore === undefined || Number.isNaN(Number(avgScore))) {
+                return null;
+            }
+            const num = Math.max(0, Math.min(100, Number(avgScore)));
+            if (num >= 85) {
+                return {
+                    label: "Sangat Patuh",
+                    badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+                    textClass: "text-emerald-600 dark:text-emerald-400"
+                };
+            }
+            if (num >= 70) {
+                return {
+                    label: "Patuh",
+                    badgeClass: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30",
+                    textClass: "text-blue-600 dark:text-blue-400"
+                };
+            }
+            if (num >= 55) {
+                return {
+                    label: "Cukup Patuh",
+                    badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+                    textClass: "text-amber-600 dark:text-amber-400"
+                };
+            }
+            if (num >= 40) {
+                return {
+                    label: "Kurang Patuh",
+                    badgeClass: "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30",
+                    textClass: "text-orange-600 dark:text-orange-400"
+                };
+            }
+            return {
+                label: "Tidak Patuh",
+                badgeClass: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
+                textClass: "text-rose-600 dark:text-rose-400"
+            };
+        }
+
         function readStoredRecords() {
             const list = [];
             try {
@@ -523,9 +574,33 @@
                 : null;
             const pct = totalSubsAll > 0 ? Math.round((completedSubsAll / totalSubsAll) * 100) : 0;
 
-            const avgFormatted = avg !== null ? avg.toFixed(1).replace(".", ",") : "-";
-            document.getElementById("overallAvgScore").textContent = avg !== null ? `Rata-rata: ${avgFormatted}` : "Belum ada nilai";
-            document.getElementById("overallCircleScore").textContent = avgFormatted;
+            const avgEl = document.getElementById("overallAvgScore");
+            const statusEl = document.getElementById("overallComplianceStatus");
+            const circleEl = document.getElementById("overallCircleScore");
+
+            if (avg !== null) {
+                const avgFormatted = avg.toFixed(1).replace(".", ",");
+                const statusInfo = getComplianceStatusByScore(avg);
+
+                avgEl.textContent = `Rata-rata: ${avgFormatted}`;
+                avgEl.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${statusInfo.badgeClass}`;
+
+                statusEl.textContent = statusInfo.label;
+                statusEl.className = `inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusInfo.badgeClass}`;
+
+                circleEl.textContent = avgFormatted;
+                circleEl.className = `text-lg font-extrabold leading-none ${statusInfo.textClass}`;
+            } else {
+                avgEl.textContent = "Belum ada nilai";
+                avgEl.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/70 dark:border-slate-700/70";
+
+                statusEl.textContent = "Menunggu Nilai";
+                statusEl.className = "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200/70 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-300/70 dark:border-slate-700/60";
+
+                circleEl.textContent = "-";
+                circleEl.className = "text-lg font-extrabold text-slate-500 dark:text-slate-400 leading-none";
+            }
+
             document.getElementById("overallCompletionText").textContent =
                 `${completedSubsAll} dari ${totalSubsAll} sub-indikator terisi (${allScores.length} bernilai)`;
             document.getElementById("overallProgressBar").style.width = `${pct}%`;
@@ -559,6 +634,7 @@
             container.innerHTML = filtered.map(ind => {
                 const isSelected = ind.id === activeIndicatorId;
                 const stats = getIndicatorStats(ind);
+                const statusInfo = getComplianceStatusByScore(stats.avgScore);
                 const scoreText = stats.avgScore !== null ? stats.avgScore.toFixed(1).replace(".", ",") : "-";
                 const isComplete = stats.totalSub > 0 && stats.uploadedCount === stats.totalSub && stats.scoredCount === stats.totalSub;
 
@@ -594,7 +670,8 @@
                                         <span>•</span>
                                         <span>${stats.scoredCount}/${stats.totalSub} nilai</span>
                                         <span>•</span>
-                                        <span class="font-semibold text-emerald-600 dark:text-emerald-400">${scoreText}</span>
+                                        <span class="font-semibold ${statusInfo ? statusInfo.textClass : "text-slate-500"}">${scoreText}</span>
+                                        ${statusInfo ? `<span>•</span><span class="font-semibold ${statusInfo.textClass}">${statusInfo.label}</span>` : ""}
                                     </div>
                                 </div>
                             </div>
@@ -620,6 +697,7 @@
 
             activeIndicatorId = ind.id;
             const stats = getIndicatorStats(ind);
+            const statusInfo = getComplianceStatusByScore(stats.avgScore);
             const scoreDisplay = stats.avgScore !== null ? stats.avgScore.toFixed(1).replace(".", ",") : "-";
 
             headerEl.innerHTML = `
@@ -642,7 +720,11 @@
                 <div class="text-right shrink-0 space-y-1">
                     <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Skor Indikator</span>
                     <div class="text-xl font-extrabold text-slate-900 dark:text-white">${scoreDisplay}</div>
-                    <span class="inline-block text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                    ${statusInfo
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusInfo.badgeClass}">${statusInfo.label}</span>`
+                        : `<span class="inline-block text-[11px] text-slate-400">Belum dinilai</span>`
+                    }
+                    <span class="block text-[11px] font-medium text-blue-600 dark:text-blue-400">
                         Dokumen: ${stats.uploadedCount}/${stats.totalSub} (${stats.progress}%)
                     </span>
                 </div>
@@ -798,6 +880,7 @@
 
             saveAllAssessmentData(false);
             renderIndicatorList();
+            renderSelectedIndicatorWorkspace();
             updateOverallSummary();
         }
 
@@ -807,6 +890,7 @@
 
             const updatedEntries = assessmentIndicators.map(ind => {
                 const stats = getIndicatorStats(ind);
+                const statusInfo = getComplianceStatusByScore(stats.avgScore);
                 const recordId = ind.storageId || `${periode}__${unit}__${ind.kode}`;
                 return {
                     id: recordId,
@@ -819,6 +903,7 @@
                     uploadedCount: stats.uploadedCount,
                     scoredCount: stats.scoredCount,
                     rataRataNilai: stats.avgScore,
+                    predikatKepatuhan: statusInfo ? statusInfo.label : null,
                     progress: stats.progress,
                     status: "Draft",
                     savedAt: new Date().toISOString(),
