@@ -280,7 +280,7 @@
                                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pemilihan Indikator Kepatuhan</h3>
                                 </div>
                                 <span class="text-xs text-slate-500 dark:text-slate-400">
-                                    Indikator serta nama &amp; deskripsi sub indikator terkunci; penilaian &amp; dokumen dapat diperbarui
+                                    Indikator serta nama &amp; deskripsi sub indikator terkunci; nilai indikator dapat diedit &amp; penilaian/dokumen dapat diperbarui
                                 </span>
                             </div>
 
@@ -327,6 +327,94 @@
                                         <span>NOMOR REGULASI</span>
                                     </div>
                                     <strong id="nomorRegulasi" class="text-sm font-mono font-semibold text-emerald-600 dark:text-emerald-400 block">-</strong>
+                                </div>
+                            </div>
+
+                            <!-- Card Nilai Indikator Berdasarkan Total Nilai Unit + Fitur Edit -->
+                            <div id="indicatorScoreCard" class="rounded-xl bg-white dark:bg-[#0b0f19] border border-blue-500/30 p-4 sm:p-5 space-y-4">
+                                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                                    <div class="space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                                <i class="fa-solid fa-award mr-1.5"></i>Nilai Indikator (Dari Total Nilai Unit)
+                                            </span>
+                                            <span id="indicatorScoreSourceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                                                Otomatis dari Total Nilai Unit
+                                            </span>
+                                        </div>
+                                        <p id="indicatorUnitTotalFormula" class="text-xs text-slate-600 dark:text-slate-400">
+                                            Total Nilai Unit: - (Rata-rata: -)
+                                        </p>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                                        <div class="flex items-baseline gap-1.5 bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2">
+                                            <span id="nilaiIndikatorDisplay" class="text-xl font-extrabold font-mono text-blue-600 dark:text-blue-400">-</span>
+                                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">/ 100</span>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            id="btnEditNilaiIndikator"
+                                            onclick="toggleEditIndicatorScore()"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition cursor-pointer"
+                                        >
+                                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                            <span>Edit Nilai Indikator</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            id="btnResetNilaiIndikator"
+                                            onclick="resetIndicatorScoreToAuto()"
+                                            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition cursor-pointer"
+                                            title="Kembalikan ke nilai otomatis berdasarkan total nilai unit"
+                                        >
+                                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                                            <span>Auto Unit</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Form Edit Nilai Indikator Inline -->
+                                <div id="editIndicatorScorePanel" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                                        <div class="flex-1 space-y-1">
+                                            <label for="inputNilaiIndikatorEdit" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                                Nilai Indikator Baru (0 – 100)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                id="inputNilaiIndikatorEdit"
+                                                min="0"
+                                                max="100"
+                                                step="0.5"
+                                                placeholder="Masukkan nilai indikator (0 - 100)"
+                                                onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedIndicatorScore();}"
+                                                class="w-full sm:w-56 rounded-lg bg-slate-50 dark:bg-[#131a29] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                                            />
+                                        </div>
+
+                                        <div class="flex items-center gap-2 sm:pt-5">
+                                            <button
+                                                type="button"
+                                                onclick="saveEditedIndicatorScore()"
+                                                class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer"
+                                            >
+                                                <i class="fa-solid fa-check mr-1"></i> Simpan Nilai
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onclick="cancelEditIndicatorScore()"
+                                                class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer"
+                                            >
+                                                Batal
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <p id="editIndicatorScoreError" class="text-[11px] text-rose-600 dark:text-rose-400 hidden">
+                                        Masukkan angka valid antara 0 sampai 100.
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -518,6 +606,7 @@
             periodeKode: "Q1",
             unit: "Divisi Kepatuhan & Tata Kelola (DKTK)",
             selectedIndikatorId: "IND-KP-02",
+            nilaiIndikatorManual: null,
             indikatorOptions: [
                 {
                     id: "IND-KP-02",
@@ -606,6 +695,134 @@
             return "";
         }
 
+        /**
+         * Menghitung total nilai unit & nilai indikator otomatis berdasarkan total nilai unit.
+         * Nilai indikator otomatis = rata-rata dari nilai unit yang terisi (0 - 100).
+         */
+        function computeUnitAndIndicatorScore() {
+            const subs = reviewDetailData.subIndikator || [];
+            const unitScores = subs
+                .map(s => s && s.nilaiUnit !== null && s.nilaiUnit !== undefined && s.nilaiUnit !== "" ? Number(s.nilaiUnit) : null)
+                .filter(v => v !== null && !Number.isNaN(v) && v >= 0 && v <= 100);
+
+            const totalUnit = unitScores.reduce((acc, v) => acc + v, 0);
+            const avgUnit = unitScores.length > 0
+                ? Math.max(0, Math.min(100, Number((totalUnit / unitScores.length).toFixed(2))))
+                : null;
+
+            const hasManual = reviewDetailData.nilaiIndikatorManual !== null &&
+                reviewDetailData.nilaiIndikatorManual !== undefined &&
+                !Number.isNaN(Number(reviewDetailData.nilaiIndikatorManual));
+
+            const effectiveScore = hasManual
+                ? Math.max(0, Math.min(100, Number(reviewDetailData.nilaiIndikatorManual)))
+                : avgUnit;
+
+            return {
+                count: unitScores.length,
+                totalSubs: subs.length,
+                totalUnit,
+                avgUnit,
+                hasManual,
+                effectiveScore
+            };
+        }
+
+        function renderIndicatorScoreCard() {
+            const info = computeUnitAndIndicatorScore();
+            const displayEl = document.getElementById("nilaiIndikatorDisplay");
+            const formulaEl = document.getElementById("indicatorUnitTotalFormula");
+            const badgeEl = document.getElementById("indicatorScoreSourceBadge");
+            const resetBtn = document.getElementById("btnResetNilaiIndikator");
+
+            if (displayEl) {
+                displayEl.textContent = info.effectiveScore !== null ? formatScoreNumber(info.effectiveScore) : "-";
+            }
+
+            if (formulaEl) {
+                if (info.count > 0) {
+                    const totalFmt = formatScoreNumber(info.totalUnit);
+                    const avgFmt = formatScoreNumber(info.avgUnit);
+                    formulaEl.textContent = `Total Nilai Unit: ${totalFmt} (${info.count}/${info.totalSubs} sub-indikator) • Rata-rata Unit: ${avgFmt} / 100`;
+                } else {
+                    formulaEl.textContent = "Total Nilai Unit: - • Belum ada nilai unit yang terisi";
+                }
+            }
+
+            if (badgeEl) {
+                if (info.hasManual) {
+                    badgeEl.textContent = "Diedit Manual";
+                    badgeEl.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30";
+                } else {
+                    badgeEl.textContent = "Otomatis dari Total Nilai Unit";
+                    badgeEl.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30";
+                }
+            }
+
+            if (resetBtn) {
+                if (info.hasManual && info.avgUnit !== null) {
+                    resetBtn.classList.remove("hidden");
+                } else {
+                    resetBtn.classList.add("hidden");
+                }
+            }
+        }
+
+        function toggleEditIndicatorScore() {
+            const panel = document.getElementById("editIndicatorScorePanel");
+            const input = document.getElementById("inputNilaiIndikatorEdit");
+            const errorEl = document.getElementById("editIndicatorScoreError");
+            if (!panel) return;
+
+            const isHidden = panel.classList.contains("hidden");
+            if (!isHidden) {
+                cancelEditIndicatorScore();
+                return;
+            }
+
+            const info = computeUnitAndIndicatorScore();
+            if (input) {
+                input.value = info.effectiveScore !== null ? String(info.effectiveScore) : "";
+            }
+            if (errorEl) errorEl.classList.add("hidden");
+            panel.classList.remove("hidden");
+            if (input) input.focus();
+        }
+
+        function cancelEditIndicatorScore() {
+            const panel = document.getElementById("editIndicatorScorePanel");
+            const errorEl = document.getElementById("editIndicatorScoreError");
+            if (errorEl) errorEl.classList.add("hidden");
+            if (panel) panel.classList.add("hidden");
+        }
+
+        function saveEditedIndicatorScore() {
+            const input = document.getElementById("inputNilaiIndikatorEdit");
+            const errorEl = document.getElementById("editIndicatorScoreError");
+            if (!input) return;
+
+            const raw = String(input.value || "").trim();
+            const parsed = Number(raw);
+            if (raw === "" || Number.isNaN(parsed) || parsed < 0 || parsed > 100) {
+                if (errorEl) errorEl.classList.remove("hidden");
+                input.focus();
+                return;
+            }
+
+            if (errorEl) errorEl.classList.add("hidden");
+            reviewDetailData.nilaiIndikatorManual = Math.max(0, Math.min(100, Number(parsed.toFixed(2))));
+            renderIndicatorScoreCard();
+            cancelEditIndicatorScore();
+            persistReviewDecisionToStorage(null, null);
+        }
+
+        function resetIndicatorScoreToAuto() {
+            reviewDetailData.nilaiIndikatorManual = null;
+            renderIndicatorScoreCard();
+            cancelEditIndicatorScore();
+            persistReviewDecisionToStorage(null, null);
+        }
+
         function readStoredDecisions() {
             try {
                 const raw = window.localStorage.getItem(STORAGE_KEY_DECISIONS);
@@ -679,6 +896,7 @@
 
                 const targetId = String(reviewDetailData.id || "").trim();
                 const targetKode = resolveTargetKode().trim().toLowerCase();
+                const scoreInfo = computeUnitAndIndicatorScore();
 
                 let matchedIndex = -1;
                 parsed.forEach((rec, idx) => {
@@ -695,9 +913,14 @@
 
                 if (matchedIndex !== -1) {
                     const currentRec = parsed[matchedIndex];
+                    const updatedScoreFields = {
+                        nilaiIndikator: scoreInfo.effectiveScore,
+                        rataRataNilai: scoreInfo.effectiveScore
+                    };
                     if (decisionType === "reject") {
                         parsed[matchedIndex] = {
                             ...currentRec,
+                            ...updatedScoreFields,
                             status: "Reject",
                             reviewStatus: "Reject",
                             reviewCatatan: note || ""
@@ -705,8 +928,14 @@
                     } else if (decisionType === "approve") {
                         parsed[matchedIndex] = {
                             ...currentRec,
+                            ...updatedScoreFields,
                             reviewStatus: reviewDetailData.status,
                             reviewCatatan: note || ""
+                        };
+                    } else {
+                        parsed[matchedIndex] = {
+                            ...currentRec,
+                            ...updatedScoreFields
                         };
                     }
                     window.localStorage.setItem(STORAGE_KEY_COMPLIANCE_RECORDS, JSON.stringify(parsed));
@@ -716,8 +945,10 @@
 
         function persistReviewDecisionToStorage(decisionType, note) {
             const store = readStoredDecisions();
+            const existingEntry = findSavedDecisionForCurrentItem(store);
             const targetKode = resolveTargetKode();
             reviewDetailData.kode = targetKode;
+            const scoreInfo = computeUnitAndIndicatorScore();
 
             const payload = {
                 id: reviewDetailData.id || "",
@@ -728,12 +959,14 @@
                 periodeKode: reviewDetailData.periodeKode || "",
                 unit: reviewDetailData.unit || "",
                 status: reviewDetailData.status,
-                lastDecision: decisionType || null,
-                note: note || "",
+                lastDecision: decisionType || (existingEntry ? existingEntry.lastDecision : null) || null,
+                note: note !== undefined && note !== null ? note : (existingEntry ? existingEntry.note || "" : ""),
+                nilaiIndikator: scoreInfo.effectiveScore,
                 updatedAt: new Date().toISOString(),
                 snapshot: {
                     kode: targetKode,
                     selectedIndikatorId: reviewDetailData.selectedIndikatorId,
+                    nilaiIndikatorManual: reviewDetailData.nilaiIndikatorManual,
                     subIndikator: reviewDetailData.subIndikator,
                     findings: reviewDetailData.findings
                 }
@@ -745,7 +978,7 @@
             });
 
             writeStoredDecisions(store);
-            syncSingleComplianceRecordStatus(decisionType, note);
+            syncSingleComplianceRecordStatus(decisionType, payload.note);
             return payload;
         }
 
@@ -792,12 +1025,14 @@
         function redirectBackToReviewPage() {
             const targetUrl = new URL("review.html", window.location.href);
             const targetKode = resolveTargetKode();
+            const scoreInfo = computeUnitAndIndicatorScore();
             if (reviewDetailData.id) targetUrl.searchParams.set("id", reviewDetailData.id);
             if (targetKode) targetUrl.searchParams.set("kode", targetKode);
             if (reviewDetailData.unit) targetUrl.searchParams.set("unit", reviewDetailData.unit);
             if (reviewDetailData.tahun) targetUrl.searchParams.set("tahun", reviewDetailData.tahun);
             if (reviewDetailData.periodeKode) targetUrl.searchParams.set("periode", reviewDetailData.periodeKode);
             if (reviewDetailData.status) targetUrl.searchParams.set("status", reviewDetailData.status);
+            if (scoreInfo.effectiveScore !== null) targetUrl.searchParams.set("nilaiIndikator", String(scoreInfo.effectiveScore));
             targetUrl.searchParams.set("reviewed", "1");
 
             window.location.href = targetUrl.toString();
@@ -955,6 +1190,8 @@
             if (kodeEl) kodeEl.textContent = displayKode || "-";
             if (regulasiEl) regulasiEl.textContent = active ? active.namaRegulasi : "-";
             if (nomorEl) nomorEl.textContent = active ? active.nomorRegulasi : "-";
+
+            renderIndicatorScoreCard();
         }
 
         function openDecisionForm(type) {
@@ -1367,6 +1604,8 @@
                     </div>
                 `;
             }).join("");
+
+            renderIndicatorScoreCard();
         }
 
         function renderFindingCards() {
@@ -1536,6 +1775,9 @@
                     if (savedRecord.snapshot.kode) reviewDetailData.kode = savedRecord.snapshot.kode;
                     if (savedRecord.snapshot.selectedIndikatorId) {
                         reviewDetailData.selectedIndikatorId = savedRecord.snapshot.selectedIndikatorId;
+                    }
+                    if (savedRecord.snapshot.nilaiIndikatorManual !== undefined) {
+                        reviewDetailData.nilaiIndikatorManual = savedRecord.snapshot.nilaiIndikatorManual;
                     }
                     if (Array.isArray(savedRecord.snapshot.subIndikator)) {
                         reviewDetailData.subIndikator = savedRecord.snapshot.subIndikator;
