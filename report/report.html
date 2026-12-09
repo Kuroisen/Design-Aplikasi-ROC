@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Laporan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (1 level dari root folder) -->
+    <script src="theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar untuk Light & Dark Theme */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+    <div class="flex h-screen overflow-hidden">
+        <div id="sidebar-container" class="shrink-0"></div>
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 md:px-8 shrink-0 transition-colors duration-200">
+                <div class="flex items-center space-x-4">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none cursor-pointer"><i class="fa-solid fa-bars text-lg"></i></button>
+                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
+                        <a href="dashboard.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">e-Compliance</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Laporan</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 shrink-0">
+                    <button type="button" data-theme-toggle class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer" title="Ubah Tema Dark / Light">
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+                </div>
+            </header>
+            <main class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar space-y-6">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div><h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Laporan Kepatuhan</h2><p class="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-3xl">Laporan lengkap per unit, sub indikator, temuan audit, dan rekomendasi. Kolom yang tampil dapat diatur di sini atau secara default di Parameter > Konfigurasi Laporan.</p></div><div class="flex gap-2 shrink-0 flex-wrap"><button type="button" onclick="togglePanel()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold inline-flex items-center space-x-2 cursor-pointer"><i class="fa-solid fa-table-columns text-xs"></i><span>Atur Kolom</span></button><button type="button" onclick="unduh()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold inline-flex items-center space-x-2 cursor-pointer"><i class="fa-solid fa-file-csv text-xs"></i><span>Unduh Excel (CSV)</span></button><button type="button" onclick="window.print()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold inline-flex items-center space-x-2 cursor-pointer"><i class="fa-solid fa-print text-xs"></i><span>Cetak / PDF</span></button></div></div>
+<style>@media print{aside,header,#ecTicker,#panel,.noprint,#ecBellWrap{display:none!important}body,main{background:#fff!important;color:#000!important;overflow:visible!important;height:auto!important}.flex.h-screen{height:auto!important;overflow:visible!important}main{overflow:visible!important}table{font-size:9px}}</style>
+<div class="flex items-center space-x-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto noprint"><button type="button" data-tab="ringkasan" class="tabbtn px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 inline-flex items-center space-x-2 whitespace-nowrap cursor-pointer"><i class="fa-solid fa-building text-xs"></i><span>Ringkasan per Unit</span></button><button type="button" data-tab="detail" class="tabbtn px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 inline-flex items-center space-x-2 whitespace-nowrap cursor-pointer"><i class="fa-solid fa-list-ol text-xs"></i><span>Detail Sub Indikator</span></button><button type="button" data-tab="finding" class="tabbtn px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 inline-flex items-center space-x-2 whitespace-nowrap cursor-pointer"><i class="fa-solid fa-list-check text-xs"></i><span>Temuan Audit</span></button><button type="button" data-tab="rekom" class="tabbtn px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 inline-flex items-center space-x-2 whitespace-nowrap cursor-pointer"><i class="fa-solid fa-paper-plane text-xs"></i><span>Rekomendasi & Tindak Lanjut</span></button></div>
+<p id="tabDesk" class="text-xs text-slate-500 -mt-2"></p>
+<div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md noprint">
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+    <div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Tahun</label><select id="fTahun" onchange="draw()" class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"></select></div>
+    <div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Periode</label><select id="fPeriode" onchange="draw()" class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"></select></div>
+    <div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Unit Kerja</label><select id="fUnit" onchange="draw()" class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"></select></div>
+    <div><label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Cari</label><input id="fCari" oninput="draw()" placeholder="Cari di tabel..." class="w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"></div>
+  </div>
+</div>
+<div id="panel" class="hidden bg-white dark:bg-[#0b0f19] border border-blue-500/30 rounded-xl p-5 shadow-md noprint">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3"><div><h3 class="text-sm font-bold text-slate-900 dark:text-white">Kolom yang ditampilkan — <span id="panelTab"></span></h3><p class="text-[11px] text-slate-500">Pilihan tersimpan sebagai pengaturan default laporan (Parameter > Konfigurasi Laporan).</p></div><div class="flex gap-2 text-xs"><button type="button" onclick="semua(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer">Pilih semua</button><button type="button" onclick="semua(false)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer">Kosongkan</button><button type="button" onclick="resetDef()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer">Kembali ke default</button></div></div>
+  <div id="panelBody" class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs"></div>
+</div>
+<div id="sum" class="grid grid-cols-2 xl:grid-cols-4 gap-4 noprint"></div>
+<div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md overflow-hidden">
+  <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"><strong id="cap" class="text-slate-900 dark:text-white"></strong><span id="cnt" class="text-slate-500"></span></div>
+  <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead id="thead" class="bg-slate-50 dark:bg-[#131a29] text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400"></thead><tbody id="tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-slate-700 dark:text-slate-300"></tbody></table></div>
+</div>
+<p class="text-[11px] text-slate-500">Skor ROC Gabungan = bobot Regulasi + Finding + Budaya (Parameter > Konfigurasi Skor ROC). Budaya belum disurvei pada data contoh sehingga bobot dinormalisasi. Tingkat ROC dapat dibatasi aturan knock-out.</p>
+
+            </main>
+        </div>
+    </div>
+    <script src="sidebar.js"></script>
+    <script src="page-help.js"></script>
+    <script src="scoring.js"></script>
+    <script src="ec-core.js"></script>
+    <script src="ec-report.js"></script>
+    <script>
+
+let tab='ringkasan', rows=[];
+function init(){
+  ROC.fillTahunSelect(fTahun,{all:{value:'',label:'Semua Tahun'}});ROC.fillPeriodeSelect(fPeriode,{all:{value:'',label:'Semua Periode'}});
+  fTahun.value='';fPeriode.value='';
+  fUnit.innerHTML='<option value="">Semua Unit</option>'+EC.UNITS.map(u=>'<option>'+EC.esc(u.nama)+'</option>').join('');
+  document.querySelectorAll('.tabbtn').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw();});
+  draw();
+}
+function togglePanel(){panel.classList.toggle('hidden');drawPanel();}
+function drawPanel(){
+  const sel=ECReport.cfg().tabs[tab];panelTab.textContent=ECReport.TABS[tab].judul;
+  panelBody.innerHTML=ECReport.FIELDS[tab].map(f=>'<label class="flex items-center gap-2 bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 cursor-pointer"><input type="checkbox" class="w-4 h-4" data-k="'+f[0]+'" '+(sel.indexOf(f[0])>-1?'checked':'')+' onchange="simpanKolom()"><span>'+EC.esc(f[1])+'</span></label>').join('');
+}
+function simpanKolom(){const c=ECReport.cfg();c.tabs[tab]=Array.from(panelBody.querySelectorAll('input:checked')).map(i=>i.dataset.k);ECReport.saveCfg(c);draw(true);}
+function semua(v){panelBody.querySelectorAll('input').forEach(i=>i.checked=v);simpanKolom();}
+function resetDef(){const c=ECReport.cfg();delete c.tabs[tab];ECReport.saveCfg(c);const n=ECReport.cfg();ECReport.saveCfg(n);drawPanel();draw(true);}
+function keys(){return ECReport.cfg().tabs[tab];}
+function draw(keepPanel){
+  document.querySelectorAll('.tabbtn').forEach(b=>{const on=b.dataset.tab===tab;b.className='tabbtn px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 inline-flex items-center space-x-2 whitespace-nowrap cursor-pointer '+(on?'border-blue-500 text-blue-600 dark:text-blue-400':'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white');});
+  tabDesk.textContent=ECReport.TABS[tab].desk;
+  rows=ECReport.build(tab,{unit:fUnit.value,tahun:fTahun.value,periode:fPeriode.value});
+  const q=fCari.value.toLowerCase();
+  if(q)rows=rows.filter(r=>Object.keys(r).some(k=>String(r[k]).toLowerCase().includes(q)));
+  const def=ECReport.FIELDS[tab].filter(f=>keys().indexOf(f[0])>-1);
+  thead.innerHTML='<tr><th class="px-4 py-3">No</th>'+def.map(f=>'<th class="px-4 py-3 whitespace-nowrap">'+EC.esc(f[1])+'</th>').join('')+'</tr>';
+  tbody.innerHTML=rows.map((r,i)=>'<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 align-top"><td class="px-4 py-3 text-slate-400">'+(i+1)+'</td>'+def.map(f=>'<td class="px-4 py-3 '+(['judul','rekomendasi','rekomTeks','catatan','tindakLanjut','tlTeks','komentar','pemicu'].indexOf(f[0])>-1?'min-w-[220px]':'whitespace-nowrap')+'">'+ECReport.badgeFor(f[0],r[f[0]])+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+(def.length+1)+'" class="px-4 py-8 text-center text-slate-500 italic">Tidak ada data.</td></tr>';
+  cap.textContent=ECReport.TABS[tab].judul+' — '+(fTahun.value||'Semua tahun')+(fPeriode.value?' • '+fPeriode.value:' • semua periode');
+  cnt.textContent=rows.length+' baris • '+def.length+' kolom';
+  ringkas();
+  if(!panel.classList.contains('hidden')&&!keepPanel)drawPanel();
+}
+function ringkas(){
+  const k=(t,v)=>'<div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-4 shadow-md"><p class="text-[11px] uppercase font-semibold text-slate-500">'+t+'</p><p class="text-xl font-bold text-slate-900 dark:text-white mt-1">'+v+'</p></div>';
+  let a=[];
+  if(tab==='ringkasan'){const sk=rows.filter(r=>r.skorRoc!==null);a=[k('Jumlah Unit',rows.length),k('Rata-rata Skor ROC',sk.length?ROC.fmt(sk.reduce((x,r)=>x+r.skorRoc,0)/sk.length,2):'-'),k('Total Tidak Patuh',rows.reduce((x,r)=>x+r.tidak,0)),k('Temuan Terbuka',rows.reduce((x,r)=>x+r.finding,0))];}
+  else if(tab==='detail'){a=[k('Sub Indikator Dinilai',rows.length),k('Patuh',rows.filter(r=>r.nilai==='Patuh').length),k('Sebagian Patuh',rows.filter(r=>r.nilai==='Sebagian Patuh').length),k('Tidak Patuh',rows.filter(r=>r.nilai==='Tidak Patuh').length)];}
+  else if(tab==='finding'){a=[k('Total Temuan',rows.length),k('Belum Closed',rows.filter(r=>r.status!=='Closed').length),k('Critical / High',rows.filter(r=>r.severity==='Critical'||r.severity==='High').length),k('Total Penalti',ROC.fmt(rows.reduce((x,r)=>x+r.penalti,0),2))];}
+  else{a=[k('Total Rekomendasi',rows.length),k('Terkirim',rows.filter(r=>r.status==='Terkirim').length),k('Ditindaklanjuti',rows.filter(r=>r.status==='Ditindaklanjuti').length),k('Selesai',rows.filter(r=>r.status==='Selesai').length)];}
+  sum.innerHTML=a.join('');
+}
+function unduh(){
+  const txt=ECReport.csv(tab,rows,keys());
+  
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(txt);
+  a.download='Laporan '+ECReport.TABS[tab].judul+' '+(fTahun.value||'Semua')+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+}
+document.addEventListener('DOMContentLoaded',init);
+
+    </script>
+</body>
+</html>

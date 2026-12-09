@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Compliance | Finding Register</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Sinkronisasi awal tema sebelum render agar tidak berkedip ke dark -->
+    <script>
+        (function () {
+            try {
+                var keys = ['ecompliance_theme', 'theme', 'app_theme', 'color-theme', 'colorTheme', 'selectedTheme'];
+                var foundTheme = null;
+
+                try {
+                    if (window.location.search) {
+                        var qParam = new URLSearchParams(window.location.search).get('theme');
+                        if (qParam) {
+                            var qLower = String(qParam).trim().toLowerCase();
+                            if (qLower === 'light' || qLower.indexOf('light') !== -1) foundTheme = 'light';
+                            else if (qLower === 'dark' || qLower.indexOf('dark') !== -1) foundTheme = 'dark';
+                        }
+                    }
+                } catch (e) {}
+
+                if (!foundTheme) {
+                    try {
+                        if (window.location.hash) {
+                            var hMatch = String(window.location.hash).match(/theme=(light|dark)/i);
+                            if (hMatch && hMatch[1]) foundTheme = hMatch[1].toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+
+                if (!foundTheme) {
+                    for (var i = 0; i < keys.length; i++) {
+                        var vLocal = null;
+                        var vSession = null;
+                        try { vLocal = window.localStorage.getItem(keys[i]); } catch (e) {}
+                        try { vSession = window.sessionStorage.getItem(keys[i]); } catch (e) {}
+                        var candidate = String(vLocal || vSession || '').trim().toLowerCase();
+                        if (candidate === 'light' || candidate.indexOf('light') !== -1) {
+                            foundTheme = 'light';
+                            break;
+                        }
+                        if (candidate === 'dark' || candidate.indexOf('dark') !== -1) {
+                            foundTheme = 'dark';
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundTheme && window.name) {
+                    var nMatch = String(window.name).match(/(?:ecompliance_theme|theme)=(light|dark)/i);
+                    if (nMatch && nMatch[1]) foundTheme = nMatch[1].toLowerCase();
+                }
+
+                var finalTheme = foundTheme === 'light' ? 'light' : 'dark';
+                var root = document.documentElement;
+                if (finalTheme === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Global Theme Manager (1 level dari root folder) -->
+    <script src="../theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar untuk Light & Dark Theme */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0f1422] text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-500/30 selection:text-blue-900 dark:selection:text-blue-200 transition-colors duration-200">
+    <div class="flex h-screen overflow-hidden">
+        <div id="sidebar-container" class="shrink-0"></div>
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="h-16 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-6 md:px-8 shrink-0 transition-colors duration-200">
+                <div class="flex items-center space-x-4">
+                    <button type="button" onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus:outline-none cursor-pointer"><i class="fa-solid fa-bars text-lg"></i></button>
+                    <div class="flex items-center space-x-2 text-sm overflow-x-auto whitespace-nowrap">
+                        <a href="../dashboard.html" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition">e-Compliance</a>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 dark:text-slate-600"></i>
+                        <h1 class="font-semibold text-slate-900 dark:text-white">Finding Register</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 shrink-0">
+                    <button type="button" data-theme-toggle class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/70 transition cursor-pointer" title="Ubah Tema Dark / Light">
+                        <i data-theme-icon class="fa-solid fa-moon text-amber-500 dark:text-amber-300 text-xs"></i>
+                        <span data-theme-label class="hidden sm:inline">Dark Mode</span>
+                    </button>
+                </div>
+            </header>
+            <main class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar space-y-6">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div><h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-wide">Finding Register</h2><p class="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-3xl">Temuan audit dicatat oleh Compliance dari laporan audit (SKAI, auditor eksternal, OJK, BI, BPK, BPKP). Compliance cukup memasukkan penilaian kualitatif; komentar dan evidence bersifat opsional. Unit (maker) hanya menindaklanjuti.</p></div><button type="button" id="btnAdd" onclick="bukaForm()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-lg shadow-blue-600/20 inline-flex items-center space-x-2 w-fit shrink-0 cursor-pointer"><i class="fa-solid fa-plus text-xs"></i><span>Tambah Temuan Audit</span></button></div>
+<div id="roleNote" class="hidden rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-4 py-3 text-xs"></div>
+<div id="kpi" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+<div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md">
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+    <input id="fCari" oninput="render()" placeholder="Cari ID / judul temuan..." class="md:col-span-2 bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2">
+    <select id="fSumber" onchange="render()" class="bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"></select>
+    <select id="fUnit" onchange="render()" class="bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"></select>
+    <select id="fStatus" onchange="render()" class="bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2"><option value="">Semua Status</option><option>Open</option><option>Menunggu Validasi</option><option>Closed</option></select>
+  </div>
+</div>
+<div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl shadow-md overflow-hidden">
+  <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 dark:bg-[#131a29] text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400"><tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Temuan</th><th class="px-4 py-3">Sumber Audit</th><th class="px-4 py-3">Unit Terkait</th><th class="px-4 py-3">Severity</th><th class="px-4 py-3">Penilaian</th><th class="px-4 py-3">Umur</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Penalti</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead><tbody id="regBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-slate-700 dark:text-slate-300"></tbody></table></div>
+  <div id="regFoot" class="px-4 py-3 text-[11px] text-slate-500 border-t border-slate-200 dark:border-slate-800"></div>
+</div>
+
+<div id="modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl"><form id="frm" class="p-6 space-y-4 text-xs"></form></div></div>
+
+            </main>
+        </div>
+    </div>
+    <script src="../sidebar.js"></script>
+    <script src="../page-help.js"></script>
+    <script src="../scoring.js"></script>
+    <script src="../ec-core.js"></script>
+    <script>
+
+const SEVCLS={Critical:'rose',High:'orange',Medium:'amber',Low:'sky'};
+const STCLS={'Open':'rose','Menunggu Validasi':'amber','Closed':'emerald'};
+const inp='w-full bg-white dark:bg-[#131a29] border border-slate-300 dark:border-slate-700/70 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500';
+let editId=null;
+const isCompliance=()=>EC.role()==='compliance';
+const REF=()=>new Date();
+function umur(f){return Math.max(0,Math.floor((REF()-new Date(f.tanggal))/86400000));}
+function hit(f){return Object.assign({},f,{umurHari:umur(f)});}
+function unitList(f){return Array.isArray(f.unit)?f.unit:[f.unit];}
+
+function init(){
+  const sm=EC.sumberAudit();
+  fSumber.innerHTML='<option value="">Semua Sumber Audit</option>'+sm.map(s=>'<option>'+EC.esc(s.nama)+'</option>').join('');
+  fUnit.innerHTML='<option value="">Semua Unit</option>'+EC.UNITS.map(u=>'<option>'+EC.esc(u.nama)+'</option>').join('');
+  render();
+}
+function render(){
+  const cfg=ROC.getConfig(), all=EC.findings().map(hit);
+  const c=isCompliance();
+  btnAdd.classList.toggle('hidden',!c);
+  roleNote.classList.toggle('hidden',c);
+  roleNote.innerHTML='<i class="fa-solid fa-user mr-2"></i>Mode <strong>PIC Maker</strong>: Anda hanya dapat melihat temuan dan mengajukan tindak lanjut. Penilaian dan penutupan temuan dilakukan oleh Compliance.';
+  const q=fCari.value.toLowerCase(), su=fSumber.value, un=fUnit.value, st=fStatus.value;
+  const rows=all.filter(f=>(!su||f.sumberAudit===su)&&(!un||unitList(f).indexOf(un)>-1)&&(!st||f.status===st)&&(!q||(f.judul+f.id).toLowerCase().includes(q)));
+  regBody.innerHTML=rows.map(f=>{
+    const pen=ROC.penaltiFinding(f,cfg);
+    const lewat=f.status!=='Closed'&&new Date(f.due)<REF();
+    let aksi='';
+    if(c){
+      aksi='<button type="button" onclick="bukaForm(\''+f.id+'\')" class="text-blue-600 dark:text-blue-400 hover:underline mr-2 cursor-pointer">Ubah</button>';
+      if(f.status==='Menunggu Validasi') aksi+='<button type="button" onclick="validasi(\''+f.id+'\',true)" class="text-emerald-600 dark:text-emerald-400 hover:underline mr-2 cursor-pointer">Setujui</button><button type="button" onclick="validasi(\''+f.id+'\',false)" class="text-rose-600 dark:text-rose-400 hover:underline mr-2 cursor-pointer">Tolak</button>';
+      else if(f.status==='Open') aksi+='<button type="button" onclick="validasi(\''+f.id+'\',true)" class="text-emerald-600 dark:text-emerald-400 hover:underline mr-2 cursor-pointer">Tutup</button>';
+      aksi+='<button type="button" onclick="hapus(\''+f.id+'\')" class="text-slate-400 hover:text-rose-500 cursor-pointer"><i class="fa-solid fa-trash text-[11px]"></i></button>';
+    } else if(f.status==='Open'){
+      aksi='<button type="button" onclick="ajukan(\''+f.id+'\')" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer">Ajukan Tindak Lanjut</button>';
+    }
+    return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 align-top"><td class="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">'+f.id+'</td>'+
+      '<td class="px-4 py-3 max-w-xs"><div class="font-medium text-slate-900 dark:text-white">'+EC.esc(f.judul)+'</div>'+(f.indikator?'<div class="text-[10px] text-slate-500 mt-0.5">Indikator '+EC.esc(f.indikator)+'</div>':'')+(f.komentar?'<div class="text-[10px] text-slate-500 mt-0.5 italic">“'+EC.esc(f.komentar)+'”</div>':'')+(f.evidence?'<div class="text-[10px] text-blue-600 dark:text-blue-400 mt-0.5"><i class="fa-solid fa-paperclip mr-1"></i>'+EC.esc(f.evidence)+'</div>':'')+'<div class="text-[10px] mt-0.5 '+(lewat?'text-rose-500':'text-slate-500')+'">'+(lewat?'Lewat jatuh tempo ':'Jatuh tempo ')+EC.fmtTgl(f.due)+'</div></td>'+
+      '<td class="px-4 py-3">'+EC.badge(f.sumberAudit||'-','blue')+'</td><td class="px-4 py-3">'+unitList(f).map(EC.esc).join('<br>')+'</td>'+
+      '<td class="px-4 py-3">'+EC.badge(f.severity,SEVCLS[f.severity]||'slate')+'</td><td class="px-4 py-3">'+EC.esc(f.dampak)+'</td>'+
+      '<td class="px-4 py-3 whitespace-nowrap">'+f.umurHari+' hari<div class="text-[10px] text-slate-500">x'+ROC.agingFaktor(f.umurHari,cfg)+'</div></td>'+
+      '<td class="px-4 py-3">'+EC.badge(f.status,STCLS[f.status]||'slate')+'</td>'+
+      '<td class="px-4 py-3 text-right font-semibold">'+(f.status==='Closed'?'-':ROC.fmt(pen,2))+'</td><td class="px-4 py-3 whitespace-nowrap text-right">'+aksi+'</td></tr>';
+  }).join('')||'<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500 italic">Tidak ada temuan yang cocok.</td></tr>';
+  const open=all.filter(f=>f.status!=='Closed'), sf=ROC.skorFinding(all,cfg);
+  const crit=open.filter(f=>f.severity==='Critical').length, lwt=open.filter(f=>new Date(f.due)<REF()).length;
+  const k=(t,v,cl,ic)=>'<div class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800/90 rounded-xl p-5 shadow-md"><div class="flex items-center justify-between"><span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">'+t+'</span><i class="fa-solid '+ic+' text-slate-400"></i></div><p class="text-2xl font-bold mt-2 '+(cl||'text-slate-900 dark:text-white')+'">'+v+'</p></div>';
+  kpi.innerHTML=k('Temuan belum Closed',open.length,'','fa-list-check')+k('Critical terbuka',crit,crit?'text-rose-600 dark:text-rose-400':'','fa-triangle-exclamation')+k('Lewat jatuh tempo',lwt,lwt?'text-amber-600 dark:text-amber-400':'','fa-clock')+k('Skor Finding (seluruh unit)',ROC.fmt(sf.skor,2),'','fa-gauge');
+  regFoot.textContent='Skor Finding = 100 − total penalti ('+ROC.fmt(sf.totalPenalti,2)+' poin). Penalti = Penilaian × Severity × Faktor Umur; konfigurasi pada Parameter > Konfigurasi Skor ROC. Umur dihitung dari tanggal temuan sampai hari ini (monitoring); skor resmi memakai tanggal tutup periode.';
+}
+
+function bukaForm(id){
+  if(!isCompliance())return;
+  const f=id?EC.findings().filter(x=>x.id===id)[0]:null; editId=id||null;
+  const pen=Object.keys(ROC.getPenilaianMap()), sev=Object.keys(ROC.getSeverityMap());
+  const sm=EC.sumberAudit().filter(s=>s.aktif!==false);
+  const unitSel=f?unitList(f):[];
+  const opt=(arr,v)=>arr.map(a=>'<option'+(a===v?' selected':'')+'>'+EC.esc(a)+'</option>').join('');
+  frm.innerHTML='<div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-900 dark:text-white">'+(f?'Ubah':'Tambah')+' Temuan Audit</h3><button type="button" onclick="tutup()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button></div>'+
+  '<p class="text-[11px] text-slate-500">Cukup isi penilaian kualitatif dari hasil audit. Tidak perlu mengunggah laporan audit.</p>'+
+  '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">'+
+  '<div class="md:col-span-2"><label class="block font-semibold mb-1">Judul / Ringkasan Temuan <span class="text-rose-500">*</span></label><input id="fJudul" class="'+inp+'" value="'+EC.esc(f?f.judul:'')+'"></div>'+
+  '<div><label class="block font-semibold mb-1">Sumber Audit <span class="text-rose-500">*</span></label><select id="fSA" class="'+inp+'">'+opt(sm.map(s=>s.nama),f&&f.sumberAudit)+'</select><p class="text-[11px] text-slate-500 mt-1">Diatur di Parameter > Sumber Audit.</p></div>'+
+  '<div><label class="block font-semibold mb-1">Indikator Terkait (opsional)</label><select id="fInd" class="'+inp+'"><option value="">-</option>'+EC.CATALOG.map(i=>'<option value="'+i.kode+'"'+(f&&f.indikator===i.kode?' selected':'')+'>'+i.kode+' — '+EC.esc(i.nama)+'</option>').join('')+'</select></div>'+
+  '<div class="md:col-span-2"><label class="block font-semibold mb-1">Unit Kerja Terkait <span class="text-rose-500">*</span> <span class="font-normal text-slate-500">(satu temuan bisa menyangkut banyak unit)</span></label><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+EC.UNITS.map(u=>'<label class="flex items-center gap-2 bg-slate-50 dark:bg-[#101624] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2"><input type="checkbox" class="fU w-4 h-4" value="'+EC.esc(u.nama)+'"'+(unitSel.indexOf(u.nama)>-1?' checked':'')+'><span>'+EC.esc(u.nama)+'</span></label>').join('')+'</div></div>'+
+  '<div><label class="block font-semibold mb-1">Penilaian (kualitatif) <span class="text-rose-500">*</span></label><select id="fDmp" class="'+inp+'">'+opt(pen,f?f.dampak:'Medium')+'</select><p class="text-[11px] text-slate-500 mt-1">Tingkat dampak menurut penilaian Compliance.</p></div>'+
+  '<div><label class="block font-semibold mb-1">Severity <span class="text-rose-500">*</span></label><select id="fSev" class="'+inp+'">'+opt(sev,f?f.severity:'Medium')+'</select></div>'+
+  '<div><label class="block font-semibold mb-1">Tanggal Temuan <span class="text-rose-500">*</span></label><input type="date" id="fTgl" class="'+inp+'" value="'+(f?f.tanggal:EC.iso(new Date()))+'"></div>'+
+  '<div><label class="block font-semibold mb-1">Jatuh Tempo Tindak Lanjut <span class="text-rose-500">*</span></label><input type="date" id="fDue" class="'+inp+'" value="'+(f?f.due:EC.daysAhead(30))+'"></div>'+
+  '<div class="md:col-span-2"><label class="block font-semibold mb-1">Komentar <span class="font-normal text-slate-500">(opsional)</span></label><textarea id="fKom" rows="2" class="'+inp+'">'+EC.esc(f?f.komentar:'')+'</textarea></div>'+
+  '<div class="md:col-span-2"><label class="block font-semibold mb-1">Evidence <span class="font-normal text-slate-500">(opsional)</span></label><input type="file" id="fEv" class="'+inp+'">'+(f&&f.evidence?'<p class="text-[11px] text-slate-500 mt-1">Tersimpan: '+EC.esc(f.evidence)+'</p>':'')+'</div></div>'+
+  '<div class="flex justify-end gap-3 pt-2"><button type="button" onclick="tutup()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-medium cursor-pointer">Batal</button><button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold shadow-lg shadow-blue-600/20 cursor-pointer">Simpan</button></div>';
+  frm.onsubmit=simpan;
+  modal.classList.remove('hidden');
+}
+function tutup(){modal.classList.add('hidden');}
+function simpan(e){
+  e.preventDefault();
+  const units=Array.from(document.querySelectorAll('.fU:checked')).map(x=>x.value);
+  const judul=fJudul.value.trim();
+  if(!judul||!units.length){alert('Judul temuan dan minimal satu unit wajib diisi.');return;}
+  const list=EC.findings(), ev=document.getElementById('fEv').files[0];
+  const base=editId?list.filter(x=>x.id===editId)[0]:null;
+  const obj=Object.assign({},base||{id:'FND-'+String(list.length+1).padStart(3,'0'),status:'Open',dibuat:'Compliance'},{judul,sumberAudit:fSA.value,indikator:fInd.value,unit:units,dampak:fDmp.value,severity:fSev.value,tanggal:fTgl.value,due:fDue.value,komentar:fKom.value.trim(),evidence:ev?ev.name:(base?base.evidence:'')});
+  const out=editId?list.map(x=>x.id===editId?obj:x):list.concat(obj);
+  EC.saveFindings(out);
+  if(!editId) units.forEach(u=>EC.addNotif({tipe:'finding',untuk:'maker',unit:u,judul:'Temuan audit baru: '+obj.id,pesan:judul,link:'finding-register/finding-register.html'}));
+  tutup(); render();
+}
+function validasi(id,ok){const l=EC.findings();l.forEach(f=>{if(f.id===id)f.status=ok?'Closed':'Open';});EC.saveFindings(l);render();}
+function hapus(id){if(!confirm('Hapus temuan '+id+'?'))return;EC.saveFindings(EC.findings().filter(f=>f.id!==id));render();}
+function ajukan(id){const l=EC.findings();l.forEach(f=>{if(f.id===id)f.status='Menunggu Validasi';});EC.saveFindings(l);EC.addNotif({tipe:'finding',untuk:'compliance',judul:'Tindak lanjut temuan '+id+' menunggu validasi',pesan:'Diajukan oleh PIC unit',link:'finding-register/finding-register.html'});render();}
+window.ecOnRole=render;
+document.addEventListener('DOMContentLoaded',init);
+
+    </script>
+</body>
+</html>

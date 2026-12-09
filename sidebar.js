@@ -78,7 +78,9 @@ function getRootPrefix() {
         cleanPath.includes('/self-asssment/') ||
         cleanPath.includes('/review/') ||
         cleanPath.includes('/early-warning-system/') ||
-        cleanPath.includes('/survei-kebudayaan/')
+        cleanPath.includes('/finding-register/') ||
+        cleanPath.includes('/survei-kebudayaan/') ||
+        cleanPath.includes('/report/')
     ) {
         return '../';
     }
@@ -98,8 +100,9 @@ function renderSidebar() {
         selfAssessment: `${prefix}self-asssment/self-assessment.html`,
         review: `${prefix}review/review.html`,
         earlyWarningSystem: `${prefix}early-warning-system/early-warning-system.html`,
+        findingRegister: `${prefix}finding-register/finding-register.html`,
         surveiKebudayaan: `${prefix}survei-kebudayaan/survei-kebudayaan.html`,
-        report: `${prefix}report.html`,
+        report: `${prefix}report/report.html`,
 
         // Library
         regulasi: `${prefix}library/regulasi/regulasi.html`,
@@ -165,6 +168,11 @@ function renderSidebar() {
                     <a href="${links.earlyWarningSystem}" id="menu-early-warning-system" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
                         <i class="fa-solid fa-triangle-exclamation w-5 mr-3 text-slate-400"></i>
                         <span>Early Warning System</span>
+                    </a>
+
+                    <a href="${links.findingRegister}" id="menu-finding-register" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
+                        <i class="fa-solid fa-clipboard-list w-5 mr-3 text-slate-400"></i>
+                        <span>Finding Register</span>
                     </a>
 
                     <a href="${links.surveiKebudayaan}" id="menu-survei-kebudayaan" class="nav-link flex items-center px-3.5 py-2.5 rounded-lg hover:bg-slate-800/60 hover:text-white transition font-medium">
@@ -332,6 +340,7 @@ function setActiveNavigation() {
         { file: 'self-assessment.html', id: 'menu-self-assessment' },
         { file: 'review.html', id: 'menu-review' },
         { file: 'early-warning-system.html', id: 'menu-early-warning-system' },
+        { file: 'finding-register.html', id: 'menu-finding-register' },
         { file: 'survei-kebudayaan.html', id: 'menu-survei-kebudayaan' },
         { file: 'report.html', id: 'menu-report' },
 
